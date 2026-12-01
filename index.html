@@ -154,6 +154,7 @@ ol.st{padding-left:20px;margin:8px 0}ol.st li{margin:4px 0;font-size:14px}
 .toast button{background:none;border:0;color:#f09a7e;font-weight:600;min-height:40px;padding:0 10px;cursor:pointer}
 nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:var(--nav);border-radius:24px;padding:8px 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 @media(min-width:760px){nav.tabs{left:50%;right:auto;width:min(700px,calc(100% - 24px));transform:translateX(-50%)}}
+body:not(.out)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:4;pointer-events:none}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--navm);text-decoration:none;min-height:52px;justify-content:center;position:relative;transition:color .2s}
 nav.tabs a span.p{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .25s,transform .15s}
 nav.tabs a:active span.p{transform:scale(.9)}
@@ -517,7 +518,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.0.3';
+const VERSION='2.0.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
