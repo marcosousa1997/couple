@@ -120,7 +120,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .res{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;cursor:pointer}.res:last-child{border-bottom:0}.res img{width:56px;height:56px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}.res .sl{flex:1;display:flex;flex-direction:column}.res small{color:var(--mute);font-size:13px}.res .pr{font-size:15px}
 .res[aria-pressed=true]{background:var(--accbg);border-radius:12px;padding-left:8px;padding-right:8px}
 .steps .it{min-height:48px}.steps input{border:0;background:none;min-height:40px;padding:4px 0}
-.qa{display:flex;gap:8px;align-items:flex-end}.qa textarea{min-height:52px;flex:1;font-size:17px}
+.qa{display:flex;gap:8px;align-items:flex-end;margin-top:14px}.qa textarea{min-height:104px;flex:1;font-size:17px;line-height:1.4}
 .prev{background:var(--plane);border-radius:18px;padding:14px;margin-top:10px;font-size:14px;animation:rise .25s ease-out}.prev b{display:block;font-size:16px}.prev small{display:block;font-size:12px}
 .qty{font-size:13px;font-weight:600;background:var(--plane);border-radius:8px;padding:1px 7px;margin-left:6px}
 /* ajustes */
@@ -139,7 +139,7 @@ ol.st{padding-left:20px;margin:8px 0}ol.st li{margin:4px 0;font-size:14px}
 .sheet-bg{position:fixed;inset:0;background:rgba(10,12,11,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s ease}
 .sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 22px);animation:up .36s cubic-bezier(.2,.9,.25,1.04);overscroll-behavior:contain}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--plane);margin:0 auto 10px}
-.sheet .sh{display:flex;align-items:center;gap:10px}.sheet .sh h3{flex:1;margin:0;font-size:17px}
+.sheet .sh{display:flex;align-items:center;gap:10px;margin-bottom:4px}.sheet .sh h3{flex:1;margin:0;font-size:17px}
 .sheet .ib{width:38px;height:38px;border-radius:50%;background:var(--plane);box-shadow:none}
 .sheet-bg.closing{animation:fadeout .18s ease forwards;pointer-events:none}.sheet-bg.closing .sheet{animation:down .18s ease-in forwards}
 @keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
@@ -516,7 +516,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1029,7 +1029,7 @@ function closeSheet(now){
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const shHead=t=>`<div class="sh"><h3>${t}</h3><button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>`;
 function pickNew(){
-  sheet(shHead('Adicionar')+`<form id="qaf" autocomplete="off"><div class="qa"><textarea id="qa" rows="2" placeholder="Escreve ou dita no teclado: jantar do João sábado às 20h, lembra a ${esc((otherM()||{}).name||'Inês')} de levar o lixo às 21h, arroz e leite para as compras…" enterkeyhint="done"></textarea></div><div id="qap"></div></form>
+  sheet(shHead('Adicionar')+`<form id="qaf" autocomplete="off"><div class="qa"><textarea id="qa" rows="3" placeholder="Ex.: jantar do João sábado às 20h, lembra a ${esc((otherM()||{}).name||'Inês')} de levar o lixo às 21h, arroz e leite para as compras…" enterkeyhint="done"></textarea></div><div id="qap"></div></form>
   <label class="f">Ou escolhe o tipo</label><div class="pick4">${['event','reminder','task','shop'].map(k=>`<button data-act="new" data-k="${k}">${tileH(k)}${KIND[k].n}</button>`).join('')}</div>`);
   setTimeout(()=>{const t=$('#qa');if(t)t.focus()},350);
 }
