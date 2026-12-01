@@ -12,18 +12,22 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 /*WEBPUSH*/
 
 const SUBJECT = 'https://marcosousa1997.github.io/couple/';
-const sb = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
+const SKEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || (() => { try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); return k.default || Object.values(k)[0]; } catch (_) { return ''; } })();
+const sb = createClient(Deno.env.get('SUPABASE_URL'), SKEY, { auth: { persistSession: false } });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 let _vapid = null;
 async function vapid() {
   if (_vapid) return _vapid;
-  const { data } = await sb.from('app_secrets').select('v').eq('k', 'vapid').maybeSingle();
+  const { data, error } = await sb.from('app_secrets').select('v').eq('k', 'vapid').maybeSingle();
+  if (error) throw new Error('app_secrets: ' + error.message);
   if (data) return (_vapid = JSON.parse(data.v));
   const v = await WEBPUSH.vapidGenerate();
-  await sb.from('app_secrets').upsert({ k: 'vapid', v: JSON.stringify(v) }, { onConflict: 'k', ignoreDuplicates: true });
-  const { data: d2 } = await sb.from('app_secrets').select('v').eq('k', 'vapid').single();
+  const { error: e1 } = await sb.from('app_secrets').upsert({ k: 'vapid', v: JSON.stringify(v) }, { onConflict: 'k', ignoreDuplicates: true });
+  if (e1) throw new Error('app_secrets (gravar): ' + e1.message);
+  const { data: d2, error: e2 } = await sb.from('app_secrets').select('v').eq('k', 'vapid').maybeSingle();
+  if (e2 || !d2) throw new Error('app_secrets (ler): ' + (e2 ? e2.message : 'sem permissão'));
   return (_vapid = JSON.parse(d2.v));
 }
 

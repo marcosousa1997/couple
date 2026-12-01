@@ -133,6 +133,10 @@ grant select, update (name, color, photo) on public.members to authenticated;
 grant select, insert, update, delete on public.items to authenticated;
 grant select, insert, update, delete on public.push_subs to authenticated;
 revoke all on function public.my_household() from anon;
+-- a função do servidor (service_role) precisa de acesso a tudo
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
 
 -- Sincronização em tempo real entre os dois telemóveis
 do $$ begin
@@ -187,3 +191,6 @@ begin
 end $$;
 drop trigger if exists items_ping on public.items;
 create trigger items_ping after insert or update on public.items for each row execute function public.queue_ping();
+
+grant all on public.notify_queue to service_role;
+grant all on all sequences in schema public to service_role;
