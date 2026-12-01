@@ -10,4 +10,8 @@ select cron.schedule('couple-notify', '* * * * *', $$
     body := '{}'::jsonb)
   where exists (select 1 from public.items where next_alert_at <= now() + interval '20 seconds')
      or exists (select 1 from public.notify_queue)
+     or exists (select 1 from public.members
+                where coalesce((prefs->>'sum')::boolean, true)
+                  and (summary_sent is null or summary_sent < (now() at time zone 'Europe/Lisbon')::date)
+                  and (now() at time zone 'Europe/Lisbon')::time >= coalesce(nullif(prefs->>'sumAt','')::time, '08:00'))
 $$);

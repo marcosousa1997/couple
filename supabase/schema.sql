@@ -194,3 +194,18 @@ create trigger items_ping after insert or update on public.items for each row ex
 
 grant all on public.notify_queue to service_role;
 grant all on all sequences in schema public to service_role;
+
+-- Atualização 2
+alter table public.members add column if not exists prefs jsonb not null default '{}'::jsonb;   -- {"sum":true,"sumAt":"08:00"}
+alter table public.members add column if not exists summary_sent date;
+alter table public.members add column if not exists siri_token uuid not null default gen_random_uuid();
+create unique index if not exists members_siri_token on public.members (siri_token);
+grant select, update (name, color, photo, prefs) on public.members to authenticated;
+
+-- novo tipo de item: listas modelo das compras
+alter table public.items drop constraint if exists items_kind_check;
+alter table public.items add constraint items_kind_check check (kind in ('event','task','reminder','shop','list'));
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+

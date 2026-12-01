@@ -31,6 +31,9 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 - **Notificações:** Ajustes (roda dentada no ecrã Hoje) → **Ativar notificações** → Permitir. Cada um faz isto no seu telemóvel.
 - **Calendário:** Ajustes → **Subscrever no Calendário**.
 
+## Atualizações
+- **Atualização 2** (Siri, resumo da manhã, listas modelo, Continente): corre `supabase/002_novidades.sql` no SQL Editor e volta a colar `supabase/functions/couple/index.ts` na função `couple` (Code → Deploy).
+
 ## Notas
 - Sem internet a app continua a funcionar; as alterações são enviadas quando a ligação voltar.
 - No plano gratuito, o Supabase pausa projetos com pouca atividade durante uma semana. Basta carregar em "Resume project".

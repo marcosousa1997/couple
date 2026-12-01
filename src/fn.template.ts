@@ -11,6 +11,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 /*WEBPUSH*/
 
+/*PARSE*/
+
 const SUBJECT = 'https://marcosousa1997.github.io/couple/';
 const SKEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || (() => { try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); return k.default || Object.values(k)[0]; } catch (_) { return ''; } })();
 const sb = createClient(Deno.env.get('SUPABASE_URL'), SKEY, { auth: { persistSession: false } });
@@ -72,9 +74,10 @@ async function pings(v, now) {
 async function run() {
   const now = Date.now(), v = await vapid();
   const pinged = await pings(v, now);
+  const summaries = await morning(v, now);
   const { data: due, error } = await sb.from('items').select('*').not('next_alert_at', 'is', null).lte('next_alert_at', new Date(now + 20000).toISOString()).limit(200);
   if (error) throw error;
-  if (!due.length) return { sent: 0, pinged };
+  if (!due.length) return { sent: 0, pinged, summaries };
   const { data: mems } = await sb.from('members').select('user_id,household_id,name');
   const nameOf = id => (mems.find(m => m.user_id === id) || {}).name || '';
   let sent = 0;
@@ -123,7 +126,7 @@ async function run() {
       } catch (e) { console.warn('push erro', e); }
     }
   }
-  return { sent, pinged, due: due.length };
+  return { sent, pinged, summaries, due: due.length };
 }
 
 // ---- calendário .ics ----
@@ -166,6 +169,130 @@ async function calendar(token) {
   return new Response(L.join('\r\n') + '\r\n', { headers: { ...CORS, 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="couple.ics"', 'Cache-Control': 'no-cache' } });
 }
 
+
+// ---- resumo da manhã ----
+const ymdL = ms => { const p = REC.lp(ms); return `${p.y}-${pad(p.m)}-${pad(p.d)}`; };
+async function morning(v, now) {
+  const p = REC.lp(now), today = ymdL(now), nowMin = p.h * 60 + p.mi;
+  const { data: mems, error } = await sb.from('members').select('user_id,household_id,name,prefs,summary_sent');
+  if (error) { console.warn('members', error.message); return 0; }
+  let n = 0;
+  for (const m of mems || []) {
+    const pr = m.prefs || {}; if (pr.sum === false) continue;
+    const [hh, mm] = String(pr.sumAt || '08:00').split(':').map(Number), at = (hh || 0) * 60 + (mm || 0);
+    if (m.summary_sent === today || nowMin < at) continue;
+    const { data: claimed } = await sb.from('members').update({ summary_sent: today }).eq('user_id', m.user_id).or(`summary_sent.is.null,summary_sent.neq.${today}`).select('user_id');
+    if (!claimed || !claimed.length) continue;
+    if (nowMin - at > 180) continue;                       // servidor parado: não manda resumo atrasado
+    const { data: items } = await sb.from('items').select('*').eq('household_id', m.household_id).in('kind', ['event', 'task', 'reminder']);
+    const mine = it => it.private ? it.created_by === m.user_id : !it.assignee || it.assignee === m.user_id;
+    const vis = (items || []).filter(it => (!it.private || it.created_by === m.user_id));
+    const d0 = REC.dayStart(now), d1 = REC.addDays(d0, 1), lines = [];
+    const evs = []; for (const it of vis.filter(i => i.kind === 'event')) for (const o of REC.occ(it, d0, d1, 5)) evs.push({ t: it.all_day ? -1 : o, s: (it.all_day ? '' : `${REC.lp(o).h}:${pad(REC.lp(o).mi)} `) + it.title });
+    const rems = vis.filter(i => i.kind === 'reminder' && mine(i) && !i.done_at && i.at && Date.parse(i.at) < d1).map(i => ({ t: Date.parse(i.at), s: (Date.parse(i.at) >= d0 ? `${REC.lp(Date.parse(i.at)).h}:${pad(REC.lp(Date.parse(i.at)).mi)} ` : '') + i.title }));
+    const tasks = vis.filter(i => i.kind === 'task' && mine(i) && !i.done_at && i.at && Date.parse(i.at) < d1);
+    const late = tasks.filter(i => Date.parse(i.at) < d0).length;
+    const all = [...evs, ...rems].sort((a, b) => a.t - b.t).map(x => x.s);
+    if (tasks.length) all.push(tasks.length === 1 ? 'Tarefa: ' + tasks[0].title : `${tasks.length} tarefas${late ? ` (${late} atrasada${late > 1 ? 's' : ''})` : ''}`);
+    const { count } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('household_id', m.household_id).eq('kind', 'shop').is('done_at', null);
+    if (!all.length) continue;                              // dia livre: não incomoda
+    if (count) all.push(`${count} na lista de compras`);
+    const { data: subs } = await sb.from('push_subs').select('endpoint,sub').eq('user_id', m.user_id);
+    for (const s of subs || []) {
+      try { const st = await WEBPUSH.sendPush(s.sub, { title: `Bom dia, ${m.name}! Hoje:`, body: all.slice(0, 6).join(' · '), tag: 'resumo-' + today, id: '' }, v, SUBJECT, 4 * 3600);
+        if (st === 404 || st === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint); else if (st < 300) n++; } catch (e) { console.warn('resumo', e); }
+    }
+  }
+  return n;
+}
+
+// ---- Siri / Atalhos: POST ?add=<token> com {"text": "..."} ----
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function falar(o, allDay, now) {
+  const p = REC.lp(o), diff = Math.round((REC.dayStart(o) - REC.dayStart(now)) / REC.DAY);
+  const d = diff === 0 ? 'hoje' : diff === 1 ? 'amanhã' : diff === 2 ? 'depois de amanhã' : diff < 7 ? DIAS[p.wd] : `${DIAS[p.wd]}, ${p.d} de ${MESES[p.m - 1]}`;
+  return allDay ? d : `${d} às ${p.h}${p.mi ? ':' + pad(p.mi) : ' horas'}`;
+}
+const txt = (t, st = 200) => new Response(t, { status: st, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+async function addFromText(token, req) {
+  if (!/^[0-9a-f-]{36}$/i.test(token || '')) return txt('Link do atalho inválido.', 404);
+  const { data: me } = await sb.from('members').select('user_id,household_id,name').eq('siri_token', token).maybeSingle();
+  if (!me) return txt('Link do atalho inválido.', 404);
+  let text = '';
+  try { const ct = req.headers.get('content-type') || ''; if (ct.includes('json')) { const j = await req.json(); text = j.text || j.texto || j.t || ''; } else text = await req.text(); } catch (_) {}
+  text = String(text || new URL(req.url).searchParams.get('t') || '').trim().slice(0, 300);
+  if (!text) return txt('Não percebi nada. Tenta outra vez.');
+  const { data: mems } = await sb.from('members').select('user_id,name').eq('household_id', me.household_id);
+  const now = Date.now(), r = PARSE.parseText(text, { now, me: me.user_id, members: mems });
+  const nameOf = id => (mems.find(m => m.user_id === id) || {}).name || '';
+  const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  if (r.kind === 'shop') {
+    const { data: cur } = await sb.from('items').select('id,title,done_at').eq('household_id', me.household_id).eq('kind', 'shop');
+    const added = [];
+    for (const x of r.items) {
+      const ex = (cur || []).find(c => PARSE.norm(c.title) === PARSE.norm(x.title));
+      if (ex && !ex.done_at) { added.push(x.title); continue; }
+      if (ex) await sb.from('items').update({ done_at: null, qty: x.qty }).eq('id', ex.id);
+      else await sb.from('items').insert({ id: rid(), household_id: me.household_id, created_by: me.user_id, kind: 'shop', title: x.title, qty: x.qty, section: PARSE.secOf(x.title) });
+      added.push(x.title);
+    }
+    if (!added.length) return txt('Não percebi o que juntar às compras.');
+    return txt(`Juntei às compras: ${added.join(', ')}.`);
+  }
+  const it = { id: rid(), household_id: me.household_id, created_by: me.user_id, kind: r.kind, title: r.title, at: r.at ? new Date(r.at).toISOString() : null, all_day: !!r.all_day, rep: r.rep, alerts: r.alerts,
+    private: r.who === 'priv', assignee: r.who === 'priv' ? me.user_id : r.who === 'both' ? null : r.who, nag: 0 };
+  if (it.assignee && it.assignee !== me.user_id) it.extra = { ping: new Date().toISOString() };
+  const na = REC.nextAlert(it, now); it.next_alert_at = na ? new Date(na).toISOString() : null;
+  const { error } = await sb.from('items').insert(it);
+  if (error) return txt('Não consegui guardar: ' + error.message, 500);
+  const k = { event: 'Evento', reminder: 'Lembrete', task: 'Tarefa' }[r.kind];
+  const para = it.private ? ' (privado)' : it.assignee && it.assignee !== me.user_id ? ' para ' + nameOf(it.assignee) : !it.assignee && r.kind !== 'event' ? ' para os dois' : '';
+  return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}. Feito.`);
+}
+
+// ---- Continente: pesquisa de produtos (nome, marca, preço, foto) ----
+const MARK = { acute: '́', grave: '̀', tilde: '̃', circ: '̂', cedil: '̧', uml: '̈' };
+const NAMED = { euro: '€', nbsp: ' ', ordm: 'º', ordf: 'ª', deg: '°', middot: '·', ndash: '–', mdash: '—', hellip: '…', laquo: '«', raquo: '»', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“' };
+const unent = s => String(s || '')
+  .replace(/&([A-Za-z])(acute|grave|tilde|circ|cedil|uml);/g, (_, l, k) => (l + MARK[k]).normalize('NFC'))
+  .replace(/&([a-z]+);/g, (x, k) => k === 'quot' ? '"' : k === 'lt' ? '<' : k === 'gt' ? '>' : k === 'apos' ? "'" : k === 'amp' ? '&amp;' : NAMED[k] ?? x)
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+const bigImg = u => { try { const x = new URL(u); x.searchParams.set('sw', '240'); x.searchParams.set('sh', '240'); return x.toString(); } catch (_) { return u; } };
+function parseContinente(html) {
+  const out = [], re = /data-product-tile-impression=(['"])([\s\S]*?)\1/g; let m; const pos = [];
+  while ((m = re.exec(html))) pos.push([m.index, m[2]]);
+  const clean = x => x ? unent(x.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim() : '';
+  for (let i = 0; i < pos.length; i++) {
+    const [at, raw] = pos[i], chunk = html.slice(at, i + 1 < pos.length ? pos[i + 1][0] : at + 20000);
+    let j; try { j = JSON.parse(unent(raw)); } catch (_) { continue; }
+    if (!j || !j.id || !j.name) continue;
+    let img = (chunk.match(/class="[^"]*ct-tile-image[^"]*"[\s\S]{0,600}?data-src="([^"]+)"/) || [])[1];
+    if (!img) { const c = (chunk.match(/data-confirmation-image="([^"]+)"/) || [])[1]; if (c) { try { img = JSON.parse(unent(c)).url; } catch (_) {} } }
+    const unit = (chunk.match(/class="pwc-tile--price-secondary"[^>]*>([\s\S]*?)<\/div>/) || [])[1];
+    const size = (chunk.match(/class="pwc-tile--quantity"[^>]*>([\s\S]*?)<\/p>/) || [])[1];
+    const old = (chunk.match(/<div class="list">([\s\S]*?)<\/div>/) || [])[1];
+    const href = (chunk.match(/href="([^"]*\/produto\/[^"]+)"/) || [])[1];
+    const oldTxt = clean(old), oldP = oldTxt && /\d/.test(oldTxt) ? +(oldTxt.match(/(\d+)[,.](\d{2})/) || [0, 0, 0]).slice(1).join('.') : null;
+    out.push({ id: String(j.id), name: clean(String(j.name)), brand: clean(String(j.brand || '')), price: +j.price || null, old: oldP && oldP > (+j.price || 0) ? oldP : null,
+      cat: clean(String(j.category || '')), unit: clean(unit), size: clean(size), img: img ? bigImg(unent(img)) : '',
+      url: href ? (href.startsWith('http') ? href : 'https://www.continente.pt' + href) : '' });
+    if (out.length >= 24) break;
+  }
+  return out;
+}
+async function continente(req, q) {
+  const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const { data, error } = await sb.auth.getUser(jwt);
+  if (error || !data.user) return json({ error: 'Sessão inválida' }, 401);
+  q = String(q || '').trim().slice(0, 80);
+  if (q.length < 2) return json({ items: [] });
+  const u = 'https://www.continente.pt/on/demandware.store/Sites-continente-Site/default/Search-ShowAjax?' + new URLSearchParams({ q, cgid: 'col-produtos', start: '0', sz: '24', pmin: '0.01' });
+  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'Accept': 'text/html,*/*', 'Accept-Language': 'pt-PT,pt;q=0.9' } });
+  if (!r.ok) return json({ error: 'O Continente respondeu ' + r.status }, 502);
+  const items = parseContinente(await r.text());
+  return json({ items, sec: items.length ? PARSE.secOf(q, items[0].cat) : '' });
+}
+
 async function test(req) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const { data, error } = await sb.auth.getUser(jwt);
@@ -186,6 +313,8 @@ Deno.serve(async req => {
   try {
     if (u.searchParams.has('cal')) return await calendar(u.searchParams.get('cal'));
     if (u.searchParams.has('key')) return json({ key: (await vapid()).pub });
+    if (u.searchParams.has('add')) return await addFromText(u.searchParams.get('add'), req);
+    if (u.searchParams.has('cnt')) return await continente(req, u.searchParams.get('cnt'));
     if (u.searchParams.has('test') && req.method === 'POST') return await test(req);
     if (u.searchParams.has('run')) return json(await run());
     return json({ ok: true, app: 'couple' });

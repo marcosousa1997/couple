@@ -1,10 +1,10 @@
 // Gera os ficheiros finais a partir de src/: node build.mjs
 import fs from 'fs';
 const rd = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const rec = rd('./src/rec.js'), wp = rd('./src/webpush.js');
-const fn = rd('./src/fn.template.ts').replace('/*REC*/', () => rec).replace('/*WEBPUSH*/', () => wp);
+const rec = rd('./src/rec.js'), wp = rd('./src/webpush.js'), ps = rd('./src/parse.js');
+const fn = rd('./src/fn.template.ts').replace('/*REC*/', () => rec).replace('/*WEBPUSH*/', () => wp).replace('/*PARSE*/', () => ps);
 fs.mkdirSync(new URL('./supabase/functions/couple/', import.meta.url), { recursive: true });
 fs.writeFileSync(new URL('./supabase/functions/couple/index.ts', import.meta.url), fn);
-const html = rd('./src/app.html').replace('/*REC*/', () => rec);
+const html = rd('./src/app.html').replace('/*REC*/', () => rec + '\n' + ps);
 fs.writeFileSync(new URL('./index.html', import.meta.url), html);
 console.log('ok: index.html', html.length, 'bytes; função', fn.length, 'bytes');

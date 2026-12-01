@@ -114,6 +114,14 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .sugg{position:absolute;left:0;right:64px;top:52px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:4;overflow:hidden}
 .sugg button{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:12px 14px;min-height:46px;cursor:pointer;border-bottom:1px solid var(--line)}
 .sugg button:last-child{border-bottom:0}.sugg small{color:var(--mute)}
+.pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
+.pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
+.tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
+.res{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;cursor:pointer}.res:last-child{border-bottom:0}.res img{width:56px;height:56px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}.res .sl{flex:1;display:flex;flex-direction:column}.res small{color:var(--mute);font-size:13px}.res .pr{font-size:15px}
+.res[aria-pressed=true]{background:var(--accbg);border-radius:12px;padding-left:8px;padding-right:8px}
+.steps .it{min-height:48px}.steps input{border:0;background:none;min-height:40px;padding:4px 0}
+.qa{display:flex;gap:8px;align-items:flex-end}.qa textarea{min-height:52px;flex:1;font-size:17px}
+.prev{background:var(--plane);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}.prev b{display:block;font-size:16px;margin-bottom:2px}
 .qty{font-size:13px;font-weight:600;background:var(--plane);border-radius:8px;padding:1px 7px;margin-left:6px}
 /* ajustes */
 .sgh{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin:22px 8px 8px}
@@ -138,7 +146,7 @@ ol.st{padding-left:20px;margin:8px 0}ol.st li{margin:4px 0;font-size:14px}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet-bg{animation:none!important}}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .pick button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:0;border-radius:18px;padding:16px;background:var(--plane);cursor:pointer;text-align:left;font-weight:600}
-.pick button span{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card)}
+.pick button span{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card)}.pick svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .big2{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:22px;font-weight:600;margin:6px 0 2px;overflow-wrap:anywhere}
 .stack{display:flex;flex-direction:column;gap:8px;margin-top:16px}.stack .btn{width:100%}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);background:#1c1f1d;color:#fff;padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:8px;align-items:center;z-index:20;width:max-content;max-width:calc(100% - 32px);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -265,13 +273,207 @@ function nextAlert(item, now) {
 }
 const REC = { TZ, MIN, DAY, lp, lt, dim, dayStart, addDays, occ, nextOcc, nextAlert, alertBase };
 
+// ---- Secções do supermercado e interpretação de texto livre em português (igual na app e no servidor) ----
+const SECS = ['Frutas e legumes', 'Talho e peixaria', 'Laticínios e ovos', 'Charcutaria', 'Padaria', 'Mercearia', 'Congelados', 'Bebidas', 'Bebé', 'Limpeza', 'Higiene', 'Outros'];
+const SKW = {
+  'Bebé': ['fralda', 'fraldas', 'toalhitas', 'papa', 'papas', 'leite em po', 'biberao', 'chupeta', 'creme de fralda'],
+  'Higiene': ['champo', 'shampoo', 'gel de banho', 'gel banho', 'pasta de dentes', 'pasta dentes', 'escova de dentes', 'desodorizante', 'papel higienico', 'algodao', 'cotonetes', 'sabonete', 'creme', 'pensos', 'lamina', 'laminas', 'condicionador', 'fio dental', 'elixir'],
+  'Limpeza': ['detergente', 'lixivia', 'esponja', 'esponjas', 'guardanapos', 'rolo de cozinha', 'papel de cozinha', 'sacos do lixo', 'sacos lixo', 'amaciador', 'limpa vidros', 'pastilhas maquina', 'sal maquina', 'abrilhantador', 'desinfetante', 'pano', 'panos', 'luvas', 'vassoura', 'tira nodoas', 'ambientador'],
+  'Congelados': ['congelado', 'congelados', 'gelado', 'gelados', 'pizza', 'douradinhos', 'ervilhas', 'batata frita congelada', 'nuggets', 'lasanha'],
+  'Bebidas': ['agua', 'sumo', 'sumos', 'cerveja', 'vinho', 'refrigerante', 'coca cola', 'cola', 'ice tea', 'leite de aveia', 'bebida de aveia', 'bebida de soja', 'espumante', 'gin', 'whisky', 'tonica'],
+  'Padaria': ['pao', 'paes', 'broa', 'tostas', 'croissant', 'croissants', 'bolo', 'bolos', 'pao de forma', 'regueifa', 'baguete'],
+  'Charcutaria': ['fiambre', 'chourico', 'presunto', 'salpicao', 'mortadela', 'paio', 'bacon'],
+  'Laticínios e ovos': ['leite', 'iogurte', 'iogurtes', 'queijo', 'queijos', 'manteiga', 'natas', 'ovos', 'ovo', 'requeijao', 'mozzarella', 'margarina', 'kefir', 'skyr'],
+  'Talho e peixaria': ['frango', 'carne', 'bife', 'bifes', 'porco', 'vaca', 'peru', 'picada', 'costeletas', 'entrecosto', 'lombo', 'peixe', 'bacalhau', 'salmao', 'pescada', 'dourada', 'robalo', 'camarao', 'polvo', 'lulas', 'febras', 'hamburguer', 'hamburgueres', 'salsichas frescas', 'coxas', 'perna'],
+  'Frutas e legumes': ['banana', 'bananas', 'maca', 'macas', 'laranja', 'laranjas', 'pera', 'peras', 'limao', 'limoes', 'tomate', 'tomates', 'alface', 'cebola', 'cebolas', 'alho', 'alhos', 'batata', 'batatas', 'cenoura', 'cenouras', 'courgette', 'pepino', 'brocolos', 'espinafres', 'fruta', 'legumes', 'kiwi', 'kiwis', 'morango', 'morangos', 'uva', 'uvas', 'abacate', 'pimento', 'pimentos', 'cogumelos', 'salsa', 'coentros', 'abobora', 'couve', 'couves', 'feijao verde', 'melao', 'melancia', 'ananas', 'manga', 'mirtilos', 'framboesas', 'rucula', 'agriao', 'beringela', 'alho frances', 'gengibre', 'tangerina', 'tangerinas', 'nabo', 'grelos'],
+  'Mercearia': ['arroz', 'massa', 'massas', 'esparguete', 'feijao', 'grao', 'azeite', 'oleo', 'sal', 'acucar', 'farinha', 'cafe', 'cha', 'cereais', 'bolachas', 'atum', 'salsichas', 'molho', 'ketchup', 'maionese', 'mostarda', 'conserva', 'conservas', 'mel', 'compota', 'chocolate', 'cacau', 'aveia', 'flocos', 'vinagre', 'especiarias', 'pimenta', 'oregaos', 'caldo', 'polpa de tomate', 'tomate pelado', 'grao de bico', 'lentilhas', 'quinoa', 'pao ralado', 'fermento', 'granola', 'manteiga de amendoim', 'nutella', 'batatas fritas', 'frutos secos', 'amendoins', 'nozes', 'amendoas', 'cuscuz', 'tortilhas', 'leite condensado', 'gelatina', 'pipocas', 'capsulas']
+};
+const _norm = s => ' ' + String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const SKWL = Object.entries(SKW).flatMap(([s, ws]) => ws.map(w => [' ' + w + ' ', s])).sort((a, b) => b[0].length - a[0].length);
+// secção pelo nome (ou pela categoria do Continente)
+function secOf(t, cat) {
+  const n = _norm(t);
+  for (const [w, s] of SKWL) if (n.includes(w)) return s;
+  const c = _norm(cat || '');
+  const CM = [[' bebe ', 'Bebé'], [' higiene ', 'Higiene'], [' beleza ', 'Higiene'], [' limpeza ', 'Limpeza'], [' congelad', 'Congelados'], [' bebidas ', 'Bebidas'], [' padaria ', 'Padaria'], [' charcutaria ', 'Charcutaria'], [' laticinios ', 'Laticínios e ovos'], [' talho ', 'Talho e peixaria'], [' peixaria ', 'Talho e peixaria'], [' frutas ', 'Frutas e legumes'], [' legumes ', 'Frutas e legumes'], [' mercearia ', 'Mercearia']];
+  for (const [w, s] of CM) if (c.includes(w.trimEnd())) return s;
+  return 'Outros';
+}
+const _cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+// "2 kg de batatas" -> {title:'Batatas', qty:'2 kg'}
+function parseShop(txt) {
+  let t = String(txt).trim(), q = '', m;
+  if ((m = t.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|quilos?|g|gramas|l|litros?|ml|cl|un|uni|unid|unidades|pacotes?|latas?|garrafas?|embalagens?|dúzias?|duzias?|cx|caixas?|frascos?|sacos?)?|uma?|duas|dois|três|tres|quatro|cinco|seis|meia dúzia|meia duzia)\s+(?:de\s+)?(.+)$/i))) { q = m[1].trim(); t = m[2].trim(); }
+  else if ((m = t.match(/^(.+?)\s*(?:x\s*(\d+)|(\d+)\s*x)$/i))) { t = m[1].trim(); q = m[2] || m[3]; }
+  const W = { um: '1', uma: '1', dois: '2', duas: '2', 'três': '3', tres: '3', quatro: '4', cinco: '5', seis: '6' };
+  if (W[q.toLowerCase()]) q = W[q.toLowerCase()];
+  if (/^(um|uma|1)$/i.test(q)) q = '';
+  return { title: _cap(t.replace(/[.!?]+$/, '').trim()), qty: q };
+}
+
+const PMES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PWD = { domingo: 0, segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6 };
+const PNUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, quinze: 15, vinte: 20, trinta: 30 };
+const EVW = 'jantar|jantarada|almoco|consulta|aniversario|reuniao|festa|batizado|casamento|comunhao|dentista|medico|pediatra|cinema|viagem|ferias|exame|entrevista|encontro|visita|missa|treino|jogo|concerto|teatro|lanche|evento|vacina|ecografia|analises|cabeleireiro|voo|almocarada|piquenique|churrasco';
+
+/* Interpreta uma frase. ctx = { now, me: uid, members: [{user_id, name}] }
+   Devolve { kind, title, at (ms|null), all_day, rep, who ('both'|'priv'|uid), items:[{title,qty}] (compras), alerts } */
+function parseText(input, ctx) {
+  const now = ctx.now || Date.now(), me = ctx.me, mems = ctx.members || [];
+  let src = String(input || '').replace(/\s+/g, ' ').trim();
+  // versão sem acentos e em minúsculas, com o mesmo comprimento (para saber o que apagar do título)
+  const low = [...src].map(ch => { const c = ch.toLowerCase(); const d = c.normalize('NFD')[0]; return d.length === 1 ? d : c; }).join('');
+  const N = low, mask = new Array(src.length).fill(false);
+  const cut = (i, len) => { for (let k = i; k < i + len && k < mask.length; k++) mask[k] = true; };
+  // procura só em texto ainda não usado
+  const find = (re, rm = true) => {
+    const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m;
+    while ((m = g.exec(N))) { if (!mask.slice(m.index, m.index + m[0].length).some(Boolean)) { if (rm) cut(m.index, m[0].length); return m; } if (!m[0].length) g.lastIndex++; }
+    return null;
+  };
+  const R = { kind: null, title: '', at: null, all_day: false, rep: null, who: null, items: null, alerts: null };
+
+  // --- compras ---
+  const shopRe = /(?:^|\s)(?:(?:a|à|na|nas|para a|para as|as|às|pra|para)\s+)?(?:lista (?:de |das )?compras|compras)\b\s*:?/;
+  const shopVerb = /^(?:por favor\s+)?(?:acrescenta|acrescentar|adiciona|adicionar|junta|juntar|poe|por|coloca|colocar|mete|meter|precisamos de|falta|faltam|compra|comprar)\b/;
+  const hasDateWords = /\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d|as \d|\d+h|daqui a)\b/.test(N);
+  if (shopRe.test(N) || (/^(?:comprar|compra)\b/.test(N) && !hasDateWords)) {
+    let t = N.replace(shopRe, ' ').replace(shopVerb, ' ');
+    const ss = src.slice(0); // títulos a partir do original (com acentos)
+    // usa as mesmas posições: apaga no original o que foi apagado na versão simples
+    let orig = '', j = 0; const t2 = N.replace(shopRe, m => '\u0000'.repeat(m.length)).replace(shopVerb, m => '\u0001'.repeat(m.length));
+    for (let k = 0; k < ss.length; k++) orig += (t2[k] === '\u0000' || t2[k] === '\u0001') ? ' ' : ss[k];
+    const parts = orig.split(/\s*[,;]\s*|\s+e\s+/i).map(x => x.trim()).filter(Boolean);
+    R.kind = 'shop'; R.items = parts.map(parseShop).filter(x => x.title);
+    R.title = R.items.map(x => x.title).join(', ');
+    return R;
+  }
+
+  // --- tipo e pessoa pelo início da frase ---
+  const nameRe = mems.filter(m => m.name).map(m => [m.user_id, _norm(m.name).trim().split(' ')[0]]).filter(x => x[1]);
+  const whoByName = nm => { const x = nameRe.find(([, n]) => n === nm); return x ? x[0] : null; };
+  let m;
+  const take = (re, fn) => { const x = find(re, false); if (!x) return false; const r = fn(x); if (r === false) return false; cut(x.index, x[0].length); return true; };
+  take(/^(?:lembra|avisa|lembrar)\s+(?:a |o )?([a-z]+)\s+(?:de |que |para )?/, x => { const u = whoByName(x[1]); if (!u) return false; R.kind = 'reminder'; R.who = u; })
+  || take(/^(?:lembra-?\s?nos|lembrar-?nos)\s+(?:de |que )?/, () => { R.kind = 'reminder'; R.who = 'both'; })
+  || take(/^(?:lembra-?\s?me|lembrar-?me|lembrete:?|avisa-?\s?me|lembra|lembrar)\s+(?:de |que |para )?/, () => { R.kind = 'reminder'; R.who = me; })
+  || take(/^tarefa:?\s*/, () => { R.kind = 'task'; })
+  || take(/^(?:tenho de|tenho que|preciso de)\s+/, () => { R.kind = 'task'; R.who = me; })
+  || take(/^(?:temos de|temos que|precisamos de|e preciso|e necessario)\s+/, () => { R.kind = 'task'; R.who = 'both'; })
+  || take(/^(?:a |o )?([a-z]+)\s+(?:tem de|tem que|precisa de)\s+/, x => { const u = whoByName(x[1]); if (!u) return false; R.kind = 'task'; R.who = u; });
+  if ((m = find(/^(?:evento:?|marcar|marca|agenda|agendar)\s+/))) R.kind = 'event';
+
+  // pessoa em qualquer parte
+  if ((m = find(/\s(?:so |apenas )?para mim\b|\s(?:e )?privado\b/))) R.who = /privado|so |apenas /.test(m[0]) ? 'priv' : me;
+  else if ((m = find(/\s(?:para |com )?(?:os dois|ambos|nos dois)\b/))) R.who = 'both';
+  else {
+    for (const [uid, n] of nameRe) {
+      const re = new RegExp('\\s(?:para|pra|da|do|com)\\s+(?:a |o )?' + n + '\\b');
+      if ((m = find(re, false))) {
+        if (/\s(?:da|do)\s/.test(m[0])) continue;            // "aniversário da Inês" fica no título
+        cut(m.index, m[0].length); R.who = uid; break;
+      }
+    }
+  }
+
+  // --- repetição ---
+  const wdName = w => PWD[w.replace(/s$/, '').replace(/-feira$/, '')];
+  if ((m = find(/\b(?:todos os dias|diariamente|todos os dias uteis|dias uteis)\b/))) R.rep = /uteis/.test(m[0]) ? { f: 'w', n: 1, wd: [1, 2, 3, 4, 5] } : { f: 'd', n: 1 };
+  else if ((m = find(/\b(?:todas as|todos os|as|aos)\s+((?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?(?:(?:,\s*|\s+e\s+)(?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?)*)\b/))) {
+    R.rep = { f: 'w', n: 1, wd: m[1].split(/,\s*|\s+e\s+/).map(x => wdName(x.replace(/-feiras$/, ''))).filter(x => x !== undefined).sort() };
+  }
+  else if ((m = find(/\b(?:todas as semanas|semanalmente|toda a semana)\b/))) R.rep = { f: 'w', n: 1 };
+  else if ((m = find(/\b(?:todos os meses|mensalmente|todo o mes)\b/))) R.rep = { f: 'm', n: 1 };
+  else if ((m = find(/\b(?:todos os anos|anualmente|todo o ano)\b/))) R.rep = { f: 'y', n: 1 };
+  else if ((m = find(/\b(?:de (\d+|duas|dois|tres|quatro|quinze) em \1|a cada (\d+|duas|dois|tres|quatro|quinze))\s+(dias|semanas|meses|anos)\b/))) {
+    const nn = m[1] || m[2]; R.rep = { f: { dias: 'd', semanas: 'w', meses: 'm', anos: 'y' }[m[3]], n: +nn || PNUM[nn] || 1 };
+  }
+
+  // --- data ---
+  const t0 = REC.lp(now);
+  let day = null, time = null, rel = null;   // day = {y,m,d}
+  const setDay = (y, mo, d) => { day = { y, m: mo, d }; };
+  const plus = k => { const p = REC.lp(REC.lt(t0.y, t0.m, t0.d + k, 12)); setDay(p.y, p.m, p.d); };
+  if ((m = find(/\b(?:daqui a|dentro de|em)\s+(\d+|um|uma|duas|dois|tres|quatro|cinco|dez|quinze|vinte|trinta|meia)\s*(minutos?|min|horas?|h|dias?|semanas?|meses?)\b/))) {
+    const k = m[1] === 'meia' ? 0.5 : (+m[1] || PNUM[m[1]] || 1), u = m[2][0] === 'm' && m[2].startsWith('mi') ? 'min' : m[2].startsWith('h') ? 'h' : m[2].startsWith('d') ? 'd' : m[2].startsWith('s') ? 'w' : 'mo';
+    if (u === 'min') rel = now + k * 60000; else if (u === 'h') rel = now + (m[1] === 'meia' ? 30 : k * 60) * 60000;
+    else if (u === 'd') plus(k); else if (u === 'w') plus(7 * k); else { const p = REC.lp(REC.lt(t0.y, t0.m + k, t0.d, 12)); setDay(p.y, p.m, p.d); }
+  }
+  if ((m = find(/\b(?:depois de amanha)\b/))) plus(2);
+  else if ((m = find(/\b(?:amanha)\b/))) plus(1);
+  else if ((m = find(/\b(?:hoje|esta noite|logo a noite|esta tarde|logo)\b/))) { plus(0); if (/noite/.test(m[0])) time = time || [21, 0]; if (/tarde/.test(m[0])) time = time || [15, 0]; }
+  if (!day && (m = find(/\b(?:(?:n[oa]|est[ea]|n[oa] proxim[oa]|proxim[oa])\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:\s+que vem)?\b/))) {
+    const wd = PWD[m[1]]; let k = (wd - t0.wd + 7) % 7; if (k === 0) k = 7; plus(k);
+  }
+  if (!day && (m = find(/\b(?:n[oa] |est[ea] )?(?:proximo )?fim de semana\b/))) { const k = (6 - t0.wd + 7) % 7; plus(k === 0 && t0.h >= 18 ? 7 : k); }
+  if (!day && (m = find(/\b(?:n[oa] |para a )?proxima semana\b/))) { const k = ((1 - t0.wd + 7) % 7) || 7; plus(k); }
+  if (!day && (m = find(/\b(?:no |ate ao )?(?:fim|final) do mes\b/))) { const d = REC.dim(t0.y, t0.m); setDay(t0.y, t0.m, d); }
+  if (!day && (m = find(new RegExp('\\b(?:(?:n?o |para o |a |em |ate )?dia\\s+)?(\\d{1,2})(?:\\s+de\\s+(' + PMES.join('|') + ')|/(\\d{1,2}))(?:(?:\\s+de\\s+|/)(\\d{4}))?\\b')))) {
+    const d = +m[1], mo = m[2] ? PMES.indexOf(m[2]) + 1 : +m[3]; let y = m[4] ? +m[4] : t0.y;
+    if (!m[4] && (mo < t0.m || (mo === t0.m && d < t0.d))) y++;
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) setDay(y, mo, d);
+  }
+  if (!day && (m = find(/\b(?:n?o |para o |a |ate )?dia\s+(\d{1,2})\b/))) {
+    const d = +m[1]; let y = t0.y, mo = t0.m; if (d < t0.d) { mo++; if (mo > 12) { mo = 1; y++; } }
+    if (d >= 1 && d <= 31) setDay(y, mo, d);
+  }
+  // --- hora ---
+  if ((m = find(/\b(?:a |ao |pelo )?meio[- ]dia(?: e meia)?\b/))) time = [12, /meia/.test(m[0]) ? 30 : 0];
+  else if ((m = find(/\b(?:a )?meia[- ]noite\b/))) time = [23, 59];
+  else if ((m = find(/\b(?:as|a|pelas|por volta das|ate as|ate a)\s+(\d{1,2})(?:[:h.](\d{2})|\s*h(?:oras)?)?(?:\s+e\s+(meia|um quarto|quinze|trinta))?(?:\s+(da manha|da tarde|da noite|da madrugada))?\b/) || find(/\b(\d{1,2})(?:[:h](\d{2})|h)(?:\s+(da manha|da tarde|da noite))?\b/))) {
+    let h = +m[1], mi = m[2] ? +m[2] : 0; const extra = m[3] && !/^da /.test(m[3]) ? m[3] : null, per = (m[4] || (m[3] && /^da /.test(m[3]) ? m[3] : '') || '');
+    if (extra) mi = /meia|trinta/.test(extra) ? 30 : 15;
+    if (/tarde|noite/.test(per) && h < 12) h += 12;
+    if (h <= 23 && mi <= 59) time = [h, mi];
+  }
+  else if ((m = find(/\b(?:de manha|pela manha|ao almoco|a hora de almoco|a tarde|ao fim da tarde|ao final da tarde|a noite|ao jantar|a hora de jantar|ao pequeno almoco)\b/, false))) {
+    const k = m[0]; time = /pequeno/.test(k) ? [8, 30] : /manha/.test(k) ? [9, 0] : /almoco/.test(k) ? [13, 0] : /fim da tarde|final da tarde/.test(k) ? [18, 0] : /tarde/.test(k) ? [15, 0] : /jantar/.test(k) ? [20, 0] : [21, 0];
+    cut(m.index, m[0].length);
+  }
+
+  // --- tipo por defeito ---
+  const evWord = new RegExp('\\b(' + EVW + ')').test(N);
+  if (!R.kind) R.kind = evWord ? 'event' : (time || rel) ? 'reminder' : 'task';
+  if (R.kind === 'reminder' && !R.who) R.who = me;
+  if (!R.who) R.who = 'both';
+
+  // --- montar a data ---
+  if (rel) { R.at = Math.ceil(rel / 60000) * 60000; }
+  else if (day || time || R.rep) {
+    if (!day && R.rep && R.rep.f === 'w' && R.rep.wd && R.rep.wd.length) {
+      const hh = time ? time[0] * 60 + time[1] : -1;
+      for (let k = 0; k < 8; k++) { const p = REC.lp(REC.lt(t0.y, t0.m, t0.d + k, 12)); if (R.rep.wd.includes(p.wd) && (k > 0 || hh < 0 || hh > t0.h * 60 + t0.mi)) { setDay(p.y, p.m, p.d); break; } }
+    }
+    if (!day) { // só hora: hoje, ou amanhã se já passou
+      if (time && time[0] * 60 + time[1] <= t0.h * 60 + t0.mi) plus(1); else plus(0);
+    }
+    if (time) R.at = REC.lt(day.y, day.m, day.d, time[0], time[1]);
+    else if (R.kind === 'reminder') R.at = REC.lt(day.y, day.m, day.d, 9, 0);
+    else { R.at = REC.lt(day.y, day.m, day.d); R.all_day = true; }
+  }
+  if (R.kind === 'reminder' && !R.at) { R.at = Math.ceil((now + 3600000) / 900000) * 900000; }
+  if (R.kind === 'event' && !R.at) { plus(0); R.at = REC.lt(day.y, day.m, day.d); R.all_day = true; }
+
+  // --- título ---
+  let title = ''; for (let k = 0; k < src.length; k++) title += mask[k] ? ' ' : src[k];
+  title = title.replace(/\s+/g, ' ').trim()
+    .replace(/^(?:de|que|para|:|-|,)\s+/i, '').replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '')
+    .replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '').replace(/^[,:;\-\s]+|[,:;\-\s.!?]+$/g, '').trim();
+  R.title = _cap(title) || 'Sem título';
+  // aniversário sem hora: dia todo e todos os anos
+  if (R.kind === 'event' && R.all_day && /^aniversario\b/.test(_norm(R.title).trim()) && !R.rep) R.rep = { f: 'y', n: 1 };
+  R.alerts = R.kind === 'event' ? (R.all_day ? [0, 1440] : [1440, 60]) : R.kind === 'task' ? (R.at ? [0] : []) : [0];
+  return R;
+}
+const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
+
 </script>
 <script>
 {
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='1.0';
+const VERSION='1.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -302,6 +504,9 @@ const IC={
   pin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   chk:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
   gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',
   x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   back:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   fwd:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
@@ -310,31 +515,12 @@ const IC={
   task:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>'
 };
-const KIND={event:{n:'Evento',ic:'cal',c:'#3b6fb6'},reminder:{n:'Lembrete',ic:'bell',c:'#c88a1a'},task:{n:'Tarefa',ic:'task',c:'#2f6f62'},shop:{n:'Compra',ic:'cart',c:'#8a63b8'}};
+const KIND={event:{n:'Evento',ic:'cal',c:'#3b6fb6'},reminder:{n:'Lembrete',ic:'bell',c:'#c88a1a'},task:{n:'Tarefa',ic:'task',c:'#2f6f62'},shop:{n:'Compra',ic:'cart',c:'#8a63b8'},list:{n:'Lista modelo',ic:'cart',c:'#8a63b8'}};
 
-/* ---------- secções do supermercado ---------- */
-const SECS=['Frutas e legumes','Talho e peixaria','Laticínios e ovos','Charcutaria','Padaria','Mercearia','Congelados','Bebidas','Bebé','Limpeza','Higiene','Outros'];
-const SKW={'Bebé':['fralda','fraldas','toalhitas','papa','papas','leite em po','biberao','chupeta','creme de fralda'],
-'Higiene':['champo','shampoo','gel de banho','gel banho','pasta de dentes','pasta dentes','escova de dentes','desodorizante','papel higienico','algodao','cotonetes','sabonete','creme','pensos','lamina','laminas','condicionador','fio dental','elixir'],
-'Limpeza':['detergente','lixivia','esponja','esponjas','guardanapos','rolo de cozinha','papel de cozinha','sacos do lixo','sacos lixo','amaciador','limpa vidros','pastilhas maquina','sal maquina','abrilhantador','desinfetante','pano','panos','luvas','vassoura','tira nodoas','ambientador'],
-'Congelados':['congelado','congelados','gelado','gelados','pizza','douradinhos','ervilhas','batata frita congelada','nuggets','lasanha'],
-'Bebidas':['agua','sumo','sumos','cerveja','vinho','refrigerante','coca cola','cola','ice tea','leite de aveia','bebida de aveia','bebida de soja','espumante','gin','whisky','tonica'],
-'Padaria':['pao','paes','broa','tostas','croissant','croissants','bolo','bolos','pao de forma','bolachas de agua e sal','regueifa','baguete'],
-'Charcutaria':['fiambre','chourico','presunto','salpicao','mortadela','paio','bacon'],
-'Laticínios e ovos':['leite','iogurte','iogurtes','queijo','queijos','manteiga','natas','ovos','ovo','requeijao','mozzarella','margarina','kefir','skyr'],
-'Talho e peixaria':['frango','carne','bife','bifes','porco','vaca','peru','picada','costeletas','entrecosto','lombo','peixe','bacalhau','salmao','pescada','dourada','robalo','camarao','polvo','lulas','febras','hamburguer','hamburgueres','salsichas frescas','coxas','perna'],
-'Frutas e legumes':['banana','bananas','maca','macas','laranja','laranjas','pera','peras','limao','limoes','tomate','tomates','alface','cebola','cebolas','alho','alhos','batata','batatas','cenoura','cenouras','courgette','pepino','brocolos','espinafres','fruta','legumes','kiwi','kiwis','morango','morangos','uva','uvas','abacate','pimento','pimentos','cogumelos','salsa','coentros','abobora','couve','couves','feijao verde','melao','melancia','ananas','manga','mirtilos','framboesas','rucula','agriao','beringela','alho frances','gengibre','tangerina','tangerinas','nabo','grelos'],
-'Mercearia':['arroz','massa','massas','esparguete','feijao','grao','azeite','oleo','sal','acucar','farinha','cafe','cha','cereais','bolachas','atum','salsichas','molho','ketchup','maionese','mostarda','conserva','conservas','mel','compota','chocolate','cacau','aveia','flocos','vinagre','especiarias','pimenta','oregaos','caldo','polpa de tomate','tomate pelado','grao de bico','lentilhas','quinoa','pao ralado','fermento','granola','manteiga de amendoim','nutella','batatas fritas','frutos secos','amendoins','nozes','amendoas','cuscuz','tortilhas','leite condensado','gelatina','pipocas','capsulas']};
-const SKWL=Object.entries(SKW).flatMap(([s,ws])=>ws.map(w=>[' '+w+' ',s])).sort((a,b)=>b[0].length-a[0].length);
-function guessSec(t){const n=norm(t);const h=hist()[n.trim()];if(h&&h.s)return h.s;for(const[w,s]of SKWL)if(n.includes(w))return s;return 'Outros'}
-function parseShop(txt){
-  let t=String(txt).trim(),q='';
-  let m=t.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|g|l|ml|un|uni|unid|unidades|pacotes?|latas?|garrafas?|embalagens?|dúzias?|duzias?|cx|caixas?)?)\s+(?:de\s+)?(.+)$/i);
-  if(m){q=m[1].trim();t=m[2].trim()}
-  else if((m=t.match(/^(.+?)\s*(?:x\s*(\d+)|(\d+)\s*x)$/i))){t=m[1].trim();q=m[2]||m[3]}
-  return{title:cap(t),qty:q};
-}
-
+/* ---------- secções do supermercado (PARSE) ---------- */
+const SECS=PARSE.SECS;
+function guessSec(t){const h=hist()[norm(t).trim()];if(h&&h.s)return h.s;return PARSE.secOf(t)}
+const parseShop=PARSE.parseShop;
 /* ---------- estado ---------- */
 const S={items:new Map(),members:[],uid:null,email:'',view:'hoje',agM:null,agSel:null,tf:'all',showDone:false};
 let sb=null,session=null,ready=false,syncState='ok',lastErr='',online=navigator.onLine;
@@ -343,7 +529,7 @@ const lget=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return
 const lset=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
 const ldel=k=>{try{localStorage.removeItem(LS+k)}catch(e){}};
 const hist=()=>lget('hist')||{};
-function addHist(it){const h=hist(),k=norm(it.title).trim();if(!k)return;h[k]={t:it.title,s:it.section,n:((h[k]&&h[k].n)||0)+1,l:Date.now()};const ks=Object.keys(h);if(ks.length>400){ks.sort((a,b)=>h[a].l-h[b].l).slice(0,ks.length-400).forEach(k=>delete h[k])}lset('hist',h)}
+function addHist(it){const h=hist(),k=norm(it.title).trim();if(!k)return;const c=it.extra&&it.extra.cnt;h[k]={t:it.title,s:it.section,n:((h[k]&&h[k].n)||0)+1,l:Date.now(),...(c?{c}:h[k]&&h[k].c&&!(it.extra&&'cnt' in it.extra)?{c:h[k].c}:{})};const ks=Object.keys(h);if(ks.length>400){ks.sort((a,b)=>h[a].l-h[b].l).slice(0,ks.length-400).forEach(k=>delete h[k])}lset('hist',h)}
 const COLS=['kind','title','notes','private','assignee','at','all_day','end_at','location','rep','alerts','done_at','done_by','snooze_until','next_alert_at','nag','qty','section','extra'];
 const DEF={notes:'',private:false,assignee:null,at:null,all_day:false,end_at:null,location:'',rep:null,alerts:[],done_at:null,done_by:null,snooze_until:null,next_alert_at:null,nag:0,qty:'',section:'',extra:null};
 const toRow=it=>{const r={};for(const c of COLS)r[c]=it[c]===undefined?DEF[c]:it[c];return r};
@@ -386,7 +572,7 @@ async function flush(){
 async function pull(){
   if(!sb||!session)return;
   try{
-    const[{data:rows,error},{data:mems,error:e2}]=await Promise.all([sb.from('items').select('*').limit(5000),sb.from('members').select('user_id,name,color,cal_token,photo')]);
+    const[{data:rows,error},{data:mems,error:e2}]=await Promise.all([sb.from('items').select('*').limit(5000),sb.from('members').select('*')]);
     if(error)throw error;if(e2)throw e2;
     S.members=mems||[];
     const seen=new Set();SYN={};
@@ -502,7 +688,11 @@ function complete(id){
   if(it.rep&&it.at){
     const at=ms(it.at),base=Math.max(at,it.kind==='task'?dayStart(now)+DAY-1:now);
     const nx=nextOcc(it,base);
-    if(nx){it.at=toIso(nx);if(it.end_at&&!it.all_day)it.end_at=null;it.nag=0;it.snooze_until=null;it.extra={...(it.extra||{}),last:toIso(now),lastBy:S.uid};put(it);toast(`Feito. Próximo: ${relDay(nx).toLowerCase()}${it.all_day?'':' às '+hm(nx)}`,()=>restore(old));return}
+    if(nx){it.at=toIso(nx);if(it.end_at&&!it.all_day)it.end_at=null;it.nag=0;it.snooze_until=null;
+      const ex={...(it.extra||{}),last:toIso(now),lastBy:S.uid};delete ex.ping;
+      if(Array.isArray(ex.sub))ex.sub=ex.sub.map(x=>({...x,d:false}));
+      let nxt='';if(ex.rot&&it.assignee&&S.members.length>1){const o=S.members.find(m=>m.user_id!==it.assignee);if(o){it.assignee=o.user_id;nxt=' · vez de '+o.name;if(o.user_id!==S.uid)ex.ping=toIso(now)}}
+      it.extra=ex;put(it);toast(`Feito. Próximo: ${relDay(nx).toLowerCase()}${it.all_day?'':' às '+hm(nx)}${nxt}`,()=>restore(old));return}
   }
   it.done_at=toIso(now);it.done_by=S.uid;it.nag=0;it.snooze_until=null;put(it);
   toast(it.kind==='task'?'Tarefa feita':'Lembrete feito',()=>restore(old));
@@ -529,7 +719,8 @@ function rowEv(x,showDay){
 function rowTask(it,ctx){
   const t=ms(it.at),late=!it.done_at&&t&&(it.all_day?t<dayStart(Date.now()):t<Date.now());
   const when=t?(ctx==='today'&&!late?(it.all_day?'':hm(t)):relDay(t)+(it.all_day?'':' '+hm(t))):'';
-  const meta=[when?`<span class="${late?'late':''}">${esc(when)}</span>`:'',whoH(it),repH(it),it.done_at&&it.done_by?`<span>feita por ${esc(nm(it.done_by))}</span>`:''].filter(Boolean).join(' ');
+  const sub=it.extra&&Array.isArray(it.extra.sub)&&it.extra.sub.length?`<span>${IC.list.replace('<svg','<svg class="ic" style="width:13px;height:13px;vertical-align:-2px"')} ${it.extra.sub.filter(x=>x.d).length}/${it.extra.sub.length}</span>`:'';
+  const meta=[when?`<span class="${late?'late':''}">${esc(when)}</span>`:'',whoH(it),repH(it),it.extra&&it.extra.rot?'<span>alterna</span>':'',sub,it.done_at&&it.done_by?`<span>feita por ${esc(nm(it.done_by))}</span>`:''].filter(Boolean).join(' ');
   return `<div class="it${it.done_at?' dn':''}"><button class="ck${it.done_at?' on':''}" data-act="done" data-id="${esc(it.id)}" aria-label="${it.done_at?'Desmarcar':'Marcar como feita'}">${IC.chk}</button><button class="bd" data-act="open" data-id="${esc(it.id)}"><b>${esc(it.title)}</b>${meta?`<small>${meta}</small>`:''}</button></div>`;
 }
 function rowRem(it,pend){
@@ -544,6 +735,7 @@ const VIEWS={hoje:'Hoje',agenda:'Agenda',lembretes:'Lembretes',tarefas:'Tarefas'
 function route(){
   const h=location.hash.slice(1);
   if(h.startsWith('i=')){const id=decodeURIComponent(h.slice(2));history.replaceState(null,'','#'+(S.view||'hoje'));render();setTimeout(()=>openItem(id),50);return}
+  if($('.sheet-bg'))closeSheet(true);
   S.view=VIEWS[h]?h:'hoje';render();
 }
 addEventListener('hashchange',route);
@@ -584,6 +776,7 @@ function vHoje(){
   h+=sec('Hoje',tl.map(x=>x.h).join(''));
   h+=sec('Amanhã',tom.map(x=>x.h).join(''));
   h+=sec('Próximos dias',nx.slice(0,12).map(x=>x.h).join(''));
+  if(S.items.size>=5&&(Date.now()-(+(localStorage.getItem('cpl.bk')||0)))>14*DAY)h+=`<div class="card" style="display:flex;align-items:center;gap:12px;margin-top:16px"><span style="flex:1"><b>Cópia de segurança</b><br><span class="note">${bkAge()}</span></span><button class="sbtn y" data-act="bksave">Guardar</button></div>`;
   if(shop)h+=`<h2>Compras</h2><div class="list"><div class="it"><a class="bd" href="#compras" style="text-decoration:none;color:inherit"><b>${shop} ${shop>1?'artigos':'artigo'} na lista</b><small>Abrir a lista de compras</small></a></div></div>`;
   if(!tl.length&&!tom.length&&!nx.length&&!pr.length&&!od.length)h+=`<div class="empty"><b>Ainda não há nada marcado</b>Carrega no + para adicionar um evento, um lembrete ou uma tarefa.</div>`;
   return h;
@@ -650,7 +843,10 @@ function vTar(){
 
 function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
-  let h=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="Adicionar (ex.: 2 leite)" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
+  const lin=open.filter(x=>lineP(x)!=null),tot=lin.reduce((a,x)=>a+lineP(x),0);
+  let h=`<div class="chips one" style="margin-bottom:10px"><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${lin.length?'<button class="chip" data-act="prices">Atualizar preços</button>':''}<a class="chip" href="https://www.continente.pt/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Abrir Continente</a></div>`;
+  if(lin.length)h+=`<div class="card tot"><span><span class="note">Estimativa no Continente</span><br><b>${eur(tot)}</b></span><span class="note" style="text-align:right">${lin.length} de ${open.length} artigos<br>com preço</span></div>`;
+  h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="Adicionar (ex.: 2 leite)" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
   const by={};for(const x of open)(by[x.section||'Outros']=by[x.section||'Outros']||[]).push(x);
   for(const s of SECS)if(by[s])h+=`<h2>${s} <span class="n">${by[s].length}</span></h2><div class="list">${by[s].sort((a,b)=>a.title.localeCompare(b.title)).map(rowShop).join('')}</div>`;
   for(const s of Object.keys(by))if(!SECS.includes(s))h+=`<h2>${esc(s)}</h2><div class="list">${by[s].map(rowShop).join('')}</div>`;
@@ -658,7 +854,11 @@ function vCompras(){
   if(!items.length)h+=`<div class="empty"><b>A lista está vazia</b>Escreve o que falta em casa. A secção do supermercado é escolhida sozinha, e a lista aparece logo no telemóvel do outro.</div>`;
   return h;
 }
-function rowShop(x){return `<div class="it${x.done_at?' dn':''}"><button class="ck sq${x.done_at?' on':''}" data-act="done" data-id="${esc(x.id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${IC.chk}</button><button class="bd" data-act="open" data-id="${esc(x.id)}"><b>${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</b>${x.notes?`<small>${esc(x.notes)}</small>`:''}</button></div>`}
+const eur=n=>n==null?'':new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n);
+const qn=q=>{const m=String(q||'').match(/^(\d+(?:[.,]\d+)?)(?:\s*(?:un|uni|unid|unidades|x|pacotes?|latas?|garrafas?|embalagens?|caixas?|frascos?))?$/i);return m?+m[1].replace(',','.'):1};
+const lineP=x=>{const c=x.extra&&x.extra.cnt;return c&&c.price?c.price*qn(x.qty):null};
+function rowShop(x){const c=x.extra&&x.extra.cnt;const lp_=lineP(x);
+  return `<div class="it${x.done_at?' dn':''}"><button class="ck sq${x.done_at?' on':''}" data-act="done" data-id="${esc(x.id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${IC.chk}</button>${c&&c.img?`<img class="pimg" src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="open" data-id="${esc(x.id)}"><b>${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</b>${c||x.notes?`<small>${c?esc([c.brand,c.size].filter(Boolean).join(' · ')):''}${c&&x.notes?' · ':''}${esc(x.notes||'')}</small>`:''}</button>${lp_!=null?`<span class="pr">${eur(lp_)}${c.old?`<s>${eur(c.old*qn(x.qty))}</s>`:''}</span>`:''}</div>`}
 function addShop(txt){
   for(const part of String(txt).split(/\s*[,;]\s*|\s+e\s+(?=\d)/)){
     if(!part.trim())continue;
@@ -667,7 +867,8 @@ function addShop(txt){
     if(ex){if(qty&&ex.qty!==qty){ex.qty=qty;put(ex,true)}continue}
     const done=all('shop').find(x=>x.done_at&&norm(x.title)===norm(title));
     if(done){done.done_at=null;done.qty=qty;put(done,true);continue}
-    put({id:rid(),kind:'shop',title,qty,section:guessSec(title),alerts:[]},true);
+    const hk=hist()[norm(title).trim()];
+    put({id:rid(),kind:'shop',title,qty,section:guessSec(title),alerts:[],...(hk&&hk.c?{extra:{cnt:hk.c}}:{})},true);
   }
   render();
 }
@@ -687,9 +888,12 @@ function vAjustes(){
   const cal=m.cal_token?`${SB_URL.replace(/^https:/,'webcal:')}/functions/v1/couple?cal=${m.cal_token}`:'';
   return `<div class="list"><div class="srow">${avH(m,44)}<span class="sl"><b>${esc(m.name||'Sem nome')}</b><small>${esc(S.email)}</small></span><button class="sbtn" data-act="prof" data-u="${esc(m.user_id)}">Editar</button></div>${o?`<div class="srow">${avH(o,44)}<span class="sl"><b>${esc(o.name)}</b><small>Partilha a casa contigo</small></span><button class="sbtn" data-act="prof" data-u="${esc(o.user_id)}">Editar</button></div>`:''}</div>
   <div class="sgh">Notificações</div><div class="card"><b>${st.title}</b><p class="note" style="margin:4px 0 0">${st.text}</p>${st.btn?`<div class="actions">${st.btn}</div>`:''}</div>
+  <div class="sgh">Resumo da manhã</div><div class="card"><div class="tgl" style="margin:0" data-act="sumon" role="switch" aria-checked="${(m.prefs||{}).sum!==false}" tabindex="0"><span>Receber o resumo do dia<small>Uma notificação com os eventos, lembretes e tarefas de hoje</small></span><input type="checkbox"${(m.prefs||{}).sum===false?'':' checked'} tabindex="-1" aria-hidden="true"><i></i></div>${(m.prefs||{}).sum===false?'':`<label class="f" for="sumat">A que horas</label><select id="sumat">${['06:30','07:00','07:30','08:00','08:30','09:00','09:30','10:00'].map(t=>`<option${(((m.prefs||{}).sumAt)||'08:00')===t?' selected':''}>${t}</option>`).join('')}</select>`}<p class="note" style="margin-bottom:0">Nos dias sem nada marcado, não recebes nada.</p></div>
+  <div class="sgh">Siri</div><div class="card"><b>Adicionar com a voz</b><p class="note" style="margin:4px 0 0">"Ei Siri, Casa" e depois dizes, por exemplo, "jantar do João sábado às 20h" ou "arroz e leite para as compras".</p><div class="actions"><button class="btn y" data-act="siri" style="flex:1">Configurar o atalho</button></div></div>
   <div class="sgh">Calendário do iPhone</div><div class="card"><p class="note" style="margin-top:0">Os eventos da app aparecem no Calendário do iPhone, com os avisos que escolheste. As alterações podem demorar alguns minutos a chegar lá.</p>${cal?`<div class="stack" style="margin-top:8px"><a class="btn y" href="${esc(cal)}" style="display:grid;place-items:center;text-decoration:none">Subscrever no Calendário</a><button class="btn" data-act="copycal" data-u="${esc(cal)}">Copiar link</button></div><p class="note">Se o botão não abrir o Calendário: Ajustes do iPhone → Calendário → Contas → Adicionar conta → Outra → Adicionar calendário subscrito, e cola o link. O link é só teu: não o partilhes.</p>`:'<p class="note">Disponível depois de a conta estar ligada à casa.</p>'}</div>
   <div class="sgh">Aspeto</div><div class="card"><div class="seg">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button data-act="mode" data-k="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div></div>
   <div class="sgh">Sincronização</div><div class="card"><b>${esc(syncText())}</b>${lastErr?`<p class="note err">${esc(lastErr)}</p>`:''}<p class="note" style="margin-bottom:0">Sem internet, a app continua a funcionar. As alterações são enviadas quando a ligação voltar.</p><div class="actions"><button class="btn" data-act="resync">Sincronizar agora</button></div></div>
+  <div class="sgh">Cópia de segurança</div><div class="card"><p class="note" style="margin-top:0">Guarda um ficheiro com tudo (eventos, lembretes, tarefas e listas) no teu iPhone ou no iCloud. ${bkAge()}</p><div class="actions"><button class="btn y" data-act="bksave" style="flex:1">Guardar cópia</button><button class="btn" data-act="bkload">Restaurar</button><input type="file" id="bkfile" accept="application/json,.json" hidden></div></div>
   <div class="actions"><button class="btn r" data-act="logout" style="width:100%">Terminar sessão</button></div>
   <p class="note" style="text-align:center">Couple ${VERSION}</p>`;
 }
@@ -745,7 +949,44 @@ function closeSheet(now){
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const shHead=t=>`<div class="sh"><h3>${t}</h3><button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>`;
 function pickNew(){
-  sheet(shHead('Adicionar')+`<div class="pick">${['event','reminder','task','shop'].map(k=>`<button data-act="new" data-k="${k}"><span style="color:${KIND[k].c}">${IC[KIND[k].ic]}</span>${KIND[k].n}</button>`).join('')}</div>`);
+  sheet(shHead('Adicionar')+`<form id="qaf" autocomplete="off"><div class="qa"><textarea id="qa" rows="2" placeholder="Escreve ou dita no teclado: jantar do João sábado às 20h, lembra a ${esc((otherM()||{}).name||'Inês')} de levar o lixo às 21h, arroz e leite para as compras…" enterkeyhint="done"></textarea></div><div id="qap"></div></form>
+  <label class="f">Ou escolhe o tipo</label><div class="pick" style="margin-top:0">${['event','reminder','task','shop'].map(k=>`<button data-act="new" data-k="${k}"><span style="color:${KIND[k].c}">${IC[KIND[k].ic]}</span>${KIND[k].n}</button>`).join('')}</div>`);
+  setTimeout(()=>{const t=$('#qa');if(t)t.focus()},350);
+}
+const parseNow=t=>PARSE.parseText(t,{now:Date.now(),me:S.uid,members:S.members});
+function qaPreview(){
+  const t=$('#qa'),box=$('#qap');if(!t||!box)return;const v=t.value.trim();
+  if(v.length<3){box.innerHTML='';return}
+  const r=parseNow(v);
+  let d='';
+  if(r.kind==='shop')d=`<b>Compras: ${esc(r.items.map(x=>x.title+(x.qty?' ('+x.qty+')':'')).join(', ')||'—')}</b>`;
+  else{const who=r.who==='priv'?'Só eu':r.who==='both'?'Os dois':nm(r.who);d=`<b>${KIND[r.kind].n}: ${esc(r.title)}</b>${r.at?(r.all_day?relDay(r.at,true)+(r.kind==='event'?' · todo o dia':''):relDay(r.at,true)+' às '+hm(r.at)):'Sem data'} · ${esc(who)}${r.rep?' · '+esc(repTxt(r.rep,toIso(r.at)).toLowerCase()):''}`}
+  box.innerHTML=`<div class="prev">${d}</div><div class="actions"><button class="btn" type="button" data-act="qarev">Rever</button><button class="btn y" type="submit">Adicionar</button></div>`;
+}
+function qaAdd(review){
+  const t=$('#qa');if(!t||!t.value.trim())return;const r=parseNow(t.value.trim());
+  if(r.kind==='shop'){if(!r.items.length)return;closeSheet(true);addShop(r.items.map(x=>(x.qty?x.qty+' ':'')+x.title).join(', '));return toast('Juntei às compras: '+r.items.map(x=>x.title).join(', '))}
+  const preset={title:r.title,at:toIso(r.at),all_day:r.all_day,rep:r.rep,alerts:r.alerts,who:r.who};
+  closeSheet(true);
+  if(review)return editor(r.kind,null,preset);
+  const o=otherM(),it={id:rid(),kind:r.kind,title:r.title,at:toIso(r.at),all_day:r.all_day,rep:r.rep,alerts:r.alerts,private:r.who==='priv',assignee:r.who==='priv'?S.uid:r.who==='both'?null:r.who};
+  if(o&&it.assignee===o.user_id)it.extra={ping:new Date().toISOString()};
+  put(it);toast(KIND[r.kind].n+' guardado'+(it.extra&&it.extra.ping?' e '+o.name+' avisada':''),()=>{remove(it.id)});
+}
+// listas modelo
+function tplSheet(){
+  const ls=all('list').sort((a,b)=>a.title.localeCompare(b.title)),open=all('shop').filter(x=>!x.done_at);
+  sheet(shHead('Listas modelo')+(ls.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line);margin-top:12px">${ls.map(l=>`<div class="it"><span class="bd" style="cursor:default"><b>${esc(l.title)}</b><small>${esc(((l.extra&&l.extra.items)||[]).map(x=>x.t).join(', ').slice(0,90))}</small></span><span class="acts"><button class="sbtn" data-act="tpldel" data-id="${esc(l.id)}">Apagar</button><button class="sbtn y" data-act="tpluse" data-id="${esc(l.id)}">Juntar</button></span></div>`).join('')}</div>`:'<p class="note">Ainda não tens listas modelo. Guarda a lista atual (por exemplo "Compras do mês") para a juntares depois com um toque.</p>')+
+  (open.length?`<form id="tplf" class="addbar" style="margin-top:16px"><input id="tpln" placeholder="Nome (ex.: Compras do mês)" maxlength="60"><button class="btn y" type="submit">Guardar</button></form><p class="note">Guarda os ${open.length} artigos que estão agora na lista.</p>`:''));
+}
+function saveTpl(){const n=$('#tpln').value.trim();if(!n)return;const items=all('shop').filter(x=>!x.done_at).map(x=>({t:x.title,q:x.qty||'',s:x.section||'',...(x.extra&&x.extra.cnt?{c:x.extra.cnt}:{})}));put({id:rid(),kind:'list',title:n,extra:{items}},true);closeSheet(true);tplSheet();toast('Lista "'+n+'" guardada')}
+function useTpl(id){const l=S.items.get(id);if(!l)return;let n=0;for(const x of (l.extra&&l.extra.items)||[]){const ex=all('shop').find(y=>norm(y.title)===norm(x.t));if(ex&&!ex.done_at)continue;if(ex){ex.done_at=null;ex.qty=x.q;put(ex,true)}else put({id:rid(),kind:'shop',title:x.t,qty:x.q,section:x.s||guessSec(x.t),...(x.c?{extra:{cnt:x.c}}:{})},true);n++}closeSheet();render();toast(n?`${n} ${n>1?'artigos juntados':'artigo juntado'} à lista`:'Já estava tudo na lista')}
+// atualizar preços
+async function updPrices(btn){
+  const ls=all('shop').filter(x=>!x.done_at&&x.extra&&x.extra.cnt);if(!ls.length)return;if(btn){btn.disabled=true;btn.textContent='A atualizar…'}
+  let ch=0,fail=0;
+  for(const x of ls){try{const c=x.extra.cnt,r=await fetch(FN+'?cnt='+encodeURIComponent(c.name),{headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token}});const j=await r.json();if(j.error){fail++;continue}const f=(j.items||[]).find(i=>i.id===c.id);if(f){const it=S.items.get(x.id);if(!it)continue;if(f.price!==c.price||f.old!==c.old)ch++;it.extra={...it.extra,cnt:{...c,price:f.price,old:f.old,unit:f.unit,img:f.img||c.img,at:new Date().toISOString()}};put(it,true);addHist(it)}}catch(e){fail++}}
+  render();toast(fail===ls.length?'Não consegui falar com o Continente':ch?`${ch} ${ch>1?'preços mudaram':'preço mudou'}`:'Preços atualizados, sem alterações');
 }
 // ver item (ao tocar numa notificação ou numa linha de lembrete por responder)
 function openItem(id){
@@ -779,10 +1020,12 @@ function editor(kind,it,preset){
     endDate:it.end_at&&it.all_day?ymd(ms(it.end_at)):'',
     allDay:at?!!it.all_day:false,
     rf:it.rep&&it.rep.f||'',rn:it.rep&&it.rep.n||1,rwd:it.rep&&it.rep.wd||[],until:it.rep&&it.rep.until||'',
-    alerts:isNew?(kind==='event'?[1440,60]:kind==='task'?[0]:[]):[...(it.alerts||[])],
+    alerts:isNew&&!(preset&&preset.alerts)?(kind==='event'?[1440,60]:kind==='task'?[0]:[]):[...(it.alerts||[])],
+    sub:(it.extra&&Array.isArray(it.extra.sub)?it.extra.sub:[]).map(x=>({...x})),rot:!!(it.extra&&it.extra.rot),cnt:it.extra&&it.extra.cnt||null,res:null,rq:'',busy:false,
     who:it.private?'priv':it.assignee||'both',
     qty:it.qty||'',section:it.section||'Outros',ping:null};
-  if(preset&&preset.at){const a=ms(preset.at);E.date=ymd(a);if(preset.all_day){E.allDay=true;E.alerts=[0,1440]}else E.time=hm2(a)}
+  if(preset&&preset.at){const a=ms(preset.at);E.date=ymd(a);if(preset.all_day){E.allDay=true;if(!preset.alerts)E.alerts=[0,1440];E.time=''}else E.time=hm2(a)}
+  if(preset&&'who' in preset)E.who=preset.who;
   drawEditor();
   if(isNew)setTimeout(()=>{const t=$('#e_title');if(t)t.focus()},350);
 }
@@ -797,13 +1040,18 @@ function editorBody(){
   if(k==='shop'){
     h+=`<div class="row2"><div><label class="f" for="e_qty">Quantidade</label><input id="e_qty" data-f="qty" value="${esc(E.qty)}" placeholder="Ex.: 2, 1 kg"></div><div><label class="f" for="e_sec">Secção</label><select id="e_sec" data-f="section">${SECS.map(s=>`<option${s===E.section?' selected':''}>${s}</option>`).join('')}</select></div></div>
     <label class="f" for="e_notes">Notas</label><input id="e_notes" data-f="notes" value="${esc(E.notes)}" placeholder="Ex.: marca, tamanho">`;
+    h+=`<label class="f">Produto do Continente</label>`;
+    if(E.cnt){const c=E.cnt;h+=`<div class="card" style="box-shadow:none;border:1px solid var(--line);margin:0"><div class="res" style="border:0;padding:0;cursor:default">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:''}<span class="sl"><b>${esc(c.name)}</b><small>${esc([c.brand,c.size,c.unit].filter(Boolean).join(' · '))}</small><small>${c.at?'Preço de '+relDay(ms(c.at)).toLowerCase():''}</small></span><span class="pr">${eur(c.price)}${c.old?`<s>${eur(c.old)}</s>`:''}</span></div><div class="actions" style="margin-top:10px"><button class="btn" data-act="cfind" style="flex:1">Trocar</button>${c.url?`<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">Ver no site</a>`:''}<button class="btn r" data-act="cnone">Tirar</button></div></div>`}
+    else if(!E.res)h+=`<button class="btn" data-act="cfind" style="width:100%">Procurar "${esc(E.title||'')}" no Continente</button><p class="note">Escolhe o produto exato para veres a foto e o preço. Da próxima vez fica escolhido sozinho.</p>`;
+    if(E.res){h+=`<form class="addbar" id="cform" style="margin-top:10px"><input id="e_cq" value="${esc(E.rq)}" placeholder="Procurar no Continente" enterkeyhint="search"><button class="btn y" type="submit">Procurar</button></form>`;
+      h+=E.busy?'<p class="note">A procurar…</p>':E.res.error?`<p class="err">${esc(E.res.error)}</p>`:!E.res.length?'<p class="note">Sem resultados. Experimenta outra palavra.</p>':`<div>${E.res.map((r,i)=>`<button class="res" data-act="cpick" data-i="${i}" aria-pressed="${!!(E.cnt&&E.cnt.id===r.id)}">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span style="width:56px"></span>'}<span class="sl"><b style="font-weight:500">${esc(r.name)}</b><small>${esc([r.brand,r.size].filter(Boolean).join(' · '))}</small><small>${esc(r.unit||'')}</small></span><span class="pr">${eur(r.price)}${r.old?`<s>${eur(r.old)}</s>`:''}</span></button>`).join('')}</div>`}
     return h+editorBtns();
   }
   if(k==='event'){
     h+=`<label class="tgl"><span>Todo o dia</span><input type="checkbox" data-f="allDay" data-rr="1"${E.allDay?' checked':''}><i></i></label>`;
     h+=E.allDay?`<div class="row2"><div><label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"></div><div><label class="f" for="e_end">Até (opcional)</label><input type="date" id="e_end" data-f="endDate" value="${E.endDate}" min="${E.date}"></div></div>`
       :`<label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"><div class="row2"><div><label class="f" for="e_time">Início</label><input type="time" id="e_time" data-f="time" value="${E.time}"></div><div><label class="f" for="e_endt">Fim (opcional)</label><input type="time" id="e_endt" data-f="end" value="${E.end}"></div></div>`;
-    h+=`<label class="f" for="e_loc">Local</label><input id="e_loc" data-f="loc" value="${esc(E.loc)}" placeholder="Ex.: Casa da mãe, Clínica">`;
+    h+=`<label class="f" for="e_loc">Local</label><div class="addbar" style="margin:0"><input id="e_loc" data-f="loc" value="${esc(E.loc)}" placeholder="Ex.: Casa da mãe, Clínica">${E.loc?`<a class="btn" href="https://maps.apple.com/?q=${encodeURIComponent(E.loc)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit;flex:none" aria-label="Abrir no Mapas">${IC.map}</a>`:''}</div>`;
   }
   if(k==='reminder'){
     h+=`<div class="chips one" style="margin-top:14px">${quickRem().map(([l,t])=>`<button class="chip" data-act="qr" data-t="${t}" aria-pressed="${E.date===ymd(t)&&E.time===hm2(t)}">${l}</button>`).join('')}</div>`;
@@ -836,6 +1084,10 @@ function editorBody(){
     h+=`<label class="f">${k==='event'?'De quem':k==='reminder'?'Avisar quem':'Quem faz'}</label><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="who" data-v="${esc(v)}" aria-pressed="${E.who===v}" style="display:inline-flex;align-items:center;gap:6px${v!=='priv'?';padding-left:8px':''}">${avOf(v)}${esc(l)}</button>`).join('')}</div>`;
     h+=`<p class="note" style="margin:6px 2px 0">${E.who==='priv'?'Só tu vês isto. Mais ninguém recebe avisos.':E.who==='both'?(k==='shop'?'':'Os dois veem e os dois recebem os avisos.'):E.who===S.uid?(o?`${esc(o.name)} também vê. Os avisos só tocam no teu telemóvel.`:''):`Tu também vês. Os avisos só tocam no telemóvel de ${esc(o&&o.name||'')}.`}</p>`;
   }
+  if(k==='task'){
+    h+=`<label class="f">Passos</label><div class="list steps" style="box-shadow:none;border:1px solid var(--line)">${E.sub.map((x,i)=>`<div class="it"><button class="ck sq${x.d?' on':''}" data-act="sdone" data-i="${i}" aria-label="Marcar passo">${IC.chk}</button><input data-sub="${i}" value="${esc(x.t)}" aria-label="Passo ${i+1}"><button class="ib" style="width:36px;height:36px;box-shadow:none;background:none" data-act="sdel" data-i="${i}" aria-label="Apagar passo">${IC.x}</button></div>`).join('')}<form class="it" id="subf"><span style="width:28px"></span><input id="e_sub" placeholder="Acrescentar passo" enterkeyhint="done"></form></div>`;
+    if(E.rf&&S.members.length>1&&E.who!=='both'&&E.who!=='priv')h+=`<label class="tgl"><span>Alternar entre os dois<small>Quando a tarefa é feita, a próxima vez passa para o outro</small></span><input type="checkbox" data-f="rot"${E.rot?' checked':''}><i></i></label>`;
+  }
   const o2=otherM(),canPing=o2&&k!=='shop'&&E.who!=='priv'&&E.who!==S.uid;
   if(canPing){if(E.ping===null)E.ping=E.isNew&&E.who===o2.user_id;h+=`<label class="tgl"><span>Avisar ${esc(o2.name)} agora<small>Recebe já uma notificação${E.isNew?' a dizer que criaste isto':' com esta alteração'}</small></span><input type="checkbox" data-f="ping"${E.ping?' checked':''}><i></i></label>`}
   h+=`<label class="f" for="e_notes">Notas</label><textarea id="e_notes" data-f="notes" rows="2">${esc(E.notes)}</textarea>`;
@@ -846,13 +1098,21 @@ const editorBtns=()=>`<p class="err" id="e_err" role="alert"></p><div class="act
 function quickRem(){const n=Date.now(),p=lp(n),o=[];const r=Math.ceil((n+60*MIN)/(15*MIN))*15*MIN;o.push(['Daqui a 1 h',r]);if(p.h<20)o.push(['Hoje às 21h',lt(p.y,p.m,p.d,21)]);o.push(['Amanhã às 9h',lt(p.y,p.m,p.d+1,9)]);o.push(['Amanhã às 19h',lt(p.y,p.m,p.d+1,19)]);const sat=(6-p.wd+7)%7||7;o.push(['Sábado às 10h',lt(p.y,p.m,p.d+sat,10)]);return o}
 function readEditor(){
   document.querySelectorAll('.sheet [data-f]').forEach(el=>{const f=el.dataset.f;E[f]=el.type==='checkbox'?el.checked:el.value});
+  syncSubs();const q=$('#e_cq');if(q)E.rq=q.value;
+}
+function syncSubs(){document.querySelectorAll('.sheet [data-sub]').forEach(el=>{const x=E.sub[+el.dataset.sub];if(x)x.t=el.value})}
+async function cSearch(q){
+  E.rq=q;E.res=E.res||[];E.busy=true;drawEditor();
+  try{const r=await fetch(FN+'?cnt='+encodeURIComponent(q),{headers:{apikey:SB_KEY,Authorization:'Bearer '+(session&&session.access_token)}});const j=await r.json();if(!E)return;E.res=j.error?{error:j.error}:j.items||[];if(j.sec&&E.isNew!==false&&E.section==='Outros')E.section=j.sec}
+  catch(e){if(E)E.res={error:'Sem ligação ao Continente ('+(e.message||e)+')'}}
+  if(E){E.busy=false;drawEditor()}
 }
 function saveEditor(){
   readEditor();
   const k=E.kind,it=E.it,err=$('#e_err');
   const title=E.title.trim();if(!title){err.textContent='Escreve um título.';$('#e_title').focus();return}
   it.title=title;it.notes=E.notes.trim();
-  if(k==='shop'){it.qty=E.qty.trim();it.section=E.section;put(it);addHist(it);closeSheet();return}
+  if(k==='shop'){it.qty=E.qty.trim();it.section=E.section;const ex={...(it.extra||{})};if(E.cnt)ex.cnt=E.cnt;else delete ex.cnt;it.extra=Object.keys(ex).length?ex:null;put(it);const h=hist(),hk=norm(it.title).trim();if(!E.cnt&&h[hk])delete h[hk].c,lset('hist',h);addHist(it);closeSheet();return}
   if(k==='event'){
     if(!E.date){err.textContent='Escolhe o dia.';return}
     it.all_day=!!E.allDay;it.location=E.loc.trim();
@@ -869,6 +1129,8 @@ function saveEditor(){
     if(!E.date){it.at=null;it.all_day=true;it.alerts=[]}
     else{it.all_day=!E.time;it.at=toIso(fromYmd(E.date,E.time||'0:0'));it.alerts=[...E.alerts]}
     it.snooze_until=null;
+    syncSubs();const ex={...(it.extra||{})};const sub=E.sub.filter(x=>x.t.trim());if(sub.length)ex.sub=sub;else delete ex.sub;
+    if(E.rot&&E.rf&&E.who!=='both'&&E.who!=='priv')ex.rot=true;else delete ex.rot;it.extra=Object.keys(ex).length?ex:null;
   }
   const hasDate=k!=='task'||E.date;
   it.rep=hasDate&&E.rf?{f:E.rf,n:Math.max(1,+E.rn||1),...(E.rf==='w'?{wd:(E.rwd.length?E.rwd:[lp(fromYmd(E.date)).wd]).map(Number).sort()}:{}),...(E.until?{until:E.until}:{})}:null;
@@ -895,6 +1157,15 @@ document.addEventListener('click',async e=>{
   if(a==='new'){closeSheet(true);if(b.dataset.k==='shop'){location.hash='#compras';setTimeout(()=>{const i=$('#shopin');if(i)i.focus()},80);return}return editor(b.dataset.k)}
   if(a==='newat'){return editor('event',null,{at:toIso(fromYmd(b.dataset.k)),all_day:false})}
   if(a==='save')return saveEditor();
+  if(a==='qarev')return qaAdd(true);
+  if(a==='tpls')return tplSheet();
+  if(a==='tpluse')return useTpl(id);
+  if(a==='tpldel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Apagar?';return}remove(id);closeSheet(true);return tplSheet()}
+  if(a==='prices')return updPrices(b);
+  if(a==='sumon'){const m=meM();const pr={...(m.prefs||{}),sum:(m.prefs||{}).sum===false};return savePrefs(pr)}
+  if(a==='siri')return siriSheet();
+  if(a==='bksave')return backup();
+  if(a==='bkload'){const i=$('#bkfile');if(i)i.click();return}
   if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Apagar mesmo?';return}closeSheet(true);delItem(id);return render()}
   if(E&&b.closest('.sheet')){
     if(a==='al'){readEditor();const v=+b.dataset.v;E.alerts=E.alerts.includes(v)?E.alerts.filter(x=>x!==v):[...E.alerts,v];return drawEditor()}
@@ -902,6 +1173,11 @@ document.addEventListener('click',async e=>{
     if(a==='wd'){readEditor();const d=+b.dataset.d;let w=E.rwd.length?E.rwd.map(Number):[E.date?lp(fromYmd(E.date)).wd:1];w=w.includes(d)?w.filter(x=>x!==d):[...w,d];if(!w.length)return;E.rwd=w;return drawEditor()}
     if(a==='qr'){readEditor();const t=+b.dataset.t;E.date=ymd(t);E.time=hm2(t);return drawEditor()}
     if(a==='qd'){readEditor();E.date=b.dataset.d;if(!E.date)E.time='';return drawEditor()}
+    if(a==='sdone'){readEditor();const x=E.sub[+b.dataset.i];x.d=!x.d;if(!E.isNew){const it=S.items.get(E.it.id);if(it){it.extra={...(it.extra||{}),sub:E.sub.filter(y=>y.t.trim()).map(y=>({...y}))};put(it,true)}}return drawEditor()}
+    if(a==='sdel'){readEditor();E.sub.splice(+b.dataset.i,1);return drawEditor()}
+    if(a==='cfind'){readEditor();return cSearch((E.cnt&&E.cnt.name)||E.title)}
+    if(a==='cpick'){readEditor();const r=E.res[+b.dataset.i];E.cnt={id:r.id,name:r.name,brand:r.brand,price:r.price,old:r.old,unit:r.unit,size:r.size,img:r.img,url:r.url,at:new Date().toISOString()};E.res=null;return drawEditor()}
+    if(a==='cnone'){readEditor();E.cnt=null;return drawEditor()}
   }
   if(a==='tf'){S.tf=b.dataset.k;return render()}
   if(a==='sd'){S.showDone=!b.parentElement.open;return}
@@ -923,11 +1199,48 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{const el=e.target;if(E&&el.closest('.sheet')&&el.dataset.rr){readEditor();if(el.dataset.f==='date'&&!E.date)E.time='';drawEditor()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='e_title'&&E&&E.kind!=='shop'){e.preventDefault();e.target.blur()}else if(e.key==='Enter'&&e.target.id==='e_title'){e.preventDefault();saveEditor()}});
-document.addEventListener('submit',e=>{if(e.target.id==='shopf'){e.preventDefault();const i=$('#shopin');if(i.value.trim()){addShop(i.value);const n=$('#shopin');n.value='';n.focus()}}});
-document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target.value)});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='subf'){e.preventDefault();const i=$('#e_sub');if(i.value.trim()){readEditor();E.sub.push({t:i.value.trim(),d:false});drawEditor();setTimeout(()=>{const n=$('#e_sub');if(n)n.focus()},30)}return}
+  if(e.target.id==='cform'){e.preventDefault();readEditor();if(E.rq.trim())cSearch(E.rq.trim());return}
+  if(e.target.id==='qaf'){e.preventDefault();qaAdd(false);return}
+  if(e.target.id==='tplf'){e.preventDefault();saveTpl();return}
+  if(e.target.id==='shopf'){e.preventDefault();const i=$('#shopin');if(i.value.trim()){addShop(i.value);const n=$('#shopin');n.value='';n.focus()}}});
+document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target.value);if(e.target.id==='qa')qaPreview()});
+document.addEventListener('keydown',e=>{if(e.target.id==='qa'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();qaAdd(false)}});
+document.addEventListener('change',e=>{if(e.target.id==='sumat'){const m=meM();savePrefs({...(m.prefs||{}),sum:true,sumAt:e.target.value})}if(e.target.id==='bkfile'&&e.target.files[0])restoreBk(e.target.files[0])});
 document.addEventListener('change',async e=>{if(e.target.id!=='p_file'||!PF)return;const f=e.target.files&&e.target.files[0];if(!f)return;try{PF.photo=await shrinkPhoto(f);drawProf($('#p_name').value)}catch(err){$('#p_err').textContent=err.message}});
-$('#fab').addEventListener('click',()=>{const v=S.view;if(v==='agenda'&&S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});({agenda:()=>editor('event'),lembretes:()=>editor('reminder'),tarefas:()=>editor('task')}[v]||pickNew)()});
+$('#fab').addEventListener('click',()=>{const v=S.view;if(v==='agenda'&&S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});pickNew()});
 let PF=null;
+async function savePrefs(pr){const m=mem(S.uid);if(!m)return;const{error}=await sb.from('members').update({prefs:pr}).eq('user_id',S.uid);if(error)return toast('Não consegui guardar ('+error.message+')');m.prefs=pr;persist();render()}
+function siriSheet(){
+  const m=meM(),u=m.siri_token?FN+'?add='+m.siri_token:'';
+  if(!u)return toast('Falta correr o SQL da atualização no Supabase');
+  sheet(shHead('Atalho da Siri')+`<p class="note">Faz isto uma vez, na app <b>Atalhos</b> do iPhone. Cada um faz no seu telemóvel, porque o link é pessoal.</p>
+  <div class="actions" style="margin-top:6px"><button class="btn y" data-act="copycal" data-u="${esc(u)}" style="flex:1">Copiar o teu link</button></div>
+  <ol class="st"><li>Abre <b>Atalhos</b> → <b>+</b> (novo atalho) e dá-lhe o nome <b>Casa</b>.</li>
+  <li>Adiciona a ação <b>Ditar texto</b>. Em "Idioma", escolhe Português (Portugal).</li>
+  <li>Adiciona a ação <b>Obter conteúdo do URL</b>. Cola o teu link (o botão em cima copia-o) no URL, toca na seta azul e muda <b>Método</b> para <b>POST</b>. Em <b>Corpo do pedido</b> escolhe <b>JSON</b>, acrescenta um campo de texto com a chave <b>text</b> e, no valor, escolhe a variável <b>Texto ditado</b>.</li>
+  <li>Adiciona a ação <b>Falar texto</b> (ou <b>Mostrar resultado</b>) com o <b>Conteúdo do URL</b>.</li>
+  <li>Pronto. Diz <b>"Ei Siri, Casa"</b>, espera pela pergunta e diz o que queres juntar.</li></ol>
+  <p class="note">Exemplos: "arroz e 2 litros de leite para as compras" · "jantar de aniversário do João dia 14 às 20h" · "lembra a ${esc((otherM()||{}).name||'Inês')} de levar o lixo às 21h" · "temos de arrumar a garagem no sábado" · "mudar os lençóis todos os domingos".</p>
+  <p class="note">O link é só teu: não o partilhes. Também podes pôr o atalho no ecrã principal ou no botão de Ação.</p>`);
+}
+const bkAge=()=>{const t=+(localStorage.getItem('cpl.bk')||0);if(!t)return 'Ainda não guardaste nenhuma cópia neste telemóvel.';const d=Math.floor((Date.now()-t)/DAY);return d===0?'A última foi hoje.':d===1?'A última foi ontem.':`A última foi há ${d} dias.`};
+async function backup(){
+  const data={app:'couple',v:1,at:new Date().toISOString(),members:S.members.map(m=>({user_id:m.user_id,name:m.name})),items:[...S.items.values()].filter(i=>!i.private||i.created_by===S.uid)};
+  const name='couple-'+ymd(Date.now())+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cópia da Couple'})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+    localStorage.setItem('cpl.bk',String(Date.now()));render();toast('Cópia guardada')}
+  catch(e){if(e&&e.name!=='AbortError')toast('Não consegui guardar: '+e.message)}
+}
+async function restoreBk(file){
+  try{const j=JSON.parse(await file.text());if(!j||j.app!=='couple'||!Array.isArray(j.items))throw new Error('não é uma cópia da Couple');
+    let n=0;for(const r of j.items){const it=clean(r);if(!it||S.items.has(it.id))continue;S.items.set(it.id,it);OB[it.id]={op:'up',g:++G};n++}
+    persist();flushSoon();render();toast(n?`${n} ${n>1?'itens recuperados':'item recuperado'}`:'Já tinhas tudo o que está na cópia')}
+  catch(e){toast('Não consegui restaurar: '+e.message)}
+}
 function profSheet(uid){const m={...(mem(uid)||meM())};PF={uid:m.user_id,photo:m.photo||null,color:m.color};drawProf(m.name)}
 function drawProf(name){const m={...(mem(PF.uid)||{}),photo:PF.photo,color:PF.color,name};const s=$('.sheet');
   const html=shHead(PF.uid===S.uid?'O teu perfil':'Perfil de '+esc(m.name))+`<div class="avbig">${avH(m,84)}<div class="stack" style="margin:0;flex:1"><label class="btn" style="display:grid;place-items:center;cursor:pointer">${PF.photo?'Mudar foto':'Escolher foto'}<input type="file" accept="image/*" id="p_file" hidden></label>${PF.photo?'<button class="btn r" data-act="pnophoto">Remover foto</button>':''}</div></div><p class="err" id="p_err" role="alert"></p>

@@ -150,6 +150,201 @@ async function sendPush(sub, payload, vapid, subject, ttl = 86400) {
 const WEBPUSH = { b64u, ub64, vapidGenerate, vapidHeader, encryptPayload, sendPush };
 
 
+// ---- Secções do supermercado e interpretação de texto livre em português (igual na app e no servidor) ----
+const SECS = ['Frutas e legumes', 'Talho e peixaria', 'Laticínios e ovos', 'Charcutaria', 'Padaria', 'Mercearia', 'Congelados', 'Bebidas', 'Bebé', 'Limpeza', 'Higiene', 'Outros'];
+const SKW = {
+  'Bebé': ['fralda', 'fraldas', 'toalhitas', 'papa', 'papas', 'leite em po', 'biberao', 'chupeta', 'creme de fralda'],
+  'Higiene': ['champo', 'shampoo', 'gel de banho', 'gel banho', 'pasta de dentes', 'pasta dentes', 'escova de dentes', 'desodorizante', 'papel higienico', 'algodao', 'cotonetes', 'sabonete', 'creme', 'pensos', 'lamina', 'laminas', 'condicionador', 'fio dental', 'elixir'],
+  'Limpeza': ['detergente', 'lixivia', 'esponja', 'esponjas', 'guardanapos', 'rolo de cozinha', 'papel de cozinha', 'sacos do lixo', 'sacos lixo', 'amaciador', 'limpa vidros', 'pastilhas maquina', 'sal maquina', 'abrilhantador', 'desinfetante', 'pano', 'panos', 'luvas', 'vassoura', 'tira nodoas', 'ambientador'],
+  'Congelados': ['congelado', 'congelados', 'gelado', 'gelados', 'pizza', 'douradinhos', 'ervilhas', 'batata frita congelada', 'nuggets', 'lasanha'],
+  'Bebidas': ['agua', 'sumo', 'sumos', 'cerveja', 'vinho', 'refrigerante', 'coca cola', 'cola', 'ice tea', 'leite de aveia', 'bebida de aveia', 'bebida de soja', 'espumante', 'gin', 'whisky', 'tonica'],
+  'Padaria': ['pao', 'paes', 'broa', 'tostas', 'croissant', 'croissants', 'bolo', 'bolos', 'pao de forma', 'regueifa', 'baguete'],
+  'Charcutaria': ['fiambre', 'chourico', 'presunto', 'salpicao', 'mortadela', 'paio', 'bacon'],
+  'Laticínios e ovos': ['leite', 'iogurte', 'iogurtes', 'queijo', 'queijos', 'manteiga', 'natas', 'ovos', 'ovo', 'requeijao', 'mozzarella', 'margarina', 'kefir', 'skyr'],
+  'Talho e peixaria': ['frango', 'carne', 'bife', 'bifes', 'porco', 'vaca', 'peru', 'picada', 'costeletas', 'entrecosto', 'lombo', 'peixe', 'bacalhau', 'salmao', 'pescada', 'dourada', 'robalo', 'camarao', 'polvo', 'lulas', 'febras', 'hamburguer', 'hamburgueres', 'salsichas frescas', 'coxas', 'perna'],
+  'Frutas e legumes': ['banana', 'bananas', 'maca', 'macas', 'laranja', 'laranjas', 'pera', 'peras', 'limao', 'limoes', 'tomate', 'tomates', 'alface', 'cebola', 'cebolas', 'alho', 'alhos', 'batata', 'batatas', 'cenoura', 'cenouras', 'courgette', 'pepino', 'brocolos', 'espinafres', 'fruta', 'legumes', 'kiwi', 'kiwis', 'morango', 'morangos', 'uva', 'uvas', 'abacate', 'pimento', 'pimentos', 'cogumelos', 'salsa', 'coentros', 'abobora', 'couve', 'couves', 'feijao verde', 'melao', 'melancia', 'ananas', 'manga', 'mirtilos', 'framboesas', 'rucula', 'agriao', 'beringela', 'alho frances', 'gengibre', 'tangerina', 'tangerinas', 'nabo', 'grelos'],
+  'Mercearia': ['arroz', 'massa', 'massas', 'esparguete', 'feijao', 'grao', 'azeite', 'oleo', 'sal', 'acucar', 'farinha', 'cafe', 'cha', 'cereais', 'bolachas', 'atum', 'salsichas', 'molho', 'ketchup', 'maionese', 'mostarda', 'conserva', 'conservas', 'mel', 'compota', 'chocolate', 'cacau', 'aveia', 'flocos', 'vinagre', 'especiarias', 'pimenta', 'oregaos', 'caldo', 'polpa de tomate', 'tomate pelado', 'grao de bico', 'lentilhas', 'quinoa', 'pao ralado', 'fermento', 'granola', 'manteiga de amendoim', 'nutella', 'batatas fritas', 'frutos secos', 'amendoins', 'nozes', 'amendoas', 'cuscuz', 'tortilhas', 'leite condensado', 'gelatina', 'pipocas', 'capsulas']
+};
+const _norm = s => ' ' + String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const SKWL = Object.entries(SKW).flatMap(([s, ws]) => ws.map(w => [' ' + w + ' ', s])).sort((a, b) => b[0].length - a[0].length);
+// secção pelo nome (ou pela categoria do Continente)
+function secOf(t, cat) {
+  const n = _norm(t);
+  for (const [w, s] of SKWL) if (n.includes(w)) return s;
+  const c = _norm(cat || '');
+  const CM = [[' bebe ', 'Bebé'], [' higiene ', 'Higiene'], [' beleza ', 'Higiene'], [' limpeza ', 'Limpeza'], [' congelad', 'Congelados'], [' bebidas ', 'Bebidas'], [' padaria ', 'Padaria'], [' charcutaria ', 'Charcutaria'], [' laticinios ', 'Laticínios e ovos'], [' talho ', 'Talho e peixaria'], [' peixaria ', 'Talho e peixaria'], [' frutas ', 'Frutas e legumes'], [' legumes ', 'Frutas e legumes'], [' mercearia ', 'Mercearia']];
+  for (const [w, s] of CM) if (c.includes(w.trimEnd())) return s;
+  return 'Outros';
+}
+const _cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+// "2 kg de batatas" -> {title:'Batatas', qty:'2 kg'}
+function parseShop(txt) {
+  let t = String(txt).trim(), q = '', m;
+  if ((m = t.match(/^(\d+(?:[.,]\d+)?\s*(?:kg|quilos?|g|gramas|l|litros?|ml|cl|un|uni|unid|unidades|pacotes?|latas?|garrafas?|embalagens?|dúzias?|duzias?|cx|caixas?|frascos?|sacos?)?|uma?|duas|dois|três|tres|quatro|cinco|seis|meia dúzia|meia duzia)\s+(?:de\s+)?(.+)$/i))) { q = m[1].trim(); t = m[2].trim(); }
+  else if ((m = t.match(/^(.+?)\s*(?:x\s*(\d+)|(\d+)\s*x)$/i))) { t = m[1].trim(); q = m[2] || m[3]; }
+  const W = { um: '1', uma: '1', dois: '2', duas: '2', 'três': '3', tres: '3', quatro: '4', cinco: '5', seis: '6' };
+  if (W[q.toLowerCase()]) q = W[q.toLowerCase()];
+  if (/^(um|uma|1)$/i.test(q)) q = '';
+  return { title: _cap(t.replace(/[.!?]+$/, '').trim()), qty: q };
+}
+
+const PMES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PWD = { domingo: 0, segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6 };
+const PNUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, quinze: 15, vinte: 20, trinta: 30 };
+const EVW = 'jantar|jantarada|almoco|consulta|aniversario|reuniao|festa|batizado|casamento|comunhao|dentista|medico|pediatra|cinema|viagem|ferias|exame|entrevista|encontro|visita|missa|treino|jogo|concerto|teatro|lanche|evento|vacina|ecografia|analises|cabeleireiro|voo|almocarada|piquenique|churrasco';
+
+/* Interpreta uma frase. ctx = { now, me: uid, members: [{user_id, name}] }
+   Devolve { kind, title, at (ms|null), all_day, rep, who ('both'|'priv'|uid), items:[{title,qty}] (compras), alerts } */
+function parseText(input, ctx) {
+  const now = ctx.now || Date.now(), me = ctx.me, mems = ctx.members || [];
+  let src = String(input || '').replace(/\s+/g, ' ').trim();
+  // versão sem acentos e em minúsculas, com o mesmo comprimento (para saber o que apagar do título)
+  const low = [...src].map(ch => { const c = ch.toLowerCase(); const d = c.normalize('NFD')[0]; return d.length === 1 ? d : c; }).join('');
+  const N = low, mask = new Array(src.length).fill(false);
+  const cut = (i, len) => { for (let k = i; k < i + len && k < mask.length; k++) mask[k] = true; };
+  // procura só em texto ainda não usado
+  const find = (re, rm = true) => {
+    const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'); let m;
+    while ((m = g.exec(N))) { if (!mask.slice(m.index, m.index + m[0].length).some(Boolean)) { if (rm) cut(m.index, m[0].length); return m; } if (!m[0].length) g.lastIndex++; }
+    return null;
+  };
+  const R = { kind: null, title: '', at: null, all_day: false, rep: null, who: null, items: null, alerts: null };
+
+  // --- compras ---
+  const shopRe = /(?:^|\s)(?:(?:a|à|na|nas|para a|para as|as|às|pra|para)\s+)?(?:lista (?:de |das )?compras|compras)\b\s*:?/;
+  const shopVerb = /^(?:por favor\s+)?(?:acrescenta|acrescentar|adiciona|adicionar|junta|juntar|poe|por|coloca|colocar|mete|meter|precisamos de|falta|faltam|compra|comprar)\b/;
+  const hasDateWords = /\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d|as \d|\d+h|daqui a)\b/.test(N);
+  if (shopRe.test(N) || (/^(?:comprar|compra)\b/.test(N) && !hasDateWords)) {
+    let t = N.replace(shopRe, ' ').replace(shopVerb, ' ');
+    const ss = src.slice(0); // títulos a partir do original (com acentos)
+    // usa as mesmas posições: apaga no original o que foi apagado na versão simples
+    let orig = '', j = 0; const t2 = N.replace(shopRe, m => '\u0000'.repeat(m.length)).replace(shopVerb, m => '\u0001'.repeat(m.length));
+    for (let k = 0; k < ss.length; k++) orig += (t2[k] === '\u0000' || t2[k] === '\u0001') ? ' ' : ss[k];
+    const parts = orig.split(/\s*[,;]\s*|\s+e\s+/i).map(x => x.trim()).filter(Boolean);
+    R.kind = 'shop'; R.items = parts.map(parseShop).filter(x => x.title);
+    R.title = R.items.map(x => x.title).join(', ');
+    return R;
+  }
+
+  // --- tipo e pessoa pelo início da frase ---
+  const nameRe = mems.filter(m => m.name).map(m => [m.user_id, _norm(m.name).trim().split(' ')[0]]).filter(x => x[1]);
+  const whoByName = nm => { const x = nameRe.find(([, n]) => n === nm); return x ? x[0] : null; };
+  let m;
+  const take = (re, fn) => { const x = find(re, false); if (!x) return false; const r = fn(x); if (r === false) return false; cut(x.index, x[0].length); return true; };
+  take(/^(?:lembra|avisa|lembrar)\s+(?:a |o )?([a-z]+)\s+(?:de |que |para )?/, x => { const u = whoByName(x[1]); if (!u) return false; R.kind = 'reminder'; R.who = u; })
+  || take(/^(?:lembra-?\s?nos|lembrar-?nos)\s+(?:de |que )?/, () => { R.kind = 'reminder'; R.who = 'both'; })
+  || take(/^(?:lembra-?\s?me|lembrar-?me|lembrete:?|avisa-?\s?me|lembra|lembrar)\s+(?:de |que |para )?/, () => { R.kind = 'reminder'; R.who = me; })
+  || take(/^tarefa:?\s*/, () => { R.kind = 'task'; })
+  || take(/^(?:tenho de|tenho que|preciso de)\s+/, () => { R.kind = 'task'; R.who = me; })
+  || take(/^(?:temos de|temos que|precisamos de|e preciso|e necessario)\s+/, () => { R.kind = 'task'; R.who = 'both'; })
+  || take(/^(?:a |o )?([a-z]+)\s+(?:tem de|tem que|precisa de)\s+/, x => { const u = whoByName(x[1]); if (!u) return false; R.kind = 'task'; R.who = u; });
+  if ((m = find(/^(?:evento:?|marcar|marca|agenda|agendar)\s+/))) R.kind = 'event';
+
+  // pessoa em qualquer parte
+  if ((m = find(/\s(?:so |apenas )?para mim\b|\s(?:e )?privado\b/))) R.who = /privado|so |apenas /.test(m[0]) ? 'priv' : me;
+  else if ((m = find(/\s(?:para |com )?(?:os dois|ambos|nos dois)\b/))) R.who = 'both';
+  else {
+    for (const [uid, n] of nameRe) {
+      const re = new RegExp('\\s(?:para|pra|da|do|com)\\s+(?:a |o )?' + n + '\\b');
+      if ((m = find(re, false))) {
+        if (/\s(?:da|do)\s/.test(m[0])) continue;            // "aniversário da Inês" fica no título
+        cut(m.index, m[0].length); R.who = uid; break;
+      }
+    }
+  }
+
+  // --- repetição ---
+  const wdName = w => PWD[w.replace(/s$/, '').replace(/-feira$/, '')];
+  if ((m = find(/\b(?:todos os dias|diariamente|todos os dias uteis|dias uteis)\b/))) R.rep = /uteis/.test(m[0]) ? { f: 'w', n: 1, wd: [1, 2, 3, 4, 5] } : { f: 'd', n: 1 };
+  else if ((m = find(/\b(?:todas as|todos os|as|aos)\s+((?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?(?:(?:,\s*|\s+e\s+)(?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?)*)\b/))) {
+    R.rep = { f: 'w', n: 1, wd: m[1].split(/,\s*|\s+e\s+/).map(x => wdName(x.replace(/-feiras$/, ''))).filter(x => x !== undefined).sort() };
+  }
+  else if ((m = find(/\b(?:todas as semanas|semanalmente|toda a semana)\b/))) R.rep = { f: 'w', n: 1 };
+  else if ((m = find(/\b(?:todos os meses|mensalmente|todo o mes)\b/))) R.rep = { f: 'm', n: 1 };
+  else if ((m = find(/\b(?:todos os anos|anualmente|todo o ano)\b/))) R.rep = { f: 'y', n: 1 };
+  else if ((m = find(/\b(?:de (\d+|duas|dois|tres|quatro|quinze) em \1|a cada (\d+|duas|dois|tres|quatro|quinze))\s+(dias|semanas|meses|anos)\b/))) {
+    const nn = m[1] || m[2]; R.rep = { f: { dias: 'd', semanas: 'w', meses: 'm', anos: 'y' }[m[3]], n: +nn || PNUM[nn] || 1 };
+  }
+
+  // --- data ---
+  const t0 = REC.lp(now);
+  let day = null, time = null, rel = null;   // day = {y,m,d}
+  const setDay = (y, mo, d) => { day = { y, m: mo, d }; };
+  const plus = k => { const p = REC.lp(REC.lt(t0.y, t0.m, t0.d + k, 12)); setDay(p.y, p.m, p.d); };
+  if ((m = find(/\b(?:daqui a|dentro de|em)\s+(\d+|um|uma|duas|dois|tres|quatro|cinco|dez|quinze|vinte|trinta|meia)\s*(minutos?|min|horas?|h|dias?|semanas?|meses?)\b/))) {
+    const k = m[1] === 'meia' ? 0.5 : (+m[1] || PNUM[m[1]] || 1), u = m[2][0] === 'm' && m[2].startsWith('mi') ? 'min' : m[2].startsWith('h') ? 'h' : m[2].startsWith('d') ? 'd' : m[2].startsWith('s') ? 'w' : 'mo';
+    if (u === 'min') rel = now + k * 60000; else if (u === 'h') rel = now + (m[1] === 'meia' ? 30 : k * 60) * 60000;
+    else if (u === 'd') plus(k); else if (u === 'w') plus(7 * k); else { const p = REC.lp(REC.lt(t0.y, t0.m + k, t0.d, 12)); setDay(p.y, p.m, p.d); }
+  }
+  if ((m = find(/\b(?:depois de amanha)\b/))) plus(2);
+  else if ((m = find(/\b(?:amanha)\b/))) plus(1);
+  else if ((m = find(/\b(?:hoje|esta noite|logo a noite|esta tarde|logo)\b/))) { plus(0); if (/noite/.test(m[0])) time = time || [21, 0]; if (/tarde/.test(m[0])) time = time || [15, 0]; }
+  if (!day && (m = find(/\b(?:(?:n[oa]|est[ea]|n[oa] proxim[oa]|proxim[oa])\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:\s+que vem)?\b/))) {
+    const wd = PWD[m[1]]; let k = (wd - t0.wd + 7) % 7; if (k === 0) k = 7; plus(k);
+  }
+  if (!day && (m = find(/\b(?:n[oa] |est[ea] )?(?:proximo )?fim de semana\b/))) { const k = (6 - t0.wd + 7) % 7; plus(k === 0 && t0.h >= 18 ? 7 : k); }
+  if (!day && (m = find(/\b(?:n[oa] |para a )?proxima semana\b/))) { const k = ((1 - t0.wd + 7) % 7) || 7; plus(k); }
+  if (!day && (m = find(/\b(?:no |ate ao )?(?:fim|final) do mes\b/))) { const d = REC.dim(t0.y, t0.m); setDay(t0.y, t0.m, d); }
+  if (!day && (m = find(new RegExp('\\b(?:(?:n?o |para o |a |em |ate )?dia\\s+)?(\\d{1,2})(?:\\s+de\\s+(' + PMES.join('|') + ')|/(\\d{1,2}))(?:(?:\\s+de\\s+|/)(\\d{4}))?\\b')))) {
+    const d = +m[1], mo = m[2] ? PMES.indexOf(m[2]) + 1 : +m[3]; let y = m[4] ? +m[4] : t0.y;
+    if (!m[4] && (mo < t0.m || (mo === t0.m && d < t0.d))) y++;
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) setDay(y, mo, d);
+  }
+  if (!day && (m = find(/\b(?:n?o |para o |a |ate )?dia\s+(\d{1,2})\b/))) {
+    const d = +m[1]; let y = t0.y, mo = t0.m; if (d < t0.d) { mo++; if (mo > 12) { mo = 1; y++; } }
+    if (d >= 1 && d <= 31) setDay(y, mo, d);
+  }
+  // --- hora ---
+  if ((m = find(/\b(?:a |ao |pelo )?meio[- ]dia(?: e meia)?\b/))) time = [12, /meia/.test(m[0]) ? 30 : 0];
+  else if ((m = find(/\b(?:a )?meia[- ]noite\b/))) time = [23, 59];
+  else if ((m = find(/\b(?:as|a|pelas|por volta das|ate as|ate a)\s+(\d{1,2})(?:[:h.](\d{2})|\s*h(?:oras)?)?(?:\s+e\s+(meia|um quarto|quinze|trinta))?(?:\s+(da manha|da tarde|da noite|da madrugada))?\b/) || find(/\b(\d{1,2})(?:[:h](\d{2})|h)(?:\s+(da manha|da tarde|da noite))?\b/))) {
+    let h = +m[1], mi = m[2] ? +m[2] : 0; const extra = m[3] && !/^da /.test(m[3]) ? m[3] : null, per = (m[4] || (m[3] && /^da /.test(m[3]) ? m[3] : '') || '');
+    if (extra) mi = /meia|trinta/.test(extra) ? 30 : 15;
+    if (/tarde|noite/.test(per) && h < 12) h += 12;
+    if (h <= 23 && mi <= 59) time = [h, mi];
+  }
+  else if ((m = find(/\b(?:de manha|pela manha|ao almoco|a hora de almoco|a tarde|ao fim da tarde|ao final da tarde|a noite|ao jantar|a hora de jantar|ao pequeno almoco)\b/, false))) {
+    const k = m[0]; time = /pequeno/.test(k) ? [8, 30] : /manha/.test(k) ? [9, 0] : /almoco/.test(k) ? [13, 0] : /fim da tarde|final da tarde/.test(k) ? [18, 0] : /tarde/.test(k) ? [15, 0] : /jantar/.test(k) ? [20, 0] : [21, 0];
+    cut(m.index, m[0].length);
+  }
+
+  // --- tipo por defeito ---
+  const evWord = new RegExp('\\b(' + EVW + ')').test(N);
+  if (!R.kind) R.kind = evWord ? 'event' : (time || rel) ? 'reminder' : 'task';
+  if (R.kind === 'reminder' && !R.who) R.who = me;
+  if (!R.who) R.who = 'both';
+
+  // --- montar a data ---
+  if (rel) { R.at = Math.ceil(rel / 60000) * 60000; }
+  else if (day || time || R.rep) {
+    if (!day && R.rep && R.rep.f === 'w' && R.rep.wd && R.rep.wd.length) {
+      const hh = time ? time[0] * 60 + time[1] : -1;
+      for (let k = 0; k < 8; k++) { const p = REC.lp(REC.lt(t0.y, t0.m, t0.d + k, 12)); if (R.rep.wd.includes(p.wd) && (k > 0 || hh < 0 || hh > t0.h * 60 + t0.mi)) { setDay(p.y, p.m, p.d); break; } }
+    }
+    if (!day) { // só hora: hoje, ou amanhã se já passou
+      if (time && time[0] * 60 + time[1] <= t0.h * 60 + t0.mi) plus(1); else plus(0);
+    }
+    if (time) R.at = REC.lt(day.y, day.m, day.d, time[0], time[1]);
+    else if (R.kind === 'reminder') R.at = REC.lt(day.y, day.m, day.d, 9, 0);
+    else { R.at = REC.lt(day.y, day.m, day.d); R.all_day = true; }
+  }
+  if (R.kind === 'reminder' && !R.at) { R.at = Math.ceil((now + 3600000) / 900000) * 900000; }
+  if (R.kind === 'event' && !R.at) { plus(0); R.at = REC.lt(day.y, day.m, day.d); R.all_day = true; }
+
+  // --- título ---
+  let title = ''; for (let k = 0; k < src.length; k++) title += mask[k] ? ' ' : src[k];
+  title = title.replace(/\s+/g, ' ').trim()
+    .replace(/^(?:de|que|para|:|-|,)\s+/i, '').replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '')
+    .replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '').replace(/^[,:;\-\s]+|[,:;\-\s.!?]+$/g, '').trim();
+  R.title = _cap(title) || 'Sem título';
+  // aniversário sem hora: dia todo e todos os anos
+  if (R.kind === 'event' && R.all_day && /^aniversario\b/.test(_norm(R.title).trim()) && !R.rep) R.rep = { f: 'y', n: 1 };
+  R.alerts = R.kind === 'event' ? (R.all_day ? [0, 1440] : [1440, 60]) : R.kind === 'task' ? (R.at ? [0] : []) : [0];
+  return R;
+}
+const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
+
+
 const SUBJECT = 'https://marcosousa1997.github.io/couple/';
 const SKEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || (() => { try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); return k.default || Object.values(k)[0]; } catch (_) { return ''; } })();
 const sb = createClient(Deno.env.get('SUPABASE_URL'), SKEY, { auth: { persistSession: false } });
@@ -211,9 +406,10 @@ async function pings(v, now) {
 async function run() {
   const now = Date.now(), v = await vapid();
   const pinged = await pings(v, now);
+  const summaries = await morning(v, now);
   const { data: due, error } = await sb.from('items').select('*').not('next_alert_at', 'is', null).lte('next_alert_at', new Date(now + 20000).toISOString()).limit(200);
   if (error) throw error;
-  if (!due.length) return { sent: 0, pinged };
+  if (!due.length) return { sent: 0, pinged, summaries };
   const { data: mems } = await sb.from('members').select('user_id,household_id,name');
   const nameOf = id => (mems.find(m => m.user_id === id) || {}).name || '';
   let sent = 0;
@@ -262,7 +458,7 @@ async function run() {
       } catch (e) { console.warn('push erro', e); }
     }
   }
-  return { sent, pinged, due: due.length };
+  return { sent, pinged, summaries, due: due.length };
 }
 
 // ---- calendário .ics ----
@@ -305,6 +501,130 @@ async function calendar(token) {
   return new Response(L.join('\r\n') + '\r\n', { headers: { ...CORS, 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="couple.ics"', 'Cache-Control': 'no-cache' } });
 }
 
+
+// ---- resumo da manhã ----
+const ymdL = ms => { const p = REC.lp(ms); return `${p.y}-${pad(p.m)}-${pad(p.d)}`; };
+async function morning(v, now) {
+  const p = REC.lp(now), today = ymdL(now), nowMin = p.h * 60 + p.mi;
+  const { data: mems, error } = await sb.from('members').select('user_id,household_id,name,prefs,summary_sent');
+  if (error) { console.warn('members', error.message); return 0; }
+  let n = 0;
+  for (const m of mems || []) {
+    const pr = m.prefs || {}; if (pr.sum === false) continue;
+    const [hh, mm] = String(pr.sumAt || '08:00').split(':').map(Number), at = (hh || 0) * 60 + (mm || 0);
+    if (m.summary_sent === today || nowMin < at) continue;
+    const { data: claimed } = await sb.from('members').update({ summary_sent: today }).eq('user_id', m.user_id).or(`summary_sent.is.null,summary_sent.neq.${today}`).select('user_id');
+    if (!claimed || !claimed.length) continue;
+    if (nowMin - at > 180) continue;                       // servidor parado: não manda resumo atrasado
+    const { data: items } = await sb.from('items').select('*').eq('household_id', m.household_id).in('kind', ['event', 'task', 'reminder']);
+    const mine = it => it.private ? it.created_by === m.user_id : !it.assignee || it.assignee === m.user_id;
+    const vis = (items || []).filter(it => (!it.private || it.created_by === m.user_id));
+    const d0 = REC.dayStart(now), d1 = REC.addDays(d0, 1), lines = [];
+    const evs = []; for (const it of vis.filter(i => i.kind === 'event')) for (const o of REC.occ(it, d0, d1, 5)) evs.push({ t: it.all_day ? -1 : o, s: (it.all_day ? '' : `${REC.lp(o).h}:${pad(REC.lp(o).mi)} `) + it.title });
+    const rems = vis.filter(i => i.kind === 'reminder' && mine(i) && !i.done_at && i.at && Date.parse(i.at) < d1).map(i => ({ t: Date.parse(i.at), s: (Date.parse(i.at) >= d0 ? `${REC.lp(Date.parse(i.at)).h}:${pad(REC.lp(Date.parse(i.at)).mi)} ` : '') + i.title }));
+    const tasks = vis.filter(i => i.kind === 'task' && mine(i) && !i.done_at && i.at && Date.parse(i.at) < d1);
+    const late = tasks.filter(i => Date.parse(i.at) < d0).length;
+    const all = [...evs, ...rems].sort((a, b) => a.t - b.t).map(x => x.s);
+    if (tasks.length) all.push(tasks.length === 1 ? 'Tarefa: ' + tasks[0].title : `${tasks.length} tarefas${late ? ` (${late} atrasada${late > 1 ? 's' : ''})` : ''}`);
+    const { count } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('household_id', m.household_id).eq('kind', 'shop').is('done_at', null);
+    if (!all.length) continue;                              // dia livre: não incomoda
+    if (count) all.push(`${count} na lista de compras`);
+    const { data: subs } = await sb.from('push_subs').select('endpoint,sub').eq('user_id', m.user_id);
+    for (const s of subs || []) {
+      try { const st = await WEBPUSH.sendPush(s.sub, { title: `Bom dia, ${m.name}! Hoje:`, body: all.slice(0, 6).join(' · '), tag: 'resumo-' + today, id: '' }, v, SUBJECT, 4 * 3600);
+        if (st === 404 || st === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint); else if (st < 300) n++; } catch (e) { console.warn('resumo', e); }
+    }
+  }
+  return n;
+}
+
+// ---- Siri / Atalhos: POST ?add=<token> com {"text": "..."} ----
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function falar(o, allDay, now) {
+  const p = REC.lp(o), diff = Math.round((REC.dayStart(o) - REC.dayStart(now)) / REC.DAY);
+  const d = diff === 0 ? 'hoje' : diff === 1 ? 'amanhã' : diff === 2 ? 'depois de amanhã' : diff < 7 ? DIAS[p.wd] : `${DIAS[p.wd]}, ${p.d} de ${MESES[p.m - 1]}`;
+  return allDay ? d : `${d} às ${p.h}${p.mi ? ':' + pad(p.mi) : ' horas'}`;
+}
+const txt = (t, st = 200) => new Response(t, { status: st, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+async function addFromText(token, req) {
+  if (!/^[0-9a-f-]{36}$/i.test(token || '')) return txt('Link do atalho inválido.', 404);
+  const { data: me } = await sb.from('members').select('user_id,household_id,name').eq('siri_token', token).maybeSingle();
+  if (!me) return txt('Link do atalho inválido.', 404);
+  let text = '';
+  try { const ct = req.headers.get('content-type') || ''; if (ct.includes('json')) { const j = await req.json(); text = j.text || j.texto || j.t || ''; } else text = await req.text(); } catch (_) {}
+  text = String(text || new URL(req.url).searchParams.get('t') || '').trim().slice(0, 300);
+  if (!text) return txt('Não percebi nada. Tenta outra vez.');
+  const { data: mems } = await sb.from('members').select('user_id,name').eq('household_id', me.household_id);
+  const now = Date.now(), r = PARSE.parseText(text, { now, me: me.user_id, members: mems });
+  const nameOf = id => (mems.find(m => m.user_id === id) || {}).name || '';
+  const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  if (r.kind === 'shop') {
+    const { data: cur } = await sb.from('items').select('id,title,done_at').eq('household_id', me.household_id).eq('kind', 'shop');
+    const added = [];
+    for (const x of r.items) {
+      const ex = (cur || []).find(c => PARSE.norm(c.title) === PARSE.norm(x.title));
+      if (ex && !ex.done_at) { added.push(x.title); continue; }
+      if (ex) await sb.from('items').update({ done_at: null, qty: x.qty }).eq('id', ex.id);
+      else await sb.from('items').insert({ id: rid(), household_id: me.household_id, created_by: me.user_id, kind: 'shop', title: x.title, qty: x.qty, section: PARSE.secOf(x.title) });
+      added.push(x.title);
+    }
+    if (!added.length) return txt('Não percebi o que juntar às compras.');
+    return txt(`Juntei às compras: ${added.join(', ')}.`);
+  }
+  const it = { id: rid(), household_id: me.household_id, created_by: me.user_id, kind: r.kind, title: r.title, at: r.at ? new Date(r.at).toISOString() : null, all_day: !!r.all_day, rep: r.rep, alerts: r.alerts,
+    private: r.who === 'priv', assignee: r.who === 'priv' ? me.user_id : r.who === 'both' ? null : r.who, nag: 0 };
+  if (it.assignee && it.assignee !== me.user_id) it.extra = { ping: new Date().toISOString() };
+  const na = REC.nextAlert(it, now); it.next_alert_at = na ? new Date(na).toISOString() : null;
+  const { error } = await sb.from('items').insert(it);
+  if (error) return txt('Não consegui guardar: ' + error.message, 500);
+  const k = { event: 'Evento', reminder: 'Lembrete', task: 'Tarefa' }[r.kind];
+  const para = it.private ? ' (privado)' : it.assignee && it.assignee !== me.user_id ? ' para ' + nameOf(it.assignee) : !it.assignee && r.kind !== 'event' ? ' para os dois' : '';
+  return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}. Feito.`);
+}
+
+// ---- Continente: pesquisa de produtos (nome, marca, preço, foto) ----
+const MARK = { acute: '́', grave: '̀', tilde: '̃', circ: '̂', cedil: '̧', uml: '̈' };
+const NAMED = { euro: '€', nbsp: ' ', ordm: 'º', ordf: 'ª', deg: '°', middot: '·', ndash: '–', mdash: '—', hellip: '…', laquo: '«', raquo: '»', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“' };
+const unent = s => String(s || '')
+  .replace(/&([A-Za-z])(acute|grave|tilde|circ|cedil|uml);/g, (_, l, k) => (l + MARK[k]).normalize('NFC'))
+  .replace(/&([a-z]+);/g, (x, k) => k === 'quot' ? '"' : k === 'lt' ? '<' : k === 'gt' ? '>' : k === 'apos' ? "'" : k === 'amp' ? '&amp;' : NAMED[k] ?? x)
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+const bigImg = u => { try { const x = new URL(u); x.searchParams.set('sw', '240'); x.searchParams.set('sh', '240'); return x.toString(); } catch (_) { return u; } };
+function parseContinente(html) {
+  const out = [], re = /data-product-tile-impression=(['"])([\s\S]*?)\1/g; let m; const pos = [];
+  while ((m = re.exec(html))) pos.push([m.index, m[2]]);
+  const clean = x => x ? unent(x.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim() : '';
+  for (let i = 0; i < pos.length; i++) {
+    const [at, raw] = pos[i], chunk = html.slice(at, i + 1 < pos.length ? pos[i + 1][0] : at + 20000);
+    let j; try { j = JSON.parse(unent(raw)); } catch (_) { continue; }
+    if (!j || !j.id || !j.name) continue;
+    let img = (chunk.match(/class="[^"]*ct-tile-image[^"]*"[\s\S]{0,600}?data-src="([^"]+)"/) || [])[1];
+    if (!img) { const c = (chunk.match(/data-confirmation-image="([^"]+)"/) || [])[1]; if (c) { try { img = JSON.parse(unent(c)).url; } catch (_) {} } }
+    const unit = (chunk.match(/class="pwc-tile--price-secondary"[^>]*>([\s\S]*?)<\/div>/) || [])[1];
+    const size = (chunk.match(/class="pwc-tile--quantity"[^>]*>([\s\S]*?)<\/p>/) || [])[1];
+    const old = (chunk.match(/<div class="list">([\s\S]*?)<\/div>/) || [])[1];
+    const href = (chunk.match(/href="([^"]*\/produto\/[^"]+)"/) || [])[1];
+    const oldTxt = clean(old), oldP = oldTxt && /\d/.test(oldTxt) ? +(oldTxt.match(/(\d+)[,.](\d{2})/) || [0, 0, 0]).slice(1).join('.') : null;
+    out.push({ id: String(j.id), name: clean(String(j.name)), brand: clean(String(j.brand || '')), price: +j.price || null, old: oldP && oldP > (+j.price || 0) ? oldP : null,
+      cat: clean(String(j.category || '')), unit: clean(unit), size: clean(size), img: img ? bigImg(unent(img)) : '',
+      url: href ? (href.startsWith('http') ? href : 'https://www.continente.pt' + href) : '' });
+    if (out.length >= 24) break;
+  }
+  return out;
+}
+async function continente(req, q) {
+  const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const { data, error } = await sb.auth.getUser(jwt);
+  if (error || !data.user) return json({ error: 'Sessão inválida' }, 401);
+  q = String(q || '').trim().slice(0, 80);
+  if (q.length < 2) return json({ items: [] });
+  const u = 'https://www.continente.pt/on/demandware.store/Sites-continente-Site/default/Search-ShowAjax?' + new URLSearchParams({ q, cgid: 'col-produtos', start: '0', sz: '24', pmin: '0.01' });
+  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'Accept': 'text/html,*/*', 'Accept-Language': 'pt-PT,pt;q=0.9' } });
+  if (!r.ok) return json({ error: 'O Continente respondeu ' + r.status }, 502);
+  const items = parseContinente(await r.text());
+  return json({ items, sec: items.length ? PARSE.secOf(q, items[0].cat) : '' });
+}
+
 async function test(req) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const { data, error } = await sb.auth.getUser(jwt);
@@ -325,6 +645,8 @@ Deno.serve(async req => {
   try {
     if (u.searchParams.has('cal')) return await calendar(u.searchParams.get('cal'));
     if (u.searchParams.has('key')) return json({ key: (await vapid()).pub });
+    if (u.searchParams.has('add')) return await addFromText(u.searchParams.get('add'), req);
+    if (u.searchParams.has('cnt')) return await continente(req, u.searchParams.get('cnt'));
     if (u.searchParams.has('test') && req.method === 'POST') return await test(req);
     if (u.searchParams.has('run')) return json(await run());
     return json({ ok: true, app: 'couple' });
