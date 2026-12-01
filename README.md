@@ -1,0 +1,37 @@
+# Couple: instalação
+
+App de casa e família para dois: agenda, lembretes, tarefas e lista de compras, sincronizada entre os dois telemóveis.
+São cerca de 20 minutos, feitos uma única vez.
+
+## 1. Criar as tabelas
+Supabase → **SQL Editor** → **New query** → cola `supabase/schema.sql` → **Run**.
+
+## 2. Criar as duas contas
+1. **Authentication → Users → Add user → Create new user**: o teu email e uma password, com **Auto Confirm User** marcado.
+2. Repete para a Inês (ela pode mudar a password mais tarde, pedindo-te).
+3. **Authentication → Sign In / Providers → Email**: desliga **Allow new users to sign up** e guarda.
+
+## 3. Ligar as duas contas à mesma casa
+No SQL Editor (troca pelos emails reais):
+```sql
+select public.setup_couple('o-teu@email.pt', 'Marco', 'email-da-ines@email.pt', 'Inês');
+```
+
+## 4. Publicar a função do servidor (notificações e calendário)
+1. **Edge Functions → Deploy a new function → Via Editor**.
+2. Nome: `couple`. Apaga o código de exemplo e cola todo o `supabase/functions/couple/index.ts` → **Deploy**.
+3. Na função, abre **Details** e desliga **Verify JWT with legacy secret** (ou "Enforce JWT verification") → **Save**.
+   Tem de ficar desligado para o calendário do iPhone e o envio automático funcionarem.
+
+## 5. Ligar o envio automático
+No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
+
+## 6. Instalar
+- **iPhone:** abre o link no Safari → Partilhar → **Adicionar ao ecrã principal**. Abre a app pelo ícone e entra.
+- **Notificações:** Ajustes (roda dentada no ecrã Hoje) → **Ativar notificações** → Permitir. Cada um faz isto no seu telemóvel.
+- **Calendário:** Ajustes → **Subscrever no Calendário**.
+
+## Notas
+- Sem internet a app continua a funcionar; as alterações são enviadas quando a ligação voltar.
+- No plano gratuito, o Supabase pausa projetos com pouca atividade durante uma semana. Basta carregar em "Resume project".
+- Os ficheiros finais (`index.html` e a função) são gerados a partir de `src/` com `node build.mjs`.
