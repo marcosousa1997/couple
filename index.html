@@ -473,7 +473,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='1.1';
+const VERSION='1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -843,9 +843,7 @@ function vTar(){
 
 function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
-  const lin=open.filter(x=>lineP(x)!=null),tot=lin.reduce((a,x)=>a+lineP(x),0);
-  let h=`<div class="chips one" style="margin-bottom:10px"><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${lin.length?'<button class="chip" data-act="prices">Atualizar preços</button>':''}<a class="chip" href="https://www.continente.pt/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Abrir Continente</a></div>`;
-  if(lin.length)h+=`<div class="card tot"><span><span class="note">Estimativa no Continente</span><br><b>${eur(tot)}</b></span><span class="note" style="text-align:right">${lin.length} de ${open.length} artigos<br>com preço</span></div>`;
+  let h=`<div class="chips one" style="margin-bottom:10px"><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}<a class="chip" href="https://www.continente.pt/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Abrir Continente</a></div>`;
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="Adicionar (ex.: 2 leite)" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
   const by={};for(const x of open)(by[x.section||'Outros']=by[x.section||'Outros']||[]).push(x);
   for(const s of SECS)if(by[s])h+=`<h2>${s} <span class="n">${by[s].length}</span></h2><div class="list">${by[s].sort((a,b)=>a.title.localeCompare(b.title)).map(rowShop).join('')}</div>`;
@@ -857,7 +855,7 @@ function vCompras(){
 const eur=n=>n==null?'':new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n);
 const qn=q=>{const m=String(q||'').match(/^(\d+(?:[.,]\d+)?)(?:\s*(?:un|uni|unid|unidades|x|pacotes?|latas?|garrafas?|embalagens?|caixas?|frascos?))?$/i);return m?+m[1].replace(',','.'):1};
 const lineP=x=>{const c=x.extra&&x.extra.cnt;return c&&c.price?c.price*qn(x.qty):null};
-function rowShop(x){const c=x.extra&&x.extra.cnt;const lp_=lineP(x);
+function rowShop(x){const c=null,lp_=null;
   return `<div class="it${x.done_at?' dn':''}"><button class="ck sq${x.done_at?' on':''}" data-act="done" data-id="${esc(x.id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${IC.chk}</button>${c&&c.img?`<img class="pimg" src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="open" data-id="${esc(x.id)}"><b>${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</b>${c||x.notes?`<small>${c?esc([c.brand,c.size].filter(Boolean).join(' · ')):''}${c&&x.notes?' · ':''}${esc(x.notes||'')}</small>`:''}</button>${lp_!=null?`<span class="pr">${eur(lp_)}${c.old?`<s>${eur(c.old*qn(x.qty))}</s>`:''}</span>`:''}</div>`}
 function addShop(txt){
   for(const part of String(txt).split(/\s*[,;]\s*|\s+e\s+(?=\d)/)){
@@ -868,7 +866,7 @@ function addShop(txt){
     const done=all('shop').find(x=>x.done_at&&norm(x.title)===norm(title));
     if(done){done.done_at=null;done.qty=qty;put(done,true);continue}
     const hk=hist()[norm(title).trim()];
-    put({id:rid(),kind:'shop',title,qty,section:guessSec(title),alerts:[],...(hk&&hk.c?{extra:{cnt:hk.c}}:{})},true);
+    put({id:rid(),kind:'shop',title,qty,section:guessSec(title),alerts:[]},true);
   }
   render();
 }
@@ -1040,11 +1038,7 @@ function editorBody(){
   if(k==='shop'){
     h+=`<div class="row2"><div><label class="f" for="e_qty">Quantidade</label><input id="e_qty" data-f="qty" value="${esc(E.qty)}" placeholder="Ex.: 2, 1 kg"></div><div><label class="f" for="e_sec">Secção</label><select id="e_sec" data-f="section">${SECS.map(s=>`<option${s===E.section?' selected':''}>${s}</option>`).join('')}</select></div></div>
     <label class="f" for="e_notes">Notas</label><input id="e_notes" data-f="notes" value="${esc(E.notes)}" placeholder="Ex.: marca, tamanho">`;
-    h+=`<label class="f">Produto do Continente</label>`;
-    if(E.cnt){const c=E.cnt;h+=`<div class="card" style="box-shadow:none;border:1px solid var(--line);margin:0"><div class="res" style="border:0;padding:0;cursor:default">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:''}<span class="sl"><b>${esc(c.name)}</b><small>${esc([c.brand,c.size,c.unit].filter(Boolean).join(' · '))}</small><small>${c.at?'Preço de '+relDay(ms(c.at)).toLowerCase():''}</small></span><span class="pr">${eur(c.price)}${c.old?`<s>${eur(c.old)}</s>`:''}</span></div><div class="actions" style="margin-top:10px"><button class="btn" data-act="cfind" style="flex:1">Trocar</button>${c.url?`<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">Ver no site</a>`:''}<button class="btn r" data-act="cnone">Tirar</button></div></div>`}
-    else if(!E.res)h+=`<button class="btn" data-act="cfind" style="width:100%">Procurar "${esc(E.title||'')}" no Continente</button><p class="note">Escolhe o produto exato para veres a foto e o preço. Da próxima vez fica escolhido sozinho.</p>`;
-    if(E.res){h+=`<form class="addbar" id="cform" style="margin-top:10px"><input id="e_cq" value="${esc(E.rq)}" placeholder="Procurar no Continente" enterkeyhint="search"><button class="btn y" type="submit">Procurar</button></form>`;
-      h+=E.busy?'<p class="note">A procurar…</p>':E.res.error?`<p class="err">${esc(E.res.error)}</p>`:!E.res.length?'<p class="note">Sem resultados. Experimenta outra palavra.</p>':`<div>${E.res.map((r,i)=>`<button class="res" data-act="cpick" data-i="${i}" aria-pressed="${!!(E.cnt&&E.cnt.id===r.id)}">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span style="width:56px"></span>'}<span class="sl"><b style="font-weight:500">${esc(r.name)}</b><small>${esc([r.brand,r.size].filter(Boolean).join(' · '))}</small><small>${esc(r.unit||'')}</small></span><span class="pr">${eur(r.price)}${r.old?`<s>${eur(r.old)}</s>`:''}</span></button>`).join('')}</div>`}
+    h+=`<a class="btn" href="https://www.continente.pt/pesquisa/?q=${encodeURIComponent(E.title||'')}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit;margin-top:16px">Ver "${esc(E.title||'')}" no Continente</a><p class="note">Abre a pesquisa no site ou na app do Continente, com o preço do dia e os teus cupões.</p>`;
     return h+editorBtns();
   }
   if(k==='event'){
@@ -1161,7 +1155,7 @@ document.addEventListener('click',async e=>{
   if(a==='tpls')return tplSheet();
   if(a==='tpluse')return useTpl(id);
   if(a==='tpldel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Apagar?';return}remove(id);closeSheet(true);return tplSheet()}
-  if(a==='prices')return updPrices(b);
+  if(a==='copyl'){const by={};for(const x of all('shop').filter(y=>!y.done_at))(by[x.section||'Outros']=by[x.section||'Outros']||[]).push(x);const t=SECS.filter(k=>by[k]).map(k=>k+':\n'+by[k].map(x=>'- '+x.title+(x.qty?' ('+x.qty+')':'')).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada')}catch(e){prompt('Copia a lista:',t)}return}
   if(a==='sumon'){const m=meM();const pr={...(m.prefs||{}),sum:(m.prefs||{}).sum===false};return savePrefs(pr)}
   if(a==='siri')return siriSheet();
   if(a==='bksave')return backup();
