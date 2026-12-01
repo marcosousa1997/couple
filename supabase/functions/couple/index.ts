@@ -259,6 +259,7 @@ function parseText(input, ctx) {
   else if ((m = find(/\b(?:todas as|todos os|as|aos)\s+((?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?(?:(?:,\s*|\s+e\s+)(?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?)*)\b/))) {
     R.rep = { f: 'w', n: 1, wd: m[1].split(/,\s*|\s+e\s+/).map(x => wdName(x.replace(/-feiras$/, ''))).filter(x => x !== undefined).sort() };
   }
+  else if ((m = find(/\b(?:quinzenalmente|quinzenal|de quinze em quinze dias|de 15 em 15 dias|de duas em duas semanas|de 2 em 2 semanas)\b/))) R.rep = { f: 'w', n: 2 };
   else if ((m = find(/\b(?:todas as semanas|semanalmente|toda a semana)\b/))) R.rep = { f: 'w', n: 1 };
   else if ((m = find(/\b(?:todos os meses|mensalmente|todo o mes)\b/))) R.rep = { f: 'm', n: 1 };
   else if ((m = find(/\b(?:todos os anos|anualmente|todo o ano)\b/))) R.rep = { f: 'y', n: 1 };

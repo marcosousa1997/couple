@@ -425,6 +425,7 @@ function parseText(input, ctx) {
   else if ((m = find(/\b(?:todas as|todos os|as|aos)\s+((?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?(?:(?:,\s*|\s+e\s+)(?:segundas|tercas|quartas|quintas|sextas|sabados|domingos)(?:-feiras)?)*)\b/))) {
     R.rep = { f: 'w', n: 1, wd: m[1].split(/,\s*|\s+e\s+/).map(x => wdName(x.replace(/-feiras$/, ''))).filter(x => x !== undefined).sort() };
   }
+  else if ((m = find(/\b(?:quinzenalmente|quinzenal|de quinze em quinze dias|de 15 em 15 dias|de duas em duas semanas|de 2 em 2 semanas)\b/))) R.rep = { f: 'w', n: 2 };
   else if ((m = find(/\b(?:todas as semanas|semanalmente|toda a semana)\b/))) R.rep = { f: 'w', n: 1 };
   else if ((m = find(/\b(?:todos os meses|mensalmente|todo o mes)\b/))) R.rep = { f: 'm', n: 1 };
   else if ((m = find(/\b(?:todos os anos|anualmente|todo o ano)\b/))) R.rep = { f: 'y', n: 1 };
@@ -516,7 +517,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.0.2';
+const VERSION='2.0.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -707,7 +708,7 @@ const forMe=it=>it.private?it.created_by===S.uid:!it.assignee||it.assignee===S.u
 function repTxt(rep,at){
   if(!rep||!rep.f)return '';const n=Math.max(1,rep.n|0||1);
   if(rep.f==='d')return n===1?'Todos os dias':`A cada ${n} dias`;
-  if(rep.f==='w'){const w=(rep.wd&&rep.wd.length?rep.wd:[lp(ms(at)||Date.now()).wd]);const ds=w.length===7?'todos os dias':w.length===5&&!w.includes(0)&&!w.includes(6)?'dias úteis':w.map(d=>DSS[d]).join(', ');return (n===1?'Semanal':`A cada ${n} semanas`)+' · '+ds}
+  if(rep.f==='w'){const w=(rep.wd&&rep.wd.length?rep.wd:[lp(ms(at)||Date.now()).wd]);const ds=w.length===7?'todos os dias':w.length===5&&!w.includes(0)&&!w.includes(6)?'dias úteis':w.map(d=>DSS[d]).join(', ');return (n===1?'Semanal':n===2?'Quinzenal':`A cada ${n} semanas`)+' · '+ds}
   if(rep.f==='m')return n===1?'Todos os meses':`A cada ${n} meses`;
   if(rep.f==='y')return n===1?'Todos os anos':`A cada ${n} anos`;return '';
 }
@@ -1142,7 +1143,7 @@ function editorBody(){
   // repetição
   const hasDate=k!=='task'||E.date;
   if(hasDate){
-    h+=`<label class="f" for="e_rf">Repetir</label><select id="e_rf" data-f="rf" data-rr="1">${[['','Não repete'],['d','Diariamente'],['w','Semanalmente'],['m','Mensalmente'],['y','Anualmente']].map(([v,l])=>`<option value="${v}"${E.rf===v?' selected':''}>${l}</option>`).join('')}</select>`;
+    h+=`<label class="f" for="e_rf">Repetir</label><select id="e_rf" data-f="rf" data-rr="1">${[['','Não repete'],['d','Diariamente'],['w','Semanalmente'],['q','Quinzenalmente (2 em 2 semanas)'],['m','Mensalmente'],['y','Anualmente']].map(([v,l])=>`<option value="${v}"${(E.rf==='w'&&+E.rn===2?'q':E.rf)===v?' selected':''}>${l}</option>`).join('')}</select>`;
     if(E.rf){
       const un={d:['dia','dias'],w:['semana','semanas'],m:['mês','meses'],y:['ano','anos']}[E.rf];
       h+=`<div class="row2"><div><label class="f" for="e_rn">A cada</label><select id="e_rn" data-f="rn">${[1,2,3,4,5,6,7,10,14,15,30].filter(n=>E.rf==='d'||n<=12).map(n=>`<option value="${n}"${+E.rn===n?' selected':''}>${n} ${n>1?un[1]:un[0]}</option>`).join('')}</select></div><div><label class="f" for="e_until">Até (opcional)</label><input type="date" id="e_until" data-f="until" value="${E.until}" min="${E.date}"></div></div>`;
@@ -1276,7 +1277,7 @@ document.addEventListener('click',async e=>{
   if(a==='col'){PF.color=b.dataset.c;return drawProf($('#p_name').value)}
   if(a==='psave'){const n=$('#p_name').value.trim().slice(0,40);if(!n){$('#p_err').textContent='Escreve um nome.';return}b.disabled=true;const up={name:n,color:PF.color,photo:PF.photo};const{data,error}=await sb.from('members').update(up).eq('user_id',PF.uid).select('user_id');b.disabled=false;if(error||!data||!data.length){$('#p_err').textContent='Não consegui guardar'+(error?': '+error.message:' (a base de dados precisa do SQL novo)')+'.';return}const m=mem(PF.uid);if(m)Object.assign(m,up);persist();closeSheet();toast('Perfil guardado');return}
 });
-document.addEventListener('change',e=>{const el=e.target;if(E&&el.closest('.sheet')&&el.dataset.rr){readEditor();if(el.dataset.f==='date'&&!E.date)E.time='';drawEditor()}});
+document.addEventListener('change',e=>{const el=e.target;if(E&&el.closest('.sheet')&&el.dataset.rr){readEditor();if(el.dataset.f==='rf'){if(E.rf==='q'){E.rf='w';E.rn=2}else if(E.rf==='w')E.rn=1}if(el.dataset.f==='date'&&!E.date)E.time='';drawEditor()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='e_title'&&E&&E.kind!=='shop'){e.preventDefault();e.target.blur()}else if(e.key==='Enter'&&e.target.id==='e_title'){e.preventDefault();saveEditor()}});
 document.addEventListener('submit',e=>{
   if(e.target.id==='subf'){e.preventDefault();const i=$('#e_sub');if(i.value.trim()){readEditor();E.sub.push({t:i.value.trim(),d:false});drawEditor();setTimeout(()=>{const n=$('#e_sub');if(n)n.focus()},30)}return}
