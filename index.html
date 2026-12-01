@@ -193,6 +193,7 @@ nav.tabs .bdg{position:absolute;top:0;left:calc(50% + 8px);min-width:18px;height
 .ring{display:flex;align-items:center;gap:16px}.ring svg{width:64px;height:64px;flex:none}.ring circle{fill:none;stroke-width:8}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;animation:dr 1s cubic-bezier(.2,.8,.2,1)}
 .ring b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:20px;display:block}
 .pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px;width:100%}.pbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.segav button{display:grid;place-items:center;min-height:44px}.segav .wav .avi+.avi{box-shadow:0 0 0 2px var(--plane)}.segav button[aria-pressed=true] .wav .avi+.avi{box-shadow:0 0 0 2px var(--card)}
 .sdot{width:10px;height:10px;border-radius:3px;display:inline-block}
 .livebar{display:flex;align-items:center;gap:10px;background:var(--tShB);color:var(--ink);border-radius:16px;padding:10px 14px;font-size:13px;margin-bottom:10px}
 .evbar{width:4px;align-self:stretch;margin:8px 0;border-radius:2px;flex:none}
@@ -907,7 +908,8 @@ function vTar(){
   const tot=doneW.length+openW.length,byP=id=>doneW.filter(t=>(t.done_by||(t.extra&&t.extra.lastBy))===id).length;
   let h='';
   if(tot){const fr=doneW.length/tot,C=2*Math.PI*26;h+=`<div class="card ring"><svg viewBox="0 0 64 64" role="img" aria-label="${doneW.length} de ${tot} feitas esta semana"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${(fr*C).toFixed(1)} ${C.toFixed(1)}"/></svg><span><b>${doneW.length} de ${tot} feitas</b><span class="note">Esta semana${S.members.length>1?' · '+S.members.map(m=>esc(m.name)+' '+byP(m.user_id)).join(' · '):''}</span></span></div>`}
-  h+=`<div class="seg" role="group" aria-label="Filtrar">${[['all','Todas'],['me','Minhas'],...(o?[['other',o.name||'Outro']]:[]),['both','Partilhadas']].map(([k,l])=>`<button data-act="tf" data-k="${k}" aria-pressed="${f===k}">${esc(l)}</button>`).join('')}</div>`;
+  const segO=[['all','Todas','Todas'],['me','Minhas',avH(meM(),28)],...(o?[['other','Da '+(o.name||'outra pessoa'),avH(o,28)]]:[]),...(o?[['both','Partilhadas',`<span class="wav">${avH(meM(),28)}${avH(o,28)}</span>`]]:[])];
+  h+=`<div class="seg segav" role="group" aria-label="Filtrar">${segO.map(([k,l,c])=>`<button data-act="tf" data-k="${k}" aria-pressed="${f===k}" aria-label="${esc(l)}" title="${esc(l)}">${c}</button>`).join('')}</div>`;
   h+=sec(`Atrasadas <span class="n">${od.length}</span>`,od.sort(by).map(t=>rowTask(t)).join(''),'warn');
   h+=sec('Hoje',today.map(t=>rowTask(t,'today')).join(''));
   h+=sec('Próximos 7 dias',week.map(t=>rowTask(t)).join(''));
