@@ -55,3 +55,8 @@ grant all on all sequences in schema public to service_role;
 
 -- A lupa do artigo grava aqui o artigo pendente; sem este grant o PATCH é recusado (403)
 grant update (pending_item, pending_at) on public.members to authenticated;
+
+-- Permissões de leitura/escrita para quem tem sessão (as políticas acima só filtram por casa)
+grant select on public.products, public.price_history to authenticated;
+grant select, insert, update, delete on public.store_locations to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
