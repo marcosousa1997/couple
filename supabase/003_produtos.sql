@@ -52,3 +52,6 @@ create policy history_sel  on public.price_history for select to authenticated u
 create policy loc_all      on public.store_locations for all to authenticated using (household_id = public.my_household()) with check (household_id = public.my_household());
 grant all on public.products, public.price_history, public.store_locations to service_role;
 grant all on all sequences in schema public to service_role;
+
+-- A lupa do artigo grava aqui o artigo pendente; sem este grant o PATCH é recusado (403)
+grant update (pending_item, pending_at) on public.members to authenticated;
