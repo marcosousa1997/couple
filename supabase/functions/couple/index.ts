@@ -689,7 +689,7 @@ async function capturar(token, req) {
   if (r.tipo === 'lista') return txt(`Guardei ${saved.length} preços do Continente${atual ? ' e atualizei ' + atual + (atual > 1 ? ' artigos' : ' artigo') + ' da lista' : ''}. Abre o produto que queres e volta a partilhar para o ligar à lista.`);
   const x = saved[0], promo = x.promo ? ` (promoção −${x.promo}%, antes ${eur(x.pvpr)})` : '';
   if (ligado) return txt(`«${ligado.title}» ligado a ${x.nome}: ${eur(x.preco)}${promo}.`);
-  return txt(`${x.nome}: ${eur(x.preco)}${promo}.${atual ? ' Preço atualizado na lista.' : ' Guardado no catálogo. Para o ligar a um artigo, abre o artigo na app e escolhe-o nos guardados.'}`);
+  return txt(`${x.nome}: ${eur(x.preco)}${promo}.${atual ? ' Preço atualizado na lista.' : ' Guardado no catálogo. Para o ligar a um artigo, abre o artigo na app e toca em «Ver catálogo».'}`);
 }
 
 // ---- Continente: pesquisa de produtos (nome, marca, preço, foto) ----

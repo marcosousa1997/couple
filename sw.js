@@ -1,5 +1,5 @@
 // Couple: abre sem internet e mostra as notificações. Os dados do Supabase nunca passam pela cache.
-const V = 'couple-v39';
+const V = 'couple-v40';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
