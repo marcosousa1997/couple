@@ -118,6 +118,9 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .chip.cnt{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;background:#e2001a;border-color:#e2001a;font-weight:600}.chip.cnt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .loc{display:flex;align-items:center;gap:4px;color:var(--acct)!important;font-weight:600}.loc svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
 .card.tot{margin:4px 0 8px;padding:14px 16px}
+.sumh{display:flex;gap:14px;align-items:center;margin:14px 0 8px}.sumh img{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:16px;border:1px solid var(--line);flex:none}.sumt{flex:none;display:grid;place-items:center;width:64px;height:64px}
+.sump{display:flex;align-items:baseline;gap:8px}.sump .pp{font-weight:700;font-size:26px;font-family:'Plus Jakarta Sans',Inter,sans-serif}.sump s{color:var(--mute);font-size:14px}
+.kvs{margin-top:6px}.kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.kv span{color:var(--mute);flex:none}.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
 .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
 .tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
@@ -232,7 +235,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.2.0';
+const VERSION='2.3.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -273,6 +276,7 @@ const IC={
   cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   task:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   store:'<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/></svg>',
   cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>'
 };
@@ -294,14 +298,20 @@ const ldel=k=>{try{localStorage.removeItem(LS+k)}catch(e){}};
 const hist=()=>lget('hist')||{};
 /* localização na loja ("Corredor 5"), partilhada pela casa (tabela store_locations) */
 const locKey=x=>{const c=x.extra&&x.extra.cnt;return c&&c.id?'continente:'+c.id:'nome:'+norm(x.title).trim()};
-const locOf=x=>S.locs[locKey(x)]||S.locs['nome:'+norm(x.title).trim()]||'';
-async function pullLocs(){try{const{data,error}=await sb.from('store_locations').select('product_key,local').eq('loja','continente');if(error)return;S.locs={};for(const r of data||[])S.locs[r.product_key]=r.local;lset('locs',S.locs)}catch(_){}}
+/* cada loja do Continente tem os seus corredores: S.locs[loja][produto] */
+const curStore=()=>lget('store')||'continente';
+const storeLabel=id=>{if(id==='continente')return 'Continente';const n=String(id).replace(/^continente:/,'');return /^continente/i.test(n)?n:'Continente '+n};
+const storeIds=()=>[...new Set([...Object.keys(S.locs),...(lget('stores')||[]),curStore()])].filter(id=>id!=='continente'||Object.keys(S.locs.continente||{}).length||curStore()==='continente').sort((a,b)=>storeLabel(a).localeCompare(storeLabel(b)));
+const locOf=x=>{const m=S.locs[curStore()]||{};return m[locKey(x)]||m['nome:'+norm(x.title).trim()]||''};
+const cleanLocs=o=>{const r={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o))if(v&&typeof v==='object')r[k]=v;return r};
+async function pullLocs(){try{const{data,error}=await sb.from('store_locations').select('loja,product_key,local').like('loja','continente%');if(error)return;S.locs={};for(const r of data||[]){(S.locs[r.loja]=S.locs[r.loja]||{})[r.product_key]=r.local}lset('locs',S.locs)}catch(_){}}
 async function saveLoc(x,v){
   v=String(v||'').trim().slice(0,80);const keys=[locKey(x)];const nk='nome:'+norm(x.title).trim();if(!keys.includes(nk))keys.push(nk);
-  if(keys.every(k=>(S.locs[k]||'')===v))return;
+  const lj=curStore(),m=S.locs[lj]=S.locs[lj]||{};
+  if(keys.every(k=>(m[k]||'')===v))return;
   const hh=(meM()||{}).household_id;if(!hh)return;
-  for(const k of keys){if(v)S.locs[k]=v;else delete S.locs[k]}lset('locs',S.locs);render();
-  try{const{error}=v?await sb.from('store_locations').upsert(keys.map(k=>({household_id:hh,loja:'continente',product_key:k,local:v,updated_at:new Date().toISOString()})),{onConflict:'household_id,loja,product_key'}):await sb.from('store_locations').delete().eq('loja','continente').in('product_key',keys);if(error)toast('Não consegui guardar o corredor ('+error.message+')')}catch(e){toast('Não consegui guardar o corredor')}
+  for(const k of keys){if(v)m[k]=v;else delete m[k]}lset('locs',S.locs);render();
+  try{const{error}=v?await sb.from('store_locations').upsert(keys.map(k=>({household_id:hh,loja:lj,product_key:k,local:v,updated_at:new Date().toISOString()})),{onConflict:'household_id,loja,product_key'}):await sb.from('store_locations').delete().eq('loja',lj).in('product_key',keys);if(error)toast('Não consegui guardar o corredor ('+error.message+')')}catch(e){toast('Não consegui guardar o corredor')}
 }
 /* produto lembrado: o último escolhido para esse nome */
 function adoptHist(){const h=hist();let n=0;for(const x of all('shop')){if(x.done_at||(x.extra&&x.extra.cnt))continue;const e=h[norm(x.title).trim()];if(e&&e.c){x.extra={...(x.extra||{}),cnt:e.c};put(x,true);n++}}return n}
@@ -411,7 +421,7 @@ async function boot(){
     sb.auth.onAuthStateChange((ev,s)=>{if(s)session=s;if(ev==='SIGNED_OUT'&&ready)logout()});
   }
   if(c&&c.uid&&(!session||session.user.id===c.uid)){
-    S.uid=c.uid;S.email=c.email||'';S.members=c.members||[];S.locs=lget('locs')||{};
+    S.uid=c.uid;S.email=c.email||'';S.members=c.members||[];S.locs=cleanLocs(lget('locs'));
     for(const r of c.items||[]){const it=clean(r);if(it)S.items.set(it.id,it)}
     for(const id of c.syn||[])SYN[id]=1;
     ready=true;document.body.classList.remove('out');route();
@@ -657,7 +667,7 @@ function vTar(){
 const SECC={'Frutas e legumes':'#4e9a5b','Talho e peixaria':'#c0504d','Laticínios e ovos':'#3b6fb6','Charcutaria':'#b5651d','Padaria':'#c8932b','Mercearia':'#b8492c','Congelados':'#4aa3c0','Bebidas':'#7a52a8','Bebé':'#d77fa1','Limpeza':'#2f8f8a','Higiene':'#6c7bd1','Outros':'#8a8178'};
 function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
-  let h=`<div class="chips one" style="margin-bottom:10px"><a class="chip cnt" href="https://www.continente.pt/" target="_blank" rel="noopener">${IC.store}Continente</a><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}</div>`;
+  let h=`<div class="chips one" style="margin-bottom:10px"><a class="chip cnt" href="https://www.continente.pt/" target="_blank" rel="noopener">${IC.store}Continente</a><button class="chip" data-act="stores">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} ${curStore()==='continente'?'Escolher loja':esc(storeLabel(curStore()))}</button><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}</div>`;
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
   if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} está a fazer as compras</b> · riscou ${rec.length} ${rec.length>1?'artigos':'artigo'}</span></div>`;
@@ -810,6 +820,23 @@ async function updPrices(btn){
   render();toast(fail===ls.length?'Não consegui falar com o Continente':ch?`${ch} ${ch>1?'preços mudaram':'preço mudou'}`:'Preços atualizados, sem alterações');
 }
 // ver item (ao tocar numa notificação ou numa linha de lembrete por responder)
+function storeSheet(){
+  const cur=curStore(),ids=storeIds();
+  sheet(shHead('Loja do Continente')+`<p class="note" style="margin-top:12px">Os corredores mudam de loja para loja. Cada loja guarda os seus.</p>`+(ids.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${ids.map(id=>`<button class="it" data-act="stsel" data-s="${esc(id)}" style="width:100%;border:0;background:none;text-align:left;cursor:pointer"><span class="bd" style="cursor:pointer"><b>${esc(storeLabel(id))}</b><small>${(n=>n===0?'Sem corredores guardados':n===1?'1 corredor guardado':n+' corredores guardados')(Object.keys(S.locs[id]||{}).length)}</small></span>${id===cur?`<span class="ic" style="color:var(--acct)">${IC.chk}</span>`:''}</button>`).join('')}</div>`:'')+`<form id="stf" class="addbar" style="margin-top:16px"><input id="stn" placeholder="Ex.: Ovar, Aveiro Glicínias" maxlength="40" aria-label="Nome da loja"><button class="btn y" type="submit">Juntar</button></form>`);
+}
+function shopSheet(id){
+  const x=S.items.get(id);if(!x)return toast('Este artigo já não existe');
+  const c=x.extra&&x.extra.cnt,q=qn(x.qty),lp_=lineP(x),lc=locOf(x),byO=x.created_by&&mem(x.created_by),sec=secShow(x),st=storeLabel(curStore());
+  const kv=(k,v)=>v?`<div class="kv"><span>${k}</span><b>${v}</b></div>`:'';
+  const head=`<div class="sh"><h3>Compra</h3><button class="ib" data-act="edit" data-id="${esc(id)}" aria-label="Editar">${IC.edit}</button><button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>`;
+  let h=head+`<div class="sumh">${c&&c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:`<span class="sumt">${tileH('shop')}</span>`}<div style="min-width:0"><p class="big2" style="margin:0">${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</p>${c?`<p class="note" style="margin:2px 0 0">${esc([c.name,c.brand&&!String(c.name).includes(c.brand)?c.brand:'',c.size].filter(Boolean).join(' · '))}</p>`:''}</div></div>`;
+  if(c)h+=`<div class="sump"><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}<span class="note" style="margin:0 0 0 auto">${esc(c.unit||'')}</span></div>${q>1&&lp_!=null?`<p class="note" style="margin:0 0 4px">${q} × ${eur(c.price)} = <b>${eur(lp_)}</b></p>`:''}<p class="note" style="margin:0 0 6px">Preço online de ${c.at?ageD(c.at):'—'}${c.until?' · válido até '+esc(String(c.until).slice(0,10)):''}. Na loja pode ser diferente.</p>`;
+  else h+=`<p class="note">Ainda sem produto do Continente.</p>`;
+  h+=`<div class="kvs">${kv('Secção',`<span class="sdot" style="background:${SECC[sec]||'#8a8178'};display:inline-block;margin-right:6px"></span>${esc(sec)}`)}${kv('Corredor · '+esc(st),lc?esc(lc):'<span class="note" style="margin:0">Por definir</span>')}${kv('Notas',esc(x.notes||''))}${byO?kv('Acrescentado por',esc(byO.name)):''}</div>`;
+  if(c)h+=`<div id="phist" class="phist" data-pid="${c.pid||''}"></div>`;
+  h+=`<div class="actions" style="margin-top:14px"><button class="btn y" data-act="done" data-id="${esc(id)}" style="flex:1">${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}</button><a class="btn" data-act="cproc" data-id="${esc(id)}" href="${esc(c&&c.url?c.url:SRCH(x.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none;color:inherit">${c?'Atualizar preço':'Procurar no Continente'}</a></div>`;
+  sheet(h);loadPhist();
+}
 function openItem(id){
   const it=S.items.get(id);if(!it){toast('Este item já não existe');return}
   if(it.kind==='reminder'&&!it.done_at){
@@ -869,7 +896,7 @@ function editorBody(){
   if(k==='shop'){
     h+=`<div class="row2"><div><label class="f" for="e_qty">Quantidade</label><input id="e_qty" data-f="qty" value="${esc(E.qty)}" placeholder="Ex.: 2, 1 kg"></div><div><label class="f" for="e_sec">Secção</label><select id="e_sec" data-f="section">${SECS.map(s=>`<option${s===E.section?' selected':''}>${s}</option>`).join('')}</select></div></div>
     <label class="f" for="e_notes">Notas</label><input id="e_notes" data-f="notes" value="${esc(E.notes)}" placeholder="Ex.: marca, tamanho">
-    <label class="f" for="e_shelf">Onde está no Continente</label><input id="e_shelf" data-f="shelf" value="${esc(E.shelf)}" placeholder="Ex.: Corredor 5 – Leite" maxlength="80">`;
+    <label class="f" for="e_shelf">Corredor · ${esc(storeLabel(curStore()))}</label><input id="e_shelf" data-f="shelf" value="${esc(E.shelf)}" placeholder="Ex.: Corredor 5 – Leite" maxlength="80">`;
     const c=E.cnt,sid=E.isNew?'':(E.it&&E.it.id)||'';
     if(c)h+=`<label class="f">Produto no Continente</label><div class="pcard">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:''}<div style="min-width:0"><b>${esc(c.name)}</b><div class="note" style="margin:2px 0">${esc([c.brand,c.size,c.unit].filter(Boolean).join(' · '))}</div><div><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}</div><div class="note" style="margin:2px 0 0">Preço online de ${c.at?ageD(c.at):'—'}${c.until?' · válido até '+esc(String(c.until).slice(0,10)):''}. Na loja pode ser diferente.</div></div></div><div id="phist" class="phist" data-pid="${c.pid||''}"></div>
     <div class="actions" style="margin-top:10px"><a class="btn y" data-act="cproc" data-id="${esc(sid)}" href="${esc(c.url||SRCH(E.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none">Atualizar preço</a><a class="btn" data-act="cproc" data-id="${esc(sid)}" href="${esc(SRCH(E.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none;color:inherit">Escolher outro</a></div><p class="note">Abre o Continente. Quando estiveres no produto, partilha a página com o atalho <b>Juntar às compras</b>.</p><button class="link" data-act="cnone" style="margin-top:6px">Desligar do produto</button>`;
@@ -979,7 +1006,7 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='close')return closeSheet();
   if(a==='cproc'){if(id&&S.uid&&session)try{fetch(SB_URL+'/rest/v1/members?user_id=eq.'+S.uid,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pending_item:id,pending_at:new Date().toISOString()})}).catch(()=>{})}catch(_){};return}
-  if(a==='open'){const it=S.items.get(id);if(!it)return;return it.kind==='reminder'&&!it.done_at?openItem(id):editor(it.kind,it)}
+  if(a==='open'){const it=S.items.get(id);if(!it)return;return it.kind==='reminder'&&!it.done_at?openItem(id):it.kind==='shop'?shopSheet(id):editor(it.kind,it)}
   if(a==='done'){const inSheet=b.closest('.sheet');complete(id);if(inSheet)closeSheet();return}
   if(a==='snz')return snoozeSheet(id);
   if(a==='snzt'){snooze(id,+b.dataset.t);return closeSheet()}
@@ -991,6 +1018,8 @@ document.addEventListener('click',async e=>{
   if(a==='qa')return pickNew();
   if(a==='wk'){S.agSel=b.dataset.k;const p=lp(fromYmd(S.agSel));S.agM={y:p.y,m:p.m};location.hash='#agenda';return}
   if(a==='tpls')return tplSheet();
+  if(a==='stores')return storeSheet();
+  if(a==='stsel'){lset('store',b.dataset.s);closeSheet();return toast('Loja: '+storeLabel(b.dataset.s))}
   if(a==='tpluse')return useTpl(id);
   if(a==='tpldel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Apagar?';return}remove(id);closeSheet(true);return tplSheet()}
   if(a==='copyl'){const by={};for(const x of all('shop').filter(y=>!y.done_at))(by[x.section||'Outros']=by[x.section||'Outros']||[]).push(x);const t=SECS.filter(k=>by[k]).map(k=>k+':\n'+by[k].map(x=>'- '+x.title+(x.qty?' ('+x.qty+')':'')).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada')}catch(e){prompt('Copia a lista:',t)}return}
@@ -1036,6 +1065,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='cform'){e.preventDefault();readEditor();if(E.rq.trim())cSearch(E.rq.trim());return}
   if(e.target.id==='qaf'){e.preventDefault();qaAdd(false);return}
   if(e.target.id==='tplf'){e.preventDefault();saveTpl();return}
+  if(e.target.id==='stf'){e.preventDefault();const n=$('#stn').value.trim().slice(0,40);if(!n)return;const id='continente:'+n,l=lget('stores')||[];if(!l.includes(id))lset('stores',[...l,id]);lset('store',id);closeSheet();toast('Loja: '+storeLabel(id));return}
   if(e.target.id==='shopf'){e.preventDefault();const i=$('#shopin');if(i.value.trim()){addShop(i.value);const n=$('#shopin');n.value='';n.focus()}}});
 document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target.value);if(e.target.id==='qa')qaPreview()});
 document.addEventListener('keydown',e=>{if(e.target.id==='qa'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();qaAdd(false)}});
