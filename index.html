@@ -532,7 +532,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.6.0';
+const VERSION='2.6.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -868,6 +868,7 @@ function render(keepSheet){
   const v=S.view;
   $('#ttl').textContent=v==='hoje'?'Olá, '+(meM().name||''):VIEWS[v];
   $('#topr').innerHTML=v==='hoje'?`<a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:v==='compras'?`<div style="display:flex;gap:8px"><button class="ib" data-act="habm" aria-label="Habituais">${IC.star}</button><button class="ib" data-act="tpls" aria-label="Listas modelo">${IC.list}</button><button class="ib" data-act="stores" aria-label="Loja: ${esc(storeLabel(curStore()))}">${IC.pin}</button><a class="ib cntb" href="https://www.continente.pt/" target="_blank" rel="noopener" aria-label="Abrir o site do Continente"><img src="continente-logo.png" alt="" data-fb="1"></a></div>`:'';
+  document.querySelector('.top').style.alignItems=v==='compras'?'center':'';$('#tsub').style.display=v==='compras'?'none':'';
   $('#tsub').textContent=v==='hoje'?cap(DS[lp(Date.now()).wd])+', '+lp(Date.now()).d+' de '+MES[lp(Date.now()).m-1]:v==='ajustes'?syncText():'';
   $('#fab').hidden=v==='ajustes'||v==='compras';
   const scroll=window.scrollY,ae=document.activeElement,aid=ae&&ae.id,val=ae&&ae.value,sel=ae&&ae.selectionStart;
