@@ -250,7 +250,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.7.3';
+const VERSION='2.7.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -747,6 +747,20 @@ function vCompras(){
   if(!items.length)h+=`<div class="empty"><b>A lista está vazia</b>Escreve o que falta em casa. A secção do supermercado é escolhida sozinha, e a lista aparece logo no telemóvel do outro.</div>`;
   return h;
 }
+
+/* deslizar para a esquerda numa linha das compras = apagar (com desfazer) */
+(()=>{let r=null,x0=0,y0=0,dx=0,on=false;
+const rowOf=e=>{const t=e.target.closest&&e.target.closest('.it');return t&&t.querySelector('.ck.sq[data-id]')?t:null};
+document.addEventListener('touchstart',e=>{r=rowOf(e);if(!r||e.touches.length!==1){r=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;on=false},{passive:true});
+document.addEventListener('touchmove',e=>{if(!r)return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+  if(!on){if(Math.abs(my)>10&&Math.abs(my)>Math.abs(mx)){r=null;return}if(mx<-12&&Math.abs(mx)>Math.abs(my)*1.5){on=true;r.style.transition='none'}else return}
+  dx=Math.min(0,mx);r.style.transform='translateX('+dx+'px)';r.style.background='rgba(200,60,50,'+Math.min(.22,-dx/400)+')';},{passive:true});
+document.addEventListener('touchend',()=>{if(!r)return;const el=r;r=null;if(!on)return;
+  el.style.transition='transform .18s,opacity .18s';
+  if(dx<-100){const id=el.querySelector('.ck.sq[data-id]').dataset.id;el.style.transform='translateX(-110%)';el.style.opacity='0';setTimeout(()=>{delItem(id);render()},170)}
+  else{el.style.transform='';el.style.background=''}
+  const stop=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),350)});
+})();
 const eur=n=>n==null?'':new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n);
 const qn=q=>{const m=String(q||'').match(/^(\d+(?:[.,]\d+)?)(?:\s*(?:un|uni|unid|unidades|x|pacotes?|latas?|garrafas?|embalagens?|caixas?|frascos?))?$/i);return m?+m[1].replace(',','.'):1};
 const lineP=x=>{const c=x.extra&&x.extra.cnt;return c&&c.price?c.price*qn(x.qty):null};
