@@ -517,7 +517,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.1.1';
+const VERSION='2.1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1243,7 +1243,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='close')return closeSheet();
-  if(a==='cproc'){if(id&&S.uid&&session)try{fetch(SB_URL+'/rest/v1/members?user_id=eq.'+S.uid,{method:'PATCH',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pending_item:id,pending_at:new Date().toISOString()})}).catch(()=>{})}catch(_){};return}
+  if(a==='cproc'){if(id&&S.uid&&session)try{fetch(SB_URL+'/rest/v1/members?user_id=eq.'+S.uid,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pending_item:id,pending_at:new Date().toISOString()})}).catch(()=>{})}catch(_){};return}
   if(a==='open'){const it=S.items.get(id);if(!it)return;return it.kind==='reminder'&&!it.done_at?openItem(id):editor(it.kind,it)}
   if(a==='done'){const inSheet=b.closest('.sheet');complete(id);if(inSheet)closeSheet();return}
   if(a==='snz')return snoozeSheet(id);

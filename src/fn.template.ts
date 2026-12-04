@@ -284,6 +284,14 @@ async function capturar(token, req) {
     if (it) { await sb.from('items').update({ extra: { ...(it.extra || {}), cnt: cnt(saved[0]) } }).eq('id', it.id); ligado = it; }
     await sb.from('members').update({ pending_item: null, pending_at: null }).eq('user_id', me.user_id);
   }
+  // 1b) sem marca: liga ao único artigo aberto e sem produto cujo nome está todo no nome do produto
+  if (r.tipo === 'produto' && !ligado) {
+    const nrm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim();
+    const pn = new Set(nrm(saved[0].nome + ' ' + (saved[0].marca || '')).split(/\s+/));
+    const { data: ab } = await sb.from('items').select('id,title,extra').eq('household_id', me.household_id).eq('kind', 'shop').is('done_at', null);
+    const cand = (ab || []).filter(it => !(it.extra && it.extra.cnt) && nrm(it.title).length >= 3 && nrm(it.title).split(/\s+/).every(w => pn.has(w) || pn.has(w.replace(/s$/, ''))));
+    if (cand.length === 1) { await sb.from('items').update({ extra: { ...(cand[0].extra || {}), cnt: cnt(saved[0]) } }).eq('id', cand[0].id); ligado = cand[0]; }
+  }
   // 2) atualiza o preço de todos os itens da casa já ligados a estes produtos
   const { data: todos } = await sb.from('items').select('id,extra').eq('household_id', me.household_id).eq('kind', 'shop').not('extra', 'is', null);
   let atual = 0;
