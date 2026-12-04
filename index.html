@@ -110,7 +110,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 /* compras */
 .addbar{display:flex;gap:8px;margin-bottom:6px;position:relative}
 .addbar input{flex:1}
-.addbar .btn{flex:none;min-height:48px;padding:0 16px}
+.addbar .btn{flex:none;min-height:48px;padding:0 16px}#shopf .btn{width:56px;padding:0;display:grid;place-items:center}#shopf .btn .ic{width:22px;height:22px}
 .sugg{position:absolute;left:0;right:64px;top:52px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:4;overflow:hidden}
 .sugg button{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:12px 14px;min-height:46px;cursor:pointer;border-bottom:1px solid var(--line)}
 .sugg button:last-child{border-bottom:0}.sugg small{color:var(--mute)}
@@ -532,7 +532,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.6.3';
+const VERSION='2.6.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -993,7 +993,7 @@ const SECC={'Frutas e legumes':'#4e9a5b','Talho e peixaria':'#c0504d','Laticíni
 function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
   let h='';
-  h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
+  h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit" aria-label="Adicionar">${IC.edit.replace('<svg','<svg class="ic"')}</button><div class="sugg" id="sugg" hidden></div></form>`;
   {const hb=habAll(),on=new Set(open.map(x=>habKey(x.title))),sh=hb.slice(0,5),more=hb.length-sh.length;
     if(hb.length)h+=`<div class="habw">${sh.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}${more>0?`<button class="hch" data-act="habm" aria-label="Ver todos os habituais"><span>+${more}</span></button>`:''}</div>`}
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
