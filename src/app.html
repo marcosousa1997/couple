@@ -114,6 +114,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .sugg{position:absolute;left:0;right:64px;top:52px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:4;overflow:hidden}
 .sugg button{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;text-align:left;padding:12px 14px;min-height:46px;cursor:pointer;border-bottom:1px solid var(--line)}
 .sugg button:last-child{border-bottom:0}.sugg small{color:var(--mute)}
+.pm{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#d4452e;border-radius:6px;padding:0 5px;margin-top:2px}.pfind{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--plane);color:inherit;text-decoration:none;font-size:12px}.pfind svg{width:17px;height:17px}.pcard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:6px}.pcard img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:10px;flex:none}.pcard .pp{font-weight:700;font-size:20px}.pcard s{color:var(--mute);font-size:13px;margin-left:6px}.phist{margin:8px 2px 0;font-size:13px}.phist div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)}
 .pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
 .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
 .tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
@@ -228,7 +229,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.0.1';
+const VERSION='2.1.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -254,6 +255,7 @@ function relDay(t,long){
   return long?cap(DS[p.wd])+', '+p.d+' de '+MES[p.m-1]+y:DSS[p.wd]+', '+p.d+' '+MC[p.m-1]+y;
 }
 const IC={
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   rep:'<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
   lock:'<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   pin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -649,8 +651,12 @@ function vCompras(){
 const eur=n=>n==null?'':new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n);
 const qn=q=>{const m=String(q||'').match(/^(\d+(?:[.,]\d+)?)(?:\s*(?:un|uni|unid|unidades|x|pacotes?|latas?|garrafas?|embalagens?|caixas?|frascos?))?$/i);return m?+m[1].replace(',','.'):1};
 const lineP=x=>{const c=x.extra&&x.extra.cnt;return c&&c.price?c.price*qn(x.qty):null};
-function rowShop(x){const c=null,lp_=null,byO=x.created_by&&x.created_by!==S.uid&&mem(x.created_by);
-  return `<div class="it${x.done_at?' dn':''}"><button class="ck sq${x.done_at?' on':''}" data-act="done" data-id="${esc(x.id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${IC.chk}</button>${c&&c.img?`<img class="pimg" src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="open" data-id="${esc(x.id)}"><b>${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</b>${c||x.notes?`<small>${c?esc([c.brand,c.size].filter(Boolean).join(' · ')):''}${c&&x.notes?' · ':''}${esc(x.notes||'')}</small>`:''}</button>${lp_!=null?`<span class="pr">${eur(lp_)}${c.old?`<s>${eur(c.old*qn(x.qty))}</s>`:''}</span>`:''}${byO&&!x.done_at?`<span class="wav" title="Acrescentado por ${esc(byO.name)}">${avH(byO,20)}</span>`:''}</div>`}
+const SRCH=t=>'https://www.continente.pt/pesquisa/?q='+encodeURIComponent(t||'');
+const ageD=iso=>{const d=Math.floor((Date.now()-ms(iso))/DAY);return d<=0?'hoje':d===1?'ontem':'há '+d+' dias'};
+function rowShop(x){const c=x.extra&&x.extra.cnt,lp_=lineP(x),byO=x.created_by&&x.created_by!==S.uid&&mem(x.created_by);
+  const sub=c?[c.size,c.unit,c.at&&Date.now()-ms(c.at)>2*DAY?ageD(c.at):''].filter(Boolean).join(' · '):'';
+  const find=!c&&!x.done_at?`<a class="pfind" data-act="cproc" data-id="${esc(x.id)}" href="${esc(SRCH(x.title))}" target="_blank" rel="noopener" aria-label="Procurar no Continente">${IC.search||'Procurar'}</a>`:'';
+  return `<div class="it${x.done_at?' dn':''}"><button class="ck sq${x.done_at?' on':''}" data-act="done" data-id="${esc(x.id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${IC.chk}</button>${c&&c.img?`<img class="pimg" src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="open" data-id="${esc(x.id)}"><b>${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</b>${c||x.notes?`<small>${c?esc(c.name):''}${c&&sub?' · '+esc(sub):''}${(c||sub)&&x.notes?' · ':''}${esc(x.notes||'')}</small>`:''}</button>${lp_!=null?`<span class="pr">${eur(lp_)}${c.old?`<s>${eur(c.old*qn(x.qty))}</s>`:''}${c.promo?`<em class="pm">−${c.promo}%</em>`:''}</span>`:''}${find}${byO&&!x.done_at?`<span class="wav" title="Acrescentado por ${esc(byO.name)}">${avH(byO,20)}</span>`:''}</div>`}
 function addShop(txt){
   for(const part of String(txt).split(/\s*[,;]\s*|\s+e\s+(?=\d)/)){
     if(!part.trim())continue;
@@ -826,6 +832,14 @@ function drawEditor(){
   const k=E.kind,s=$('.sheet');
   const html=shHead(E.isNew?{event:'Novo evento',reminder:'Novo lembrete',task:'Nova tarefa',shop:'Novo artigo'}[k]:KIND[k].n)+editorBody();
   if(s&&s.dataset.ed){s.innerHTML=html}else{const sh=sheet(html,()=>{E=null});sh.dataset.ed='1'}
+  loadPhist();
+}
+// histórico de preços do produto ligado (últimas leituras)
+async function loadPhist(){
+  const el=$('#phist');if(!el||!el.dataset.pid)return;
+  try{const{data}=await sb.from('price_history').select('preco,pvpr,promo,lido_em').eq('product_id',el.dataset.pid).order('lido_em',{ascending:false}).limit(6);
+    const e2=$('#phist');if(!e2||!data||data.length<2)return;
+    e2.innerHTML='<b>Histórico</b>'+data.map(r=>`<div><span>${esc(new Date(r.lido_em).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}))}</span><span>${eur(+r.preco)}${r.promo?` · −${r.promo}%`:''}</span></div>`).join('')}catch(_){}
 }
 function editorBody(){
   const k=E.kind,o=otherM(),m=meM();
@@ -833,7 +847,10 @@ function editorBody(){
   if(k==='shop'){
     h+=`<div class="row2"><div><label class="f" for="e_qty">Quantidade</label><input id="e_qty" data-f="qty" value="${esc(E.qty)}" placeholder="Ex.: 2, 1 kg"></div><div><label class="f" for="e_sec">Secção</label><select id="e_sec" data-f="section">${SECS.map(s=>`<option${s===E.section?' selected':''}>${s}</option>`).join('')}</select></div></div>
     <label class="f" for="e_notes">Notas</label><input id="e_notes" data-f="notes" value="${esc(E.notes)}" placeholder="Ex.: marca, tamanho">`;
-    h+=`<a class="btn" href="https://www.continente.pt/pesquisa/?q=${encodeURIComponent(E.title||'')}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit;margin-top:16px">Ver "${esc(E.title||'')}" no Continente</a><p class="note">Abre a pesquisa no site ou na app do Continente, com o preço do dia e os teus cupões.</p>`;
+    const c=E.cnt,sid=E.isNew?'':(E.it&&E.it.id)||'';
+    if(c)h+=`<label class="f">Produto no Continente</label><div class="pcard">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:''}<div style="min-width:0"><b>${esc(c.name)}</b><div class="note" style="margin:2px 0">${esc([c.brand,c.size,c.unit].filter(Boolean).join(' · '))}</div><div><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}</div><div class="note" style="margin:2px 0 0">Preço online de ${c.at?ageD(c.at):'—'}${c.until?' · válido até '+esc(String(c.until).slice(0,10)):''}. Na loja pode ser diferente.</div></div></div><div id="phist" class="phist" data-pid="${c.pid||''}"></div>
+    <div class="actions" style="margin-top:10px"><a class="btn y" data-act="cproc" data-id="${esc(sid)}" href="${esc(c.url||SRCH(E.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none">Atualizar preço</a><a class="btn" data-act="cproc" data-id="${esc(sid)}" href="${esc(SRCH(E.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none;color:inherit">Escolher outro</a></div><p class="note">Abre o Continente. Quando estiveres no produto, partilha a página com o atalho <b>Juntar às compras</b>.</p><button class="link" data-act="cnone" style="margin-top:6px">Desligar do produto</button>`;
+    else h+=`<a class="btn y" data-act="cproc" data-id="${esc(sid)}" href="${esc(SRCH(E.title))}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:16px">Procurar "${esc(E.title||'')}" no Continente</a><p class="note">Abre o Continente. Escolhe o produto exato e partilha a página com o atalho <b>Juntar às compras</b>: o preço, a foto e a promoção ficam aqui.</p>`;
     return h+editorBtns();
   }
   if(k==='event'){
@@ -938,6 +955,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='close')return closeSheet();
+  if(a==='cproc'){if(id&&sb&&S.uid)sb.from('members').update({pending_item:id,pending_at:new Date().toISOString()}).eq('user_id',S.uid).then(()=>{},()=>{});return}
   if(a==='open'){const it=S.items.get(id);if(!it)return;return it.kind==='reminder'&&!it.done_at?openItem(id):editor(it.kind,it)}
   if(a==='done'){const inSheet=b.closest('.sheet');complete(id);if(inSheet)closeSheet();return}
   if(a==='snz')return snoozeSheet(id);

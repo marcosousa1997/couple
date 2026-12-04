@@ -1,0 +1,45 @@
+// Interpreta o que o atalho "Juntar às compras" envia do Continente (página de produto ou de resultados).
+// Entrada: { url, title, ld, text, tiles:[{n,img,href,t}] }. Gerado para a função e testável em Node.
+const CNT = (() => {
+  const num = s => { const n = parseFloat(String(s).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : null; };
+  const pid = href => { const m = String(href || '').match(/-(\d+)\.html/); return m ? m[1] : null; };
+  const small = u => u ? u.replace(/\?.*$/, '') + '?sw=280&sh=280' : null;
+  const un = s => { const m = s.match(/(\d+,\d{2})\s*€\s*\/\s*([A-Za-z]+)/); return m ? { preco: num(m[1]), por: m[2].toLowerCase() } : null; };
+  const EMB = /emb\.\s*(\d+(?:[.,]\d+)?(?:\s*x\s*\d+(?:[.,]\d+)?)?\s*(?:kg|gr|g|ml|lt|l|cl|un|dz|m)(?:\s*\([^)]*\))?)/i;
+
+  // Página de produto: preço fiável do JSON-LD, extras do texto
+  function produto(p) {
+    let prod = null;
+    for (const raw of String(p.ld || '').split(/\n(?=\s*\{)/)) {
+      try { const j = JSON.parse(raw.trim()); const c = Array.isArray(j) ? j : [j]; prod = c.find(x => x && x['@type'] === 'Product') || prod; } catch (_) {}
+    }
+    if (!prod) return null;
+    const offer = Array.isArray(prod.offers) ? prod.offers[0] : prod.offers || {};
+    const preco = offer.price != null ? parseFloat(offer.price) : null;
+    const t = String(p.text || ''), a = t.indexOf(prod.name), b = t.indexOf('Adicionar ao Carrinho');
+    const bloco = a >= 0 && b > a ? t.slice(a, b) : t.slice(0, 600);
+    const pv = bloco.match(/PVPR\s*(\d[\d.]*,\d{2})\s*€/), pvpr = pv ? num(pv[1]) : null;
+    const img = Array.isArray(prod.image) ? prod.image[0] : prod.image;
+    return { loja: 'continente', ext_id: String(prod.sku || pid(offer.url || p.url) || ''), nome: prod.name, marca: prod.brand && prod.brand.name || null,
+      emb: (bloco.match(EMB) || [])[1] || null, preco, pvpr, promo: pvpr && preco && pvpr > preco ? Math.round((1 - preco / pvpr) * 100) : null,
+      unidade: un(bloco), valido_ate: offer.priceValidUntil || null, online: /Exclusivo Online/i.test(bloco), imagem: small(img), url: offer.url || p.url };
+  }
+
+  // Cartão da página de resultados
+  function tile(x) {
+    const t = String(x.t || '').replace(/\s+/g, ' '), id = pid(x.href);
+    const m = t.match(/(?:PVPR\s*(\d[\d.]*,\d{2})\s*€\s+)?(\d+)\s*,(\d{2})\s*€(?:\s+\d+,\d{2}\s*€\s*\/\s*[A-Za-z]+)?\s*$/);
+    if (!id || !m) return null;
+    const preco = parseFloat(m[2] + '.' + m[3]), pvpr = m[1] ? num(m[1]) : null;
+    return { loja: 'continente', ext_id: id, nome: x.n, marca: null, emb: (t.match(EMB) || [])[1] || null, preco, pvpr,
+      promo: pvpr && pvpr > preco ? Math.round((1 - preco / pvpr) * 100) : null, unidade: un(t), valido_ate: null, online: false, imagem: small(x.img), url: x.href };
+  }
+
+  function ler(p) {
+    const pr = produto(p);
+    if (pr) return { tipo: 'produto', produtos: [pr] };
+    const ps = (p.tiles || []).map(tile).filter(Boolean);
+    return ps.length ? { tipo: 'lista', produtos: ps } : { tipo: 'nada', produtos: [] };
+  }
+  return { ler, produto, tile };
+})();

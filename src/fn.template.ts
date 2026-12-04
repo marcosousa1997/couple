@@ -12,6 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 /*WEBPUSH*/
 
 /*PARSE*/
+/*CNT*/
 
 const SUBJECT = 'https://marcosousa1997.github.io/couple/';
 const SKEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || (() => { try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); return k.default || Object.values(k)[0]; } catch (_) { return ''; } })();
@@ -250,6 +251,53 @@ async function addFromText(token, req) {
   return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}. Feito.`);
 }
 
+
+// ---- Atalho "Juntar às compras": POST ?cap=<token> com {url,title,ld,text,tiles} da página do Continente ----
+async function capturar(token, req) {
+  if (!/^[0-9a-f-]{36}$/i.test(token || '')) return txt('Link do atalho inválido.', 404);
+  const { data: me } = await sb.from('members').select('user_id,household_id,pending_item,pending_at').eq('siri_token', token).maybeSingle();
+  if (!me) return txt('Link do atalho inválido.', 404);
+  let p; try { p = await req.json(); } catch (_) { return txt('Não recebi a página.', 400); }
+  if (!/^https:\/\/www\.continente\.pt\//.test(String(p.url || ''))) return txt('Abre uma página do Continente e volta a partilhar.', 400);
+  const r = CNT.ler(p);
+  if (!r.produtos.length) return txt('Não encontrei produtos nesta página.');
+  const now = new Date().toISOString(), saved = [];
+  for (const x of r.produtos) {
+    const row = { household_id: me.household_id, loja: x.loja, ext_id: x.ext_id, nome: x.nome, marca: x.marca, emb: x.emb, imagem: x.imagem, url: x.url,
+      preco: x.preco, pvpr: x.pvpr, promo: x.promo, unidade: x.unidade, valido_ate: x.valido_ate, online: x.online, lido_em: now };
+    if (!row.marca) delete row.marca;
+    const { data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single();
+    if (error) return txt('Não consegui guardar: ' + error.message, 500);
+    const { data: last } = await sb.from('price_history').select('preco,pvpr').eq('product_id', pr.id).order('lido_em', { ascending: false }).limit(1);
+    if (!last || !last.length || +last[0].preco !== x.preco || (last[0].pvpr == null ? null : +last[0].pvpr) !== x.pvpr)
+      await sb.from('price_history').insert({ product_id: pr.id, preco: x.preco, pvpr: x.pvpr, promo: x.promo, lido_em: now });
+    saved.push({ ...x, id: pr.id });
+  }
+  if (r.tipo === 'lista') return txt(`Guardei ${saved.length} preços do Continente. Abre o produto que queres e volta a partilhar para o ligar à lista.`);
+  const eur = n => n.toFixed(2).replace('.', ',') + ' €', fresh = me.pending_at && Date.now() - Date.parse(me.pending_at) < 30 * 60000;
+  const cnt = x => ({ id: x.ext_id, pid: x.id, name: x.nome, brand: x.marca || '', price: x.preco, old: x.pvpr && x.pvpr > x.preco ? x.pvpr : null, promo: x.promo || null,
+    unit: x.unidade ? x.unidade.preco.toFixed(2).replace('.', ',') + '€/' + x.unidade.por : '', size: x.emb || '', img: x.imagem || '', url: x.url || '', until: x.valido_ate || null, at: now });
+  // 1) liga ao item marcado com "Procurar" (só numa página de produto)
+  let ligado = null;
+  if (r.tipo === 'produto' && me.pending_item && fresh) {
+    const { data: it } = await sb.from('items').select('id,title,extra').eq('id', me.pending_item).eq('household_id', me.household_id).maybeSingle();
+    if (it) { await sb.from('items').update({ extra: { ...(it.extra || {}), cnt: cnt(saved[0]) } }).eq('id', it.id); ligado = it; }
+    await sb.from('members').update({ pending_item: null, pending_at: null }).eq('user_id', me.user_id);
+  }
+  // 2) atualiza o preço de todos os itens da casa já ligados a estes produtos
+  const { data: todos } = await sb.from('items').select('id,extra').eq('household_id', me.household_id).eq('kind', 'shop').not('extra', 'is', null);
+  let atual = 0;
+  for (const it of todos || []) {
+    const c = it.extra && it.extra.cnt, x = c && saved.find(y => y.ext_id === c.id);
+    if (!x || (ligado && it.id === ligado.id)) continue;
+    await sb.from('items').update({ extra: { ...it.extra, cnt: { ...c, ...cnt(x) } } }).eq('id', it.id); atual++;
+  }
+  if (r.tipo === 'lista') return txt(`Guardei ${saved.length} preços do Continente${atual ? ' e atualizei ' + atual + (atual > 1 ? ' artigos' : ' artigo') + ' da lista' : ''}. Abre o produto que queres e volta a partilhar para o ligar à lista.`);
+  const x = saved[0], promo = x.promo ? ` (promoção −${x.promo}%, antes ${eur(x.pvpr)})` : '';
+  if (ligado) return txt(`«${ligado.title}» ligado a ${x.nome}: ${eur(x.preco)}${promo}.`);
+  return txt(`${x.nome}: ${eur(x.preco)}${promo}.${atual ? ' Preço atualizado na lista.' : ' Guardado no catálogo.'}`);
+}
+
 // ---- Continente: pesquisa de produtos (nome, marca, preço, foto) ----
 const MARK = { acute: '́', grave: '̀', tilde: '̃', circ: '̂', cedil: '̧', uml: '̈' };
 const NAMED = { euro: '€', nbsp: ' ', ordm: 'º', ordf: 'ª', deg: '°', middot: '·', ndash: '–', mdash: '—', hellip: '…', laquo: '«', raquo: '»', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“' };
@@ -314,6 +362,7 @@ Deno.serve(async req => {
     if (u.searchParams.has('cal')) return await calendar(u.searchParams.get('cal'));
     if (u.searchParams.has('key')) return json({ key: (await vapid()).pub });
     if (u.searchParams.has('add')) return await addFromText(u.searchParams.get('add'), req);
+    if (u.searchParams.has('cap') && req.method === 'POST') return await capturar(u.searchParams.get('cap'), req);
     if (u.searchParams.has('cnt')) return await continente(req, u.searchParams.get('cnt'));
     if (u.searchParams.has('test') && req.method === 'POST') return await test(req);
     if (u.searchParams.has('run')) return json(await run());
