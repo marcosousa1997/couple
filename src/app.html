@@ -127,6 +127,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .hch:not(:has(img)){padding-left:14px}.hch img{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}.hch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hch i{font-style:normal;font-weight:700;color:var(--acct);font-size:18px;line-height:1;display:grid;place-items:center;flex:none}.hch i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .hch.on{opacity:.55;background:var(--plane)}
+.sumbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);margin:2px 0 6px}.sumv{display:flex;flex-direction:column}.sumv b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.1}.sumv small{font-size:12px;color:var(--mute)}.cntb{background:#e2001a!important;color:#fff!important;width:42px;height:42px;border-radius:12px}
 .pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
 .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
 .tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
@@ -241,7 +242,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.5.0';
+const VERSION='2.5.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -698,14 +699,15 @@ function vTar(){
 const SECC={'Frutas e legumes':'#4e9a5b','Talho e peixaria':'#c0504d','Laticínios e ovos':'#3b6fb6','Charcutaria':'#b5651d','Padaria':'#c8932b','Mercearia':'#b8492c','Congelados':'#4aa3c0','Bebidas':'#7a52a8','Bebé':'#d77fa1','Limpeza':'#2f8f8a','Higiene':'#6c7bd1','Outros':'#8a8178'};
 function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
-  let h=`<div class="chips one" style="margin-bottom:10px"><a class="chip cnt" href="https://www.continente.pt/" target="_blank" rel="noopener">${IC.store}Continente</a><button class="chip" data-act="stores">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} ${curStore()==='continente'?'Escolher loja':esc(storeLabel(curStore()))}</button><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}</div>`;
+  let h='';
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
+  h+=`<div class="chips one" style="margin:2px -16px 10px"><button class="chip" data-act="habm">${IC.chk.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Habituais</button><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}</div>`;
   {const hb=habAll(),on=new Set(open.map(x=>habKey(x.title)));
-    h+=`<div class="hab"><div class="habh"><b>Habituais</b><button class="link" data-act="habm">${hb.length?'Ver todos':'Juntar'}</button></div>${hb.length?`<div class="habr">${hb.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}</div>`:`<p class="note" style="margin:0">Junta aqui o que compram muitas vezes, mesmo sem estar na lista.</p>`}</div>`}
+    if(hb.length)h+=`<div class="habr" style="margin-bottom:10px">${hb.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}</div>`}
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
   if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} está a fazer as compras</b> · riscou ${rec.length} ${rec.length>1?'artigos':'artigo'}</span></div>`;
-  if(open.length){const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length;
-    h+=`<div class="card tot"><span><small class="note" style="display:block;margin:0">Estimativa no Continente</small><b>${wp.length?eur(tot):'—'}</b></span><span class="note" style="text-align:right;margin:0">${sav>0.004?`<em class="pm" style="display:inline-block">Poupas ${eur(sav)}</em><br>`:''}${np?`${np} ${np>1?'artigos':'artigo'} sem preço`:'Todos com preço'}</span></div>`}
+  {const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length,cs=curStore(),sl=cs==='continente'?'Loja':storeLabel(cs).replace(/^continente\s*/i,'')||'Loja';
+    h+=`<div class="sumbar"><span class="sumv"><b>${wp.length?eur(tot):'—'}</b><small style="white-space:nowrap">${np&&open.length?np+' sem preço':'Estimativa'}</small></span>${sav>0.004?`<em class="pm" style="margin:0">−${eur(sav)}</em>`:''}<span style="flex:1"></span><button class="chip" data-act="stores" aria-label="Escolher a loja do Continente">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} ${esc(sl)}</button><a class="ib cntb" href="https://www.continente.pt/" target="_blank" rel="noopener" aria-label="Abrir o site do Continente">${IC.store}</a></div>`}
   const by={};for(const x of open){const s=secShow(x);(by[s]=by[s]||[]).push(x)}
   for(const s of SECS)if(by[s])h+=`<h2><span class="sdot" style="background:${SECC[s]}"></span>${s} <span class="n">${by[s].length}</span></h2><div class="list">${by[s].sort((a,b)=>a.title.localeCompare(b.title)).map(rowShop).join('')}</div>`;
   for(const s of Object.keys(by))if(!SECS.includes(s))h+=`<h2>${esc(s)}</h2><div class="list">${by[s].map(rowShop).join('')}</div>`;
