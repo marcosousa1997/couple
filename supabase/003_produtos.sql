@@ -60,3 +60,8 @@ grant update (pending_item, pending_at) on public.members to authenticated;
 grant select on public.products, public.price_history to authenticated;
 grant select, insert, update, delete on public.store_locations to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- Apagar produtos do catálogo a partir da app
+grant delete on public.products to authenticated;
+drop policy if exists products_del on public.products;
+create policy products_del on public.products for delete to authenticated using (household_id = public.my_household());

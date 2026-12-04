@@ -259,7 +259,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='3.2.0';
+const VERSION='3.3.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -395,13 +395,19 @@ async function loadHabRecent(title){
 }
 /* ---------- catálogo: produtos do Continente guardados pelo atalho ---------- */
 function catRows(q){
-  const n=norm(q||'').trim(),t=S.catT,I=k=>IC[k].replace('<svg','<svg class="ic"');
-  const rows=(S.cat||[]).map((r,i)=>({r,i})).filter(({r})=>!n||norm(r.nome+' '+(r.marca||'')).includes(n));
-  if(!rows.length)return '<p class="note" style="margin-top:14px">'+(S.cat&&S.cat.length?'Nada com esse nome.':'Ainda não há produtos guardados. Abre um produto no Continente e partilha a página com o atalho Juntar às compras.')+'</p>';
-  return '<div class="hl">'+rows.map(({r,i})=>`<div class="hr">${r.imagem?`<img class="himg" src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="himg ph">${I('store')}</span>`}<div class="hb" style="cursor:default"><b>${esc(r.nome)}</b><small>${esc([r.emb,eur(+r.preco)+(r.promo?' · −'+r.promo+'%':'')].filter(Boolean).join(' · '))}</small></div>${t?`<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`:`<button class="hs" data-act="catfav" data-i="${i}" aria-label="Juntar aos favoritos">${I('star')}</button><button class="hp" data-act="catadd" data-i="${i}" aria-label="Juntar à lista">${I('plus')}</button>`}</div>`).join('')+'</div>';
+  const n=norm(q||'').trim(),t=S.catT,I=k=>IC[k].replace('<svg','<svg class="ic"'),f=S.catF||'';
+  const all0=(S.cat||[]).map((r,i)=>({r,i,sec:guessSec(r.nome)})).filter(({r})=>!n||norm(r.nome+' '+(r.marca||'')).includes(n));
+  const present=SECS.filter(k=>all0.some(x=>x.sec===k)),rows=all0.filter(x=>!f||x.sec===f);
+  if(!all0.length)return '<p class="note" style="margin-top:14px">'+(S.cat&&S.cat.length?'Nada com esse nome.':'Ainda não há produtos guardados. Abre um produto no Continente e partilha a página com o atalho Juntar às compras.')+'</p>';
+  const row=({r,i})=>{
+    if(S.catDel===i)return `<div class="cfm"><span>Apagar «${esc(r.nome)}» do catálogo?</span><span class="acts"><button class="sbtn" data-act="catcx">Cancelar</button><button class="sbtn y" data-act="catdel" data-i="${i}">Apagar</button></span></div>`;
+    return `<div class="hr">${r.imagem?`<img class="himg" src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="himg ph">${I('store')}</span>`}<div class="hb" style="cursor:default"><b>${esc(r.nome)}</b><small>${esc([r.emb,eur(+r.preco)+(r.promo?' · −'+r.promo+'%':'')].filter(Boolean).join(' · '))}</small></div>${t?`<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`:`<button class="hp" data-act="catadd" data-i="${i}" aria-label="Juntar à lista">${I('plus')}</button>`}<button class="hs" data-act="catask" data-i="${i}" aria-label="Apagar do catálogo">${I('trash')}</button></div>`};
+  const chips=present.length>1?`<div class="hchips"><button class="hc${f?'':' on'}" data-act="catf" data-s="">Todos</button>${present.map(k=>`<button class="hc${f===k?' on':''}" data-act="catf" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)}</button>`).join('')}</div>`:'';
+  const groups=SECS.filter(k=>rows.some(x=>x.sec===k)).map(k=>{const g=rows.filter(x=>x.sec===k);return `<div class="hg"><span class="sdot" style="background:${SECC[k]||'#999'};margin:0 2px 0 0"></span>${esc(k)} <span class="n">${g.length}</span></div><div class="hl">${g.map(row).join('')}</div>`}).join('');
+  return chips+(groups||'<p class="note" style="margin-top:14px">Nada nesta categoria.</p>');
 }
 async function catSheet(target){
-  S.catT=target||null;
+  S.catT=target||null;S.catF='';S.catDel=null;
   const I=k=>IC[k].replace('<svg','<svg class="ic"');
   const tt=S.catT?(S.catT.id?(S.items.get(S.catT.id)||{}).title:S.catT.t):'';
   sheet(shHead('Catálogo')+`<p class="note" style="margin-top:8px">${tt?'Escolhe o produto para ligar a «'+esc(tt)+'».':'Produtos do Continente que já guardaste com o atalho.'}</p><div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar produto" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl"><p class="note" style="margin-top:14px">A carregar…</p></div>`).style.maxHeight='92vh';
@@ -1258,6 +1264,13 @@ document.addEventListener('click',async e=>{
   if(a==='habf'){const k=($('.sheet')||{}).scrollTop;S.habF=b.dataset.s||'';return habSheet(k)}
   if(a==='habhelp'){const n=$('.sheet .hhelp');if(n)n.hidden=!n.hidden;return}
   if(a==='cat')return catSheet(b.dataset.id?{id:b.dataset.id}:b.dataset.t?{t:b.dataset.t}:null);
+  if(a==='catf'){S.catF=b.dataset.s||'';const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
+  if(a==='catask'){S.catDel=+b.dataset.i;const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
+  if(a==='catcx'){S.catDel=null;const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
+  if(a==='catdel'){const i=+b.dataset.i,r=(S.cat||[])[i];S.catDel=null;if(!r)return;
+    const{data,error}=await sb.from('products').delete().eq('id',r.id).select('id');
+    if(error||!data||!data.length){const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return toast('Não consegui apagar. Falta uma permissão no Supabase (ver o SQL do catálogo).')}
+    S.cat.splice(i,1);const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return toast('Apagado do catálogo')}
   if(a==='catlink'){const r=(S.cat||[])[+b.dataset.i],t=S.catT;if(!r||!t)return;const c=cntOf(r);
     if(t.id){const it=S.items.get(t.id);if(!it)return;const n=snap(it);n.extra={...(n.extra||{}),cnt:c};delete n.extra.seek;put(n,true);render(true);toast('Produto ligado');return shopSheet(t.id)}
     const k=habKey(t.t);if(habPinned().some(y=>habKey(y.t)===k))habSave(habPinned().map(y=>habKey(y.t)===k?{...y,c}:y));else habPin(t.t,'',guessSec(t.t),c);
