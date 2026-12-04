@@ -661,6 +661,13 @@ async function capturar(token, req) {
     if (it) { await sb.from('items').update({ extra: { ...(it.extra || {}), cnt: cnt(saved[0]) } }).eq('id', it.id); ligado = it; }
     await sb.from('members').update({ pending_item: null, pending_at: null }).eq('user_id', me.user_id);
   }
+  // 1a) o "Procurar" também deixa uma marca no próprio artigo (extra.seek): usa a mais recente, de quem partilhou, nos últimos 90 min
+  if (r.tipo === 'produto' && !ligado) {
+    const { data: ab0 } = await sb.from('items').select('id,title,extra').eq('household_id', me.household_id).eq('kind', 'shop').is('done_at', null).not('extra', 'is', null);
+    const sk = (ab0 || []).filter(it => it.extra && it.extra.seek && it.extra.seek.by === me.user_id && Date.now() - Date.parse(it.extra.seek.at) < 90 * 60000 && !it.extra.cnt)
+      .sort((a, b) => Date.parse(b.extra.seek.at) - Date.parse(a.extra.seek.at))[0];
+    if (sk) { const { seek, ...rest } = sk.extra; await sb.from('items').update({ extra: { ...rest, cnt: cnt(saved[0]) } }).eq('id', sk.id); ligado = sk; }
+  }
   // 1b) sem marca: liga ao único artigo aberto e sem produto cujo nome está todo no nome do produto
   if (r.tipo === 'produto' && !ligado) {
     const nrm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim();

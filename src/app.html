@@ -259,7 +259,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='3.1.2';
+const VERSION='3.1.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -365,8 +365,9 @@ async function saveLoc(x,v){
 const habItem=()=>all('list').find(l=>l.extra&&l.extra.habit);
 const habPinned=()=>((habItem()||{}).extra||{}).items||[];
 const habKey=t=>norm(t).trim();
+const itemC=k=>{const it=all('shop').find(x=>habKey(x.title)===k&&x.extra&&x.extra.cnt);return it?it.extra.cnt:null};
 function habSave(items){let it=habItem();if(!it)it={id:rid(),kind:'list',title:'Habituais',extra:{habit:true,items}};else{it=snap(it);it.extra={...it.extra,items}}put(it,true);render(true)}
-function habAuto(lim=8){const pin=new Set(habPinned().map(x=>habKey(x.t))),hide=new Set(lget('habhide')||[]);return Object.entries(hist()).filter(([k,v])=>v.n>=3&&!pin.has(k)&&!hide.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,lim).map(([k,v])=>({t:v.t,q:'',s:v.s||'',c:v.c||null,auto:1,n:v.n}))}
+function habAuto(lim=8){const pin=new Set(habPinned().map(x=>habKey(x.t))),hide=new Set(lget('habhide')||[]);return Object.entries(hist()).filter(([k,v])=>v.n>=3&&!pin.has(k)&&!hide.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,lim).map(([k,v])=>({t:v.t,q:'',s:v.s||'',c:v.c||itemC(k),auto:1,n:v.n}))}
 const habAll=(lim=16)=>[...habPinned(),...habAuto(30)].slice(0,lim);
 function habAdd(t){
   const x=habAll(999).find(h=>habKey(h.t)===habKey(t));if(!x)return;
@@ -398,7 +399,7 @@ function habCard(t){
   shopSheet(null,{id:'',title:h.t,qty:h.q||'',section:h.s,extra:h.c?{cnt:h.c}:null,notes:''});
 }
 function habSheet(keep){
-  const pin=habPinned().map((x,i)=>({...x,i,pin:1})),au=habAuto(30),on=new Map(all('shop').filter(x=>!x.done_at).map(x=>[habKey(x.title),x])),ask=S.habDel,I=n=>IC[n].replace('<svg','<svg class="ic"');
+  const pin=habPinned().map((x,i)=>({...x,c:x.c||itemC(habKey(x.t)),i,pin:1})),au=habAuto(30),on=new Map(all('shop').filter(x=>!x.done_at).map(x=>[habKey(x.title),x])),ask=S.habDel,I=n=>IC[n].replace('<svg','<svg class="ic"');
   const secOf=x=>x.s&&x.s!=='Outros'?x.s:PARSE.secOf(x.t),f=S.habF||'';
   const all2=[...pin,...au],present=SECS.filter(k=>all2.some(x=>secOf(x)===k)),flt=x=>!f||secOf(x)===f;
   const row=x=>{
@@ -1215,7 +1216,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='close')return closeSheet();
-  if(a==='cproc'){const it0=id&&S.items.get(id);if(id&&S.uid&&session){fetch(SB_URL+'/rest/v1/members?user_id=eq.'+S.uid,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pending_item:id,pending_at:new Date().toISOString()})}).then(r=>{if(r.ok)toast('A ligar «'+((it0&&it0.title)||'artigo')+'» ao próximo produto que partilhares');else toast('Não consegui marcar o artigo ('+r.status+'). Liga-o pelo lápis.')}).catch(()=>toast('Sem ligação. Liga o artigo pelo lápis.'))}return}
+  if(a==='cproc'){const it0=id&&S.items.get(id);if(it0&&S.uid){const n0=snap(it0);n0.extra={...(n0.extra||{}),seek:{at:new Date().toISOString(),by:S.uid}};put(n0,true)}if(id&&S.uid&&session){fetch(SB_URL+'/rest/v1/members?user_id=eq.'+S.uid,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({pending_item:id,pending_at:new Date().toISOString()})}).then(r=>{if(r.ok)toast('A ligar «'+((it0&&it0.title)||'artigo')+'» ao próximo produto que partilhares');else toast('Não consegui marcar o artigo ('+r.status+'). Liga-o pelo lápis.')}).catch(()=>toast('Sem ligação. Liga o artigo pelo lápis.'))}return}
   if(a==='open'){const it=S.items.get(id);if(!it)return;return it.kind==='reminder'&&!it.done_at?openItem(id):it.kind==='shop'?shopSheet(id):editor(it.kind,it)}
   if(a==='done'){const inSheet=b.closest('.sheet');complete(id);if(inSheet)closeSheet();return}
   if(a==='snz')return snoozeSheet(id);
