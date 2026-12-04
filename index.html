@@ -130,6 +130,12 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .sumbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);margin:2px 0 6px}.sumv{display:flex;flex-direction:column}.sumv b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.1}.sumv small{font-size:12px;color:var(--mute)}.cntb{background:#fff!important;color:#e2001a!important;border:1px solid var(--line)!important}.cntb img{width:30px;height:30px;object-fit:contain}
 .habw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.habw .hch{max-width:100%}
 .sumline{display:flex;align-items:center;gap:8px;margin:4px 4px 6px}.sumline .pm{margin:0!important;line-height:20px;padding:0 6px}.sumline b{font-size:22px;font-family:'Plus Jakarta Sans',Inter,sans-serif}.sumline small{color:var(--mute);font-size:13px;margin-left:auto}
+.ibs{width:38px;height:38px;border-radius:50%;border:0;background:var(--plane);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none;text-decoration:none}.ibs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ibs.dg{color:#c0392b}
+.sheet .ib.on{color:#d19a00}.sheet .ib.on svg{fill:currentColor}
+.cfm{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--bg-danger,#fbe9e7);border-radius:12px;padding:10px 12px;margin:6px;font-size:14px}.cfm>span:first-child{flex:1;min-width:0}
+.cps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.cp{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--plane);padding:7px 12px;font-size:13px;font-weight:500}.cp .sdot{display:inline-block}
+.sact{display:flex;gap:10px;margin-top:14px}.sact .btn{min-height:52px;display:grid;place-items:center;text-decoration:none;color:inherit}.sact .btn.y{flex:1;color:var(--onacc)}.sact .btn:not(.y){width:56px;padding:0}
+input::placeholder,textarea::placeholder{font-style:italic}
 .pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
 .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
 .tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
@@ -532,7 +538,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.6.4';
+const VERSION='2.7.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -575,6 +581,11 @@ const IC={
   task:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/></svg>',
+  eyeoff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-3 3.7M6.6 7.6A14 14 0 0 0 2.5 12C3.5 14 7 18 12 18c1.3 0 2.5-.3 3.5-.8M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>',
   store:'<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/></svg>',
   cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>'
 };
@@ -627,12 +638,29 @@ function habAdd(t){
   const sh=$('.sheet');if(sh&&sh.querySelector('#habf')){render(true);habSheet(sh.scrollTop)}else render();toast(x.t+' juntado à lista');
 }
 function habPin(t,q,s,c){const k=habKey(t);if(!k||habPinned().some(x=>habKey(x.t)===k))return false;habSave([...habPinned(),{t,q:q||'',s:s||guessSec(t),...(c?{c}:{})}]);return true}
+function habToggle(t){
+  const it=all('shop').find(y=>!y.done_at&&habKey(y.title)===habKey(t));
+  if(!it)return habAdd(t);
+  const old=snap(it),k=($('.sheet')||{}).scrollTop;
+  S.items.delete(it.id);OB[it.id]={op:'del',g:++G};persist();flushSoon();render(true);habSheet(k);
+  toast(it.title+' tirado da lista',()=>{S.items.set(old.id,old);OB[old.id]={op:'up',g:++G};persist();flushSoon();render(true);if($('#habf'))habSheet()});
+}
+function habCard(t){
+  const k=habKey(t),real=all('shop').filter(x=>habKey(x.title)===k).sort((a,b)=>(!!a.done_at)-(!!b.done_at))[0];
+  if(real)return shopSheet(real.id);
+  const h=habAll().find(y=>habKey(y.t)===k)||{t,q:'',s:'',c:null};
+  shopSheet(null,{id:'',title:h.t,qty:h.q||'',section:h.s,extra:h.c?{cnt:h.c}:null,notes:''});
+}
 function habSheet(keep){
-  const pin=habPinned().map((x,i)=>({...x,i,pin:1})),au=habAuto(30),on=new Set(all('shop').filter(x=>!x.done_at).map(x=>habKey(x.title))),by={};
+  const pin=habPinned().map((x,i)=>({...x,i,pin:1})),au=habAuto(30),on=new Map(all('shop').filter(x=>!x.done_at).map(x=>[habKey(x.title),x])),by={},ask=S.habDel;
   for(const x of [...pin,...au]){const sc=x.s&&x.s!=='Outros'?x.s:PARSE.secOf(x.t);(by[sc]=by[sc]||[]).push(x)}
-  const row=x=>{const inl=on.has(habKey(x.t));return `<div class="it${inl?' dn':''}"><button class="ck sq${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista':'Juntar à lista'}">${IC.chk}</button>${x.c&&x.c.img?`<img class="pimg" src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="habadd" data-t="${esc(x.t)}"><b>${esc(x.t)}${x.q?`<span class="qty">${esc(x.q)}</span>`:''}</b><small>${x.pin?(x.c?esc(x.c.name):'Fixado'):x.n+' compras'}</small></button><span class="acts">${x.pin?`<button class="sbtn" data-act="habdel" data-i="${x.i}">Tirar</button>`:`<button class="sbtn" data-act="habhide" data-t="${esc(x.t)}" aria-label="Ocultar ${esc(x.t)}">Ocultar</button><button class="sbtn y" data-act="habpin" data-t="${esc(x.t)}">Fixar</button>`}</span></div>`};
-  const sh=sheet(shHead('Habituais')+`<p class="note" style="margin-top:12px">O que compram muitas vezes. Toca num produto para o juntar à lista. Os fixados são partilhados; os sugeridos vêm das compras repetidas.</p>
-  <form id="habf" class="addbar" autocomplete="off"><input id="habn" placeholder="Ex.: Leite, 2 pacotes de fraldas" maxlength="60" aria-label="Produto habitual"><button class="btn y" type="submit">Juntar</button></form>
+  const row=x=>{
+    if(x.pin&&ask===x.i)return `<div class="cfm"><span>Tirar «${esc(x.t)}» dos habituais?</span><span class="acts"><button class="sbtn" data-act="habcx">Cancelar</button><button class="sbtn y" data-act="habdel" data-i="${x.i}">Tirar</button></span></div>`;
+    const inl=on.has(habKey(x.t));
+    return `<div class="it"><button class="ck sq${inl?' on':''}" data-act="habtogl" data-t="${esc(x.t)}" aria-label="${inl?'Tirar da lista':'Juntar à lista'}: ${esc(x.t)}">${IC.chk}</button>${x.c&&x.c.img?`<img class="pimg" src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="habcard" data-t="${esc(x.t)}"><b>${esc(x.t)}${x.q?`<span class="qty">${esc(x.q)}</span>`:''}</b><small>${x.pin?(x.c?esc(x.c.name):''):x.n+' compras'}</small></button><span class="acts">${x.pin?`<button class="ibs dg" data-act="habask" data-i="${x.i}" aria-label="Tirar dos habituais">${IC.trash}</button>`:`<button class="ibs" data-act="habhide" data-t="${esc(x.t)}" aria-label="Ocultar sugestão">${IC.eyeoff}</button><button class="ibs" data-act="habpin" data-t="${esc(x.t)}" aria-label="Fixar nos habituais">${IC.star}</button>`}</span></div>`};
+  const sh=sheet(`<div class="sh"><h3>Habituais</h3><button class="ib" data-act="habhelp" aria-label="Ajuda">${IC.help}</button><button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>
+  <p class="note hhelp" hidden style="margin-top:12px">O que compram muitas vezes. Toca no quadrado para juntar à lista ou tirar dela, e no nome para ver o cartão do produto. Os fixados são partilhados; os sugeridos vêm das compras repetidas.</p>
+  <form id="habf" class="addbar" autocomplete="off" style="margin-top:12px"><input id="habn" placeholder="Ex.: Leite, 2 pacotes de fraldas" maxlength="60" aria-label="Produto habitual"><button class="btn y" type="submit" aria-label="Juntar aos habituais" style="width:56px;padding:0;display:grid;place-items:center">${IC.plus.replace('<svg','<svg class="ic" style="width:22px;height:22px"')}</button></form>
   ${SECS.filter(k=>by[k]).map(k=>`<h2 style="margin-top:14px"><span class="sdot" style="background:${SECC[k]}"></span>${k} <span class="n">${by[k].length}</span></h2><div class="list" style="box-shadow:none;border:1px solid var(--line)">${by[k].map(row).join('')}</div>`).join('')||'<p class="note">Ainda não juntaste nenhum. Escreve um em cima, ou aparecem aqui os que compram 3 vezes ou mais.</p>'}`);
   sh.style.maxHeight='92vh';sh.style.overflowY='auto';if(keep)sh.scrollTop=keep;
 }
@@ -994,7 +1022,7 @@ function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
   let h='';
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit" aria-label="Adicionar">${IC.edit.replace('<svg','<svg class="ic"')}</button><div class="sugg" id="sugg" hidden></div></form>`;
-  {const hb=habAll(),on=new Set(open.map(x=>habKey(x.title))),sh=hb.slice(0,5),more=hb.length-sh.length;
+  {const on0=new Set(open.map(x=>habKey(x.title))),hb=habAll().filter(x=>!on0.has(habKey(x.t))),on=on0,sh=hb.slice(0,5),more=hb.length-sh.length;
     if(hb.length)h+=`<div class="habw">${sh.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}${more>0?`<button class="hch" data-act="habm" aria-label="Ver todos os habituais"><span>+${more}</span></button>`:''}</div>`}
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
   if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} está a fazer as compras</b> · riscou ${rec.length} ${rec.length>1?'artigos':'artigo'}</span></div>`;
@@ -1151,18 +1179,18 @@ function storeSheet(){
   const cur=curStore(),ids=storeIds();
   sheet(shHead('Loja do Continente')+`<p class="note" style="margin-top:12px">Os corredores mudam de loja para loja. Cada loja guarda os seus.</p>`+(ids.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${ids.map(id=>`<button class="it" data-act="stsel" data-s="${esc(id)}" style="width:100%;border:0;background:none;text-align:left;cursor:pointer"><span class="bd" style="cursor:pointer"><b>${esc(storeLabel(id))}</b><small>${(n=>n===0?'Sem corredores guardados':n===1?'1 corredor guardado':n+' corredores guardados')(Object.keys(S.locs[id]||{}).length)}</small></span>${id===cur?`<span class="ic" style="color:var(--acct)">${IC.chk}</span>`:''}</button>`).join('')}</div>`:'')+`<form id="stf" class="addbar" style="margin-top:16px"><input id="stn" placeholder="Ex.: Ovar, Aveiro Glicínias" maxlength="40" aria-label="Nome da loja"><button class="btn y" type="submit">Juntar</button></form>`);
 }
-function shopSheet(id){
-  const x=S.items.get(id);if(!x)return toast('Este artigo já não existe');
-  const c=x.extra&&x.extra.cnt,q=qn(x.qty),lp_=lineP(x),lc=locOf(x),byO=x.created_by&&mem(x.created_by),sec=secShow(x),st=storeLabel(curStore());
-  const kv=(k,v)=>v?`<div class="kv"><span>${k}</span><b>${v}</b></div>`:'';
-  const head=`<div class="sh"><h3>Compra</h3><button class="ib" data-act="edit" data-id="${esc(id)}" aria-label="Editar">${IC.edit}</button><button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>`;
-  let h=head+`<div class="sumh">${c&&c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:`<span class="sumt">${tileH('shop')}</span>`}<div style="min-width:0"><p class="big2" style="margin:0">${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</p>${c?`<p class="note" style="margin:2px 0 0">${esc([c.name,c.brand&&!String(c.name).includes(c.brand)?c.brand:'',c.size].filter(Boolean).join(' · '))}</p>`:''}</div></div>`;
-  if(c)h+=`<div class="sump"><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}<span class="note" style="margin:0 0 0 auto">${esc(c.unit||'')}</span></div>${q>1&&lp_!=null?`<p class="note" style="margin:0 0 4px">${q} × ${eur(c.price)} = <b>${eur(lp_)}</b></p>`:''}<p class="note" style="margin:0 0 6px">Preço online de ${c.at?ageD(c.at):'—'}${c.until?' · válido até '+esc(String(c.until).slice(0,10)):''}. Na loja pode ser diferente.</p>`;
+function shopSheet(id,ps){
+  const x=ps||S.items.get(id);if(!x)return toast('Este artigo já não existe');
+  const c=x.extra&&x.extra.cnt,q=qn(x.qty),lp_=c&&c.price?c.price*q:null,lc=locOf(x),byO=!ps&&x.created_by&&mem(x.created_by),sec=secShow(x),st=storeLabel(curStore()),fav=habPinned().some(y=>habKey(y.t)===habKey(x.title));
+  const until=c&&c.until&&ms(c.until)-Date.now()<60*DAY&&ms(c.until)>Date.now()?' Válido até '+esc(String(c.until).slice(0,10))+'.':'';
+  const head=`<div class="sh"><h3>Compra</h3><button class="ib${fav?' on':''}" data-act="habstar" data-t="${esc(x.title)}" aria-label="${fav?'Tirar dos habituais':'Juntar aos habituais'}">${IC.star}</button>${ps?'':`<button class="ib" data-act="edit" data-id="${esc(id)}" aria-label="Editar">${IC.edit}</button>`}<button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>`;
+  let h=head+`<div class="sumh">${c&&c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:`<span class="sumt">${tileH('shop')}</span>`}<div style="min-width:0"><p class="big2" style="margin:0">${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</p>${c?`<p class="note" style="margin:2px 0 0">${esc([c.name,c.size].filter(Boolean).join(' · '))}</p>${c.unit?`<p class="note" style="margin:0">${esc(c.unit)}</p>`:''}`:''}</div></div>`;
+  if(c)h+=`<div class="sump"><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}<button class="ibs" data-act="hinfo" aria-label="Mais informação sobre o preço" style="margin-left:auto">${IC.help}</button></div>${q>1&&lp_!=null?`<p class="note" style="margin:2px 0 0">${q} × ${eur(c.price)} = <b>${eur(lp_)}</b></p>`:''}<p class="note hinfo" hidden style="margin:6px 0 0">Preço online de ${c.at?ageD(c.at):'—'}. Na loja pode ser diferente.${until}</p>`;
   else h+=`<p class="note">Ainda sem produto do Continente.</p>`;
-  h+=`<div class="kvs">${kv('Secção',`<span class="sdot" style="background:${SECC[sec]||'#8a8178'};display:inline-block;margin-right:6px"></span>${esc(sec)}`)}${kv('Corredor · '+esc(st),lc?esc(lc):'<span class="note" style="margin:0">Por definir</span>')}${kv('Notas',esc(x.notes||''))}${byO?kv('Acrescentado por',esc(byO.name)):''}</div>`;
-  if(c)h+=`<div id="phist" class="phist" data-pid="${c.pid||''}"></div>`;
-  h+=`<div class="actions" style="margin-top:14px"><button class="btn y" data-act="done" data-id="${esc(id)}" style="flex:1">${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}</button><a class="btn" data-act="cproc" data-id="${esc(id)}" href="${esc(c&&c.url?c.url:SRCH(x.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none;color:inherit">${c?'Atualizar preço':'Procurar no Continente'}</a></div>`;
-  h+=`<button class="link" data-act="habtog" data-id="${esc(id)}" style="margin-top:8px">${habPinned().some(y=>habKey(y.t)===habKey(x.title))?'Tirar dos habituais':'Juntar aos habituais'}</button>`;
+  h+=`<div class="cps"><span class="cp"><i class="sdot" style="background:${SECC[sec]||'#8a8178'};margin:0"></i>${esc(sec)}</span><span class="cp" title="${esc(st)}">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px"')}${lc?esc(lc):'<span style="color:var(--mute)">Sem corredor</span>'}</span>${byO?`<span class="cp">${avH(byO,18)}${esc(byO.name)}</span>`:''}${x.notes?`<span class="cp">${esc(x.notes)}</span>`:''}</div>`;
+  if(c&&c.pid)h+=`<div id="phist" class="phist" data-pid="${c.pid}"></div>`;
+  const ic=n=>IC[n].replace('<svg','<svg class="ic" style="width:22px;height:22px"');
+  h+=`<div class="sact">${ps?`<button class="btn y" data-act="habadd" data-t="${esc(x.title)}" aria-label="Juntar à lista">${ic('plus')}</button>`:`<button class="btn y" data-act="done" data-id="${esc(id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${ic('chk')}</button>`}<a class="btn" data-act="cproc" data-id="${esc(id||'')}" href="${esc(c&&c.url?c.url:SRCH(x.title))}" target="_blank" rel="noopener" aria-label="${c?'Atualizar preço':'Procurar no Continente'}">${ic(c?'refresh':'search')}</a></div>`;
   sheet(h);loadPhist();
 }
 function openItem(id){
@@ -1348,11 +1376,17 @@ document.addEventListener('click',async e=>{
   if(a==='tpls')return tplSheet();
   if(a==='stores')return storeSheet();
   if(a==='habm')return habSheet();
-  if(a==='habadd')return habAdd(b.dataset.t);
-  if(a==='habdel'){const k=($('.sheet')||{}).scrollTop;habSave(habPinned().filter((_,i)=>i!==+b.dataset.i));return habSheet(k)}
+  if(a==='habadd'){const sh=b.closest('.sheet'),card=sh&&!sh.querySelector('#habf');habAdd(b.dataset.t);if(card)closeSheet(true);return}
+  if(a==='habdel'){const k=($('.sheet')||{}).scrollTop;S.habDel=null;habSave(habPinned().filter((_,i)=>i!==+b.dataset.i));return habSheet(k)}
   if(a==='habpin'){const x=habAuto().find(y=>habKey(y.t)===habKey(b.dataset.t));const k=($('.sheet')||{}).scrollTop;if(x)habPin(x.t,'',x.s,x.c);return habSheet(k)}
   if(a==='habhide'){const k=($('.sheet')||{}).scrollTop;lset('habhide',[...(lget('habhide')||[]),habKey(b.dataset.t)]);render(true);return habSheet(k)}
-  if(a==='habtog'){const x=S.items.get(id);if(!x)return;const k=habKey(x.title),has=habPinned().some(y=>habKey(y.t)===k);if(has)habSave(habPinned().filter(y=>habKey(y.t)!==k));else habPin(x.title,x.qty,secShow(x),x.extra&&x.extra.cnt);return shopSheet(id)}
+  if(a==='habstar'){const t=b.dataset.t,k=habKey(t),has=habPinned().some(y=>habKey(y.t)===k);if(has)habSave(habPinned().filter(y=>habKey(y.t)!==k));else{const it=all('shop').find(y=>habKey(y.title)===k),h0=habAll().find(y=>habKey(y.t)===k);habPin(t,(it&&it.qty)||(h0&&h0.q)||'',it?secShow(it):(h0&&h0.s)||'',(it&&it.extra&&it.extra.cnt)||(h0&&h0.c)||null)}toast(has?'«'+t+'» tirado dos produtos habituais':'«'+t+'» adicionado aos produtos habituais');return habCard(t)}
+  if(a==='hinfo'){const n=$('.sheet .hinfo');if(n)n.hidden=!n.hidden;return}
+  if(a==='habhelp'){const n=$('.sheet .hhelp');if(n)n.hidden=!n.hidden;return}
+  if(a==='habcard')return habCard(b.dataset.t);
+  if(a==='habtogl')return habToggle(b.dataset.t);
+  if(a==='habask'){const k=($('.sheet')||{}).scrollTop;S.habDel=+b.dataset.i;return habSheet(k)}
+  if(a==='habcx'){const k=($('.sheet')||{}).scrollTop;S.habDel=null;return habSheet(k)}
   if(a==='stsel'){lset('store',b.dataset.s);closeSheet();return toast('Loja: '+storeLabel(b.dataset.s))}
   if(a==='tpluse')return useTpl(id);
   if(a==='tpldel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Apagar?';return}remove(id);closeSheet(true);return tplSheet()}
