@@ -187,7 +187,7 @@ nav.tabs .bdg{position:absolute;top:0;left:calc(50% + 8px);min-width:18px;height
 .tile.event{background:var(--tEvB);color:var(--tEv)}.tile.reminder{background:var(--tReB);color:var(--tRe)}.tile.task{background:var(--tTaB);color:var(--tTa)}.tile.shop,.tile.list{background:var(--tShB);color:var(--tSh)}
 .wav{display:inline-flex;flex:none;align-items:center}.wav .avi+.avi{margin-left:-8px;box-shadow:0 0 0 2px var(--card)}.wav.lock{color:var(--mute)}.wav.lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .qabar{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:0;border-radius:18px;padding:0 7px 0 16px;height:54px;box-shadow:var(--shadow);cursor:pointer;color:var(--mute);font-size:15px;text-align:left;margin-bottom:14px}
-.qabar>svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;flex:none}.qabar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qabar>svg{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;flex:none}.qabar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic;color:color-mix(in srgb,var(--mute) 78%,transparent)}
 .qabar i{width:40px;height:40px;border-radius:12px;background:var(--accbg);display:grid;place-items:center;flex:none}.qabar i svg{width:18px;height:18px;fill:none;stroke:var(--acct);stroke-width:2;stroke-linecap:round}
 .next{background:var(--acc);color:var(--onacc);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px;border:0;width:100%;text-align:left;cursor:pointer;font:inherit}
 .next .k{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
@@ -532,7 +532,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.6.2';
+const VERSION='2.6.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
