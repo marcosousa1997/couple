@@ -241,7 +241,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.4.0';
+const VERSION='2.5.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -324,7 +324,7 @@ const habItem=()=>all('list').find(l=>l.extra&&l.extra.habit);
 const habPinned=()=>((habItem()||{}).extra||{}).items||[];
 const habKey=t=>norm(t).trim();
 function habSave(items){let it=habItem();if(!it)it={id:rid(),kind:'list',title:'Habituais',extra:{habit:true,items}};else{it=snap(it);it.extra={...it.extra,items}}put(it,true);render(true)}
-function habAuto(){const pin=new Set(habPinned().map(x=>habKey(x.t))),hide=new Set(lget('habhide')||[]);return Object.entries(hist()).filter(([k,v])=>v.n>=3&&!pin.has(k)&&!hide.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,8).map(([k,v])=>({t:v.t,q:'',s:v.s||'',c:v.c||null,auto:1,n:v.n}))}
+function habAuto(lim=8){const pin=new Set(habPinned().map(x=>habKey(x.t))),hide=new Set(lget('habhide')||[]);return Object.entries(hist()).filter(([k,v])=>v.n>=3&&!pin.has(k)&&!hide.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,lim).map(([k,v])=>({t:v.t,q:'',s:v.s||'',c:v.c||null,auto:1,n:v.n}))}
 const habAll=()=>[...habPinned(),...habAuto()].slice(0,16);
 function habAdd(t){
   const x=habAll().find(h=>habKey(h.t)===habKey(t));if(!x)return;
@@ -332,15 +332,17 @@ function habAdd(t){
   if(ex&&!ex.done_at)return toast('Já está na lista');
   if(ex){ex.done_at=null;ex.qty=x.q||'';put(ex,true)}
   else put({id:rid(),kind:'shop',title:x.t,qty:x.q||'',section:x.s&&x.s!=='Outros'?x.s:guessSec(x.t),alerts:[],...(x.c?{extra:{cnt:x.c}}:{})},true);
-  render();toast(x.t+' juntado à lista');
+  const sh=$('.sheet');if(sh&&sh.querySelector('#habf')){render(true);habSheet(sh.scrollTop)}else render();toast(x.t+' juntado à lista');
 }
 function habPin(t,q,s,c){const k=habKey(t);if(!k||habPinned().some(x=>habKey(x.t)===k))return false;habSave([...habPinned(),{t,q:q||'',s:s||guessSec(t),...(c?{c}:{})}]);return true}
-function habSheet(){
-  const pin=habPinned(),au=habAuto();
-  sheet(shHead('Habituais')+`<p class="note" style="margin-top:12px">O que compram muitas vezes. Na lista de compras, tocas num para o juntar de uma vez.</p>
+function habSheet(keep){
+  const pin=habPinned().map((x,i)=>({...x,i,pin:1})),au=habAuto(30),on=new Set(all('shop').filter(x=>!x.done_at).map(x=>habKey(x.title))),by={};
+  for(const x of [...pin,...au]){const sc=x.s&&x.s!=='Outros'?x.s:PARSE.secOf(x.t);(by[sc]=by[sc]||[]).push(x)}
+  const row=x=>{const inl=on.has(habKey(x.t));return `<div class="it${inl?' dn':''}"><button class="ck sq${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista':'Juntar à lista'}">${IC.chk}</button>${x.c&&x.c.img?`<img class="pimg" src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<button class="bd" data-act="habadd" data-t="${esc(x.t)}"><b>${esc(x.t)}${x.q?`<span class="qty">${esc(x.q)}</span>`:''}</b><small>${x.pin?(x.c?esc(x.c.name):'Fixado'):x.n+' compras'}</small></button><span class="acts">${x.pin?`<button class="sbtn" data-act="habdel" data-i="${x.i}">Tirar</button>`:`<button class="sbtn" data-act="habhide" data-t="${esc(x.t)}" aria-label="Ocultar ${esc(x.t)}">Ocultar</button><button class="sbtn y" data-act="habpin" data-t="${esc(x.t)}">Fixar</button>`}</span></div>`};
+  const sh=sheet(shHead('Habituais')+`<p class="note" style="margin-top:12px">O que compram muitas vezes. Toca num produto para o juntar à lista. Os fixados são partilhados; os sugeridos vêm das compras repetidas.</p>
   <form id="habf" class="addbar" autocomplete="off"><input id="habn" placeholder="Ex.: Leite, 2 pacotes de fraldas" maxlength="60" aria-label="Produto habitual"><button class="btn y" type="submit">Juntar</button></form>
-  ${pin.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${pin.map((x,i)=>`<div class="it"><span class="bd" style="cursor:default"><b>${esc(x.t)}${x.q?`<span class="qty">${esc(x.q)}</span>`:''}</b>${x.c?`<small>${esc(x.c.name)}</small>`:''}</span><button class="sbtn" data-act="habdel" data-i="${i}">Tirar</button></div>`).join('')}</div>`:'<p class="note">Ainda não juntaste nenhum.</p>'}
-  ${au.length?`<label class="f">Sugeridos (compras repetidas)</label><div class="list" style="box-shadow:none;border:1px solid var(--line)">${au.map(x=>`<div class="it"><span class="bd" style="cursor:default"><b>${esc(x.t)}</b><small>${x.n} compras</small></span><span class="acts"><button class="sbtn" data-act="habhide" data-t="${esc(x.t)}">Ocultar</button><button class="sbtn y" data-act="habpin" data-t="${esc(x.t)}">Fixar</button></span></div>`).join('')}</div>`:''}`);
+  ${SECS.filter(k=>by[k]).map(k=>`<h2 style="margin-top:14px"><span class="sdot" style="background:${SECC[k]}"></span>${k} <span class="n">${by[k].length}</span></h2><div class="list" style="box-shadow:none;border:1px solid var(--line)">${by[k].map(row).join('')}</div>`).join('')||'<p class="note">Ainda não juntaste nenhum. Escreve um em cima, ou aparecem aqui os que compram 3 vezes ou mais.</p>'}`);
+  sh.style.maxHeight='92vh';sh.style.overflowY='auto';if(keep)sh.scrollTop=keep;
 }
 /* produto lembrado: o último escolhido para esse nome */
 function adoptHist(){const h=hist();let n=0;for(const x of all('shop')){if(x.done_at||(x.extra&&x.extra.cnt))continue;const e=h[norm(x.title).trim()];if(e&&e.c){x.extra={...(x.extra||{}),cnt:e.c};put(x,true);n++}}return n}
@@ -699,7 +701,7 @@ function vCompras(){
   let h=`<div class="chips one" style="margin-bottom:10px"><a class="chip cnt" href="https://www.continente.pt/" target="_blank" rel="noopener">${IC.store}Continente</a><button class="chip" data-act="stores">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} ${curStore()==='continente'?'Escolher loja':esc(storeLabel(curStore()))}</button><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}</div>`;
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
   {const hb=habAll(),on=new Set(open.map(x=>habKey(x.title)));
-    h+=`<div class="hab"><div class="habh"><b>Habituais</b><button class="link" data-act="habm">${hb.length?'Gerir':'Juntar'}</button></div>${hb.length?`<div class="habr">${hb.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}</div>`:`<p class="note" style="margin:0">Junta aqui o que compram muitas vezes, mesmo sem estar na lista.</p>`}</div>`}
+    h+=`<div class="hab"><div class="habh"><b>Habituais</b><button class="link" data-act="habm">${hb.length?'Ver todos':'Juntar'}</button></div>${hb.length?`<div class="habr">${hb.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}</div>`:`<p class="note" style="margin:0">Junta aqui o que compram muitas vezes, mesmo sem estar na lista.</p>`}</div>`}
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
   if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} está a fazer as compras</b> · riscou ${rec.length} ${rec.length>1?'artigos':'artigo'}</span></div>`;
   if(open.length){const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length;
@@ -1053,9 +1055,9 @@ document.addEventListener('click',async e=>{
   if(a==='stores')return storeSheet();
   if(a==='habm')return habSheet();
   if(a==='habadd')return habAdd(b.dataset.t);
-  if(a==='habdel'){habSave(habPinned().filter((_,i)=>i!==+b.dataset.i));return habSheet()}
-  if(a==='habpin'){const x=habAuto().find(y=>habKey(y.t)===habKey(b.dataset.t));if(x)habPin(x.t,'',x.s,x.c);return habSheet()}
-  if(a==='habhide'){lset('habhide',[...(lget('habhide')||[]),habKey(b.dataset.t)]);render(true);return habSheet()}
+  if(a==='habdel'){const k=($('.sheet')||{}).scrollTop;habSave(habPinned().filter((_,i)=>i!==+b.dataset.i));return habSheet(k)}
+  if(a==='habpin'){const x=habAuto().find(y=>habKey(y.t)===habKey(b.dataset.t));const k=($('.sheet')||{}).scrollTop;if(x)habPin(x.t,'',x.s,x.c);return habSheet(k)}
+  if(a==='habhide'){const k=($('.sheet')||{}).scrollTop;lset('habhide',[...(lget('habhide')||[]),habKey(b.dataset.t)]);render(true);return habSheet(k)}
   if(a==='habtog'){const x=S.items.get(id);if(!x)return;const k=habKey(x.title),has=habPinned().some(y=>habKey(y.t)===k);if(has)habSave(habPinned().filter(y=>habKey(y.t)!==k));else habPin(x.title,x.qty,secShow(x),x.extra&&x.extra.cnt);return shopSheet(id)}
   if(a==='stsel'){lset('store',b.dataset.s);closeSheet();return toast('Loja: '+storeLabel(b.dataset.s))}
   if(a==='tpluse')return useTpl(id);
