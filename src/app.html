@@ -127,7 +127,9 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .hch:not(:has(img)){padding-left:14px}.hch img{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}.hch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hch i{font-style:normal;font-weight:700;color:var(--acct);font-size:18px;line-height:1;display:grid;place-items:center;flex:none}.hch i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .hch.on{opacity:.55;background:var(--plane)}
-.sumbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);margin:2px 0 6px}.sumv{display:flex;flex-direction:column}.sumv b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.1}.sumv small{font-size:12px;color:var(--mute)}.cntb{background:#fff!important;color:#e2001a!important;border:1px solid var(--line)!important;width:42px;height:42px;border-radius:12px}.cntb img{width:30px;height:30px;object-fit:contain}
+.sumbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);margin:2px 0 6px}.sumv{display:flex;flex-direction:column}.sumv b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.1}.sumv small{font-size:12px;color:var(--mute)}.cntb{background:#fff!important;color:#e2001a!important;border:1px solid var(--line)!important}.cntb img{width:30px;height:30px;object-fit:contain}
+.habw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.habw .hch{max-width:100%}
+.sumline{display:flex;align-items:baseline;gap:8px;margin:4px 4px 6px}.sumline b{font-size:22px;font-family:'Plus Jakarta Sans',Inter,sans-serif}.sumline small{color:var(--mute);font-size:13px;margin-left:auto}
 .pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
 .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
 .tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
@@ -242,7 +244,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.5.2';
+const VERSION='2.6.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -284,6 +286,7 @@ const IC={
   bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   task:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
   store:'<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/></svg>',
   cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>'
 };
@@ -463,6 +466,7 @@ async function boot(){
   S.uid=session.user.id;S.email=session.user.email||'';document.body.classList.remove('out');
   await pull();live();
 }
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.fb)t.outerHTML=IC.store},true);
 addEventListener('online',()=>{online=true;flush()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&sb&&session){flush().then(pull)}else if(!document.hidden&&ready)render()});
 setInterval(()=>{if(pending())flush();if(ready&&!document.hidden&&!$('.sheet-bg'))render()},60000);
@@ -575,7 +579,7 @@ function render(keepSheet){
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+S.view));
   const v=S.view;
   $('#ttl').textContent=v==='hoje'?'Olá, '+(meM().name||''):VIEWS[v];
-  $('#topr').innerHTML=v==='hoje'?`<a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:'';
+  $('#topr').innerHTML=v==='hoje'?`<a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:v==='compras'?`<div style="display:flex;gap:8px"><button class="ib" data-act="habm" aria-label="Habituais">${IC.star}</button><button class="ib" data-act="tpls" aria-label="Listas modelo">${IC.list}</button><button class="ib" data-act="stores" aria-label="Loja: ${esc(storeLabel(curStore()))}">${IC.pin}</button><a class="ib cntb" href="https://www.continente.pt/" target="_blank" rel="noopener" aria-label="Abrir o site do Continente"><img src="continente-logo.png" alt="" data-fb="1"></a></div>`:'';
   $('#tsub').textContent=v==='hoje'?cap(DS[lp(Date.now()).wd])+', '+lp(Date.now()).d+' de '+MES[lp(Date.now()).m-1]:v==='ajustes'?syncText():'';
   $('#fab').hidden=v==='ajustes'||v==='compras';
   const scroll=window.scrollY,ae=document.activeElement,aid=ae&&ae.id,val=ae&&ae.value,sel=ae&&ae.selectionStart;
@@ -701,13 +705,12 @@ function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
   let h='';
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit">Adicionar</button><div class="sugg" id="sugg" hidden></div></form>`;
-  h+=`<div class="chips one" style="margin:2px -16px 10px"><button class="chip" data-act="habm">${IC.chk.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Habituais</button><button class="chip" data-act="tpls">${IC.list.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} Listas modelo</button>${open.length?'<button class="chip" data-act="copyl">Copiar lista</button>':''}</div>`;
-  {const hb=habAll(),on=new Set(open.map(x=>habKey(x.title)));
-    if(hb.length)h+=`<div class="habr" style="margin-bottom:10px">${hb.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}</div>`}
+  {const hb=habAll(),on=new Set(open.map(x=>habKey(x.title))),sh=hb.slice(0,5),more=hb.length-sh.length;
+    if(hb.length)h+=`<div class="habw">${sh.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}${more>0?`<button class="hch" data-act="habm" aria-label="Ver todos os habituais"><span>+${more}</span></button>`:''}</div>`}
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
   if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} está a fazer as compras</b> · riscou ${rec.length} ${rec.length>1?'artigos':'artigo'}</span></div>`;
-  {const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length,cs=curStore(),sl=cs==='continente'?'Loja':storeLabel(cs).replace(/^continente\s*/i,'')||'Loja';
-    h+=`<div class="sumbar"><span class="sumv"><b>${wp.length?eur(tot):'—'}</b><small style="white-space:nowrap">${np&&open.length?np+' sem preço':'Estimativa'}</small></span>${sav>0.004?`<em class="pm" style="margin:0">−${eur(sav)}</em>`:''}<span style="flex:1"></span><button class="chip" data-act="stores" aria-label="Escolher a loja do Continente">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;vertical-align:-3px"')} ${esc(sl)}</button><a class="ib cntb" href="https://www.continente.pt/" target="_blank" rel="noopener" aria-label="Abrir o site do Continente"><img src="continente-logo.png" alt="" onerror="this.outerHTML=IC.store"></a></div>`}
+  if(open.length){const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length,cs=curStore();
+    h+=`<div class="sumline"><b>${wp.length?eur(tot):'—'}</b>${sav>0.004?`<em class="pm" style="margin:0">−${eur(sav)}</em>`:''}<small>${[cs==='continente'?'':storeLabel(cs),np?np+' sem preço':''].filter(Boolean).map(esc).join(' · ')}</small></div>`}
   const by={};for(const x of open){const s=secShow(x);(by[s]=by[s]||[]).push(x)}
   for(const s of SECS)if(by[s])h+=`<h2><span class="sdot" style="background:${SECC[s]}"></span>${s} <span class="n">${by[s].length}</span></h2><div class="list">${by[s].sort((a,b)=>a.title.localeCompare(b.title)).map(rowShop).join('')}</div>`;
   for(const s of Object.keys(by))if(!SECS.includes(s))h+=`<h2>${esc(s)}</h2><div class="list">${by[s].map(rowShop).join('')}</div>`;
@@ -843,7 +846,7 @@ function qaAdd(review){
 function tplSheet(){
   const ls=all('list').filter(l=>!(l.extra&&l.extra.habit)).sort((a,b)=>a.title.localeCompare(b.title)),open=all('shop').filter(x=>!x.done_at);
   sheet(shHead('Listas modelo')+(ls.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line);margin-top:12px">${ls.map(l=>`<div class="it"><span class="bd" style="cursor:default"><b>${esc(l.title)}</b><small>${esc(((l.extra&&l.extra.items)||[]).map(x=>x.t).join(', ').slice(0,90))}</small></span><span class="acts"><button class="sbtn" data-act="tpldel" data-id="${esc(l.id)}">Apagar</button><button class="sbtn y" data-act="tpluse" data-id="${esc(l.id)}">Juntar</button></span></div>`).join('')}</div>`:'<p class="note">Ainda não tens listas modelo. Guarda a lista atual (por exemplo "Compras do mês") para a juntares depois com um toque.</p>')+
-  (open.length?`<form id="tplf" class="addbar" style="margin-top:16px"><input id="tpln" placeholder="Nome (ex.: Compras do mês)" maxlength="60"><button class="btn y" type="submit">Guardar</button></form><p class="note">Guarda os ${open.length} artigos que estão agora na lista.</p>`:''));
+  (open.length?`<button class="btn" data-act="copyl" style="width:100%;margin-top:14px">Copiar a lista para enviar</button><form id="tplf" class="addbar" style="margin-top:16px"><input id="tpln" placeholder="Nome (ex.: Compras do mês)" maxlength="60"><button class="btn y" type="submit">Guardar</button></form><p class="note">Guarda os ${open.length} artigos que estão agora na lista.</p>`:''));
 }
 function saveTpl(){const n=$('#tpln').value.trim();if(!n)return;const items=all('shop').filter(x=>!x.done_at).map(x=>({t:x.title,q:x.qty||'',s:x.section||'',...(x.extra&&x.extra.cnt?{c:x.extra.cnt}:{})}));put({id:rid(),kind:'list',title:n,extra:{items}},true);closeSheet(true);tplSheet();toast('Lista "'+n+'" guardada')}
 function useTpl(id){const l=S.items.get(id);if(!l)return;let n=0;for(const x of (l.extra&&l.extra.items)||[]){const ex=all('shop').find(y=>norm(y.title)===norm(x.t));if(ex&&!ex.done_at)continue;if(ex){ex.done_at=null;ex.qty=x.q;put(ex,true)}else put({id:rid(),kind:'shop',title:x.t,qty:x.q,section:x.s||guessSec(x.t),...(x.c?{extra:{cnt:x.c}}:{})},true);n++}closeSheet();render();toast(n?`${n} ${n>1?'artigos juntados':'artigo juntado'} à lista`:'Já estava tudo na lista')}
