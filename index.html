@@ -538,7 +538,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.7.0';
+const VERSION='2.7.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1237,7 +1237,14 @@ function drawEditor(){
   const k=E.kind,s=$('.sheet');
   const html=shHead(E.isNew?{event:'Novo evento',reminder:'Novo lembrete',task:'Nova tarefa',shop:'Novo artigo'}[k]:KIND[k].n)+editorBody();
   if(s&&s.dataset.ed){s.innerHTML=html}else{const sh=sheet(html,()=>{E=null});sh.dataset.ed='1'}
-  loadPhist();
+  loadPhist();loadRecent();
+}
+// produtos já guardados (partilhados com o atalho) para ligar ao artigo à mão
+async function loadRecent(){
+  const el=$('#recp');if(!el||!sb||!E)return;
+  try{const{data}=await sb.from('products').select('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em').eq('loja','continente').order('lido_em',{ascending:false}).limit(8);
+    const e2=$('#recp');if(!e2||!E||!data||!data.length)return;E.rec=data;
+    e2.innerHTML='<label class="f">Produtos guardados recentemente</label>'+data.map((r,i)=>`<button type="button" class="res" data-act="crec" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span class="sl"><b>${esc(r.nome)}</b><small>${esc(r.emb||'')}</small></span><span class="pr">${eur(+r.preco)}${r.promo?`<em class="pm">−${r.promo}%</em>`:''}</span></button>`).join('')}catch(_){}
 }
 // histórico de preços do produto ligado (últimas leituras)
 async function loadPhist(){
@@ -1256,7 +1263,7 @@ function editorBody(){
     const c=E.cnt,sid=E.isNew?'':(E.it&&E.it.id)||'';
     if(c)h+=`<label class="f">Produto no Continente</label><div class="pcard">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:''}<div style="min-width:0"><b>${esc(c.name)}</b><div class="note" style="margin:2px 0">${esc([c.brand,c.size,c.unit].filter(Boolean).join(' · '))}</div><div><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}</div><div class="note" style="margin:2px 0 0">Preço online de ${c.at?ageD(c.at):'—'}${c.until?' · válido até '+esc(String(c.until).slice(0,10)):''}. Na loja pode ser diferente.</div></div></div><div id="phist" class="phist" data-pid="${c.pid||''}"></div>
     <div class="actions" style="margin-top:10px"><a class="btn y" data-act="cproc" data-id="${esc(sid)}" href="${esc(c.url||SRCH(E.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none">Atualizar preço</a><a class="btn" data-act="cproc" data-id="${esc(sid)}" href="${esc(SRCH(E.title))}" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none;color:inherit">Escolher outro</a></div><p class="note">Abre o Continente. Quando estiveres no produto, partilha a página com o atalho <b>Juntar às compras</b>.</p><button class="link" data-act="cnone" style="margin-top:6px">Desligar do produto</button>`;
-    else h+=`<a class="btn y" data-act="cproc" data-id="${esc(sid)}" href="${esc(SRCH(E.title))}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:16px">Procurar "${esc(E.title||'')}" no Continente</a><p class="note">Abre o Continente. Escolhe o produto exato e partilha a página com o atalho <b>Juntar às compras</b>: o preço, a foto e a promoção ficam aqui.</p>`;
+    else h+=`<a class="btn y" data-act="cproc" data-id="${esc(sid)}" href="${esc(SRCH(E.title))}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;margin-top:16px">Procurar "${esc(E.title||'')}" no Continente</a><p class="note">Abre o Continente. Escolhe o produto exato e partilha a página com o atalho <b>Juntar às compras</b>: o preço, a foto e a promoção ficam aqui.</p><div id="recp"></div>`;
     return h+editorBtns();
   }
   if(k==='event'){
@@ -1405,6 +1412,7 @@ document.addEventListener('click',async e=>{
     if(a==='sdone'){readEditor();const x=E.sub[+b.dataset.i];x.d=!x.d;if(!E.isNew){const it=S.items.get(E.it.id);if(it){it.extra={...(it.extra||{}),sub:E.sub.filter(y=>y.t.trim()).map(y=>({...y}))};put(it,true)}}return drawEditor()}
     if(a==='sdel'){readEditor();E.sub.splice(+b.dataset.i,1);return drawEditor()}
     if(a==='cfind'){readEditor();return cSearch((E.cnt&&E.cnt.name)||E.title)}
+    if(a==='crec'){readEditor();const r=(E.rec||[])[+b.dataset.i];if(!r)return;const u=r.unidade;E.cnt={id:r.ext_id,pid:r.id,name:r.nome,brand:r.marca||'',price:+r.preco,old:r.pvpr&&+r.pvpr>+r.preco?+r.pvpr:null,promo:r.promo||null,unit:u?String(u.preco.toFixed(2)).replace('.',',')+'€/'+u.por:'',size:r.emb||'',img:r.imagem||'',url:r.url||'',until:r.valido_ate||null,at:r.lido_em};E.rec=null;return drawEditor()}
     if(a==='cpick'){readEditor();const r=E.res[+b.dataset.i];E.cnt={id:r.id,name:r.name,brand:r.brand,price:r.price,old:r.old,unit:r.unit,size:r.size,img:r.img,url:r.url,at:new Date().toISOString()};E.res=null;return drawEditor()}
     if(a==='cnone'){readEditor();E.cnt=null;return drawEditor()}
   }

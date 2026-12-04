@@ -287,10 +287,12 @@ async function capturar(token, req) {
   // 1b) sem marca: liga ao único artigo aberto e sem produto cujo nome está todo no nome do produto
   if (r.tipo === 'produto' && !ligado) {
     const nrm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim();
-    const pn = new Set(nrm(saved[0].nome + ' ' + (saved[0].marca || '')).split(/\s+/));
+    const STOP = new Set(['de', 'do', 'da', 'dos', 'das', 'para', 'com', 'um', 'uma']), EQ: Record<string, string> = { papel: 'rolo', rolo: 'papel' };
+    const tok = (s: string) => nrm(s).split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w)).map(w => w.replace(/s$/, ''));
+    const pn = new Set(tok(saved[0].nome + ' ' + (saved[0].marca || '')));
     const { data: ab } = await sb.from('items').select('id,title,extra').eq('household_id', me.household_id).eq('kind', 'shop').is('done_at', null);
-    const cand = (ab || []).filter(it => !(it.extra && it.extra.cnt) && nrm(it.title).length >= 3 && nrm(it.title).split(/\s+/).every(w => pn.has(w) || pn.has(w.replace(/s$/, ''))));
-    if (cand.length === 1) { await sb.from('items').update({ extra: { ...(cand[0].extra || {}), cnt: cnt(saved[0]) } }).eq('id', cand[0].id); ligado = cand[0]; }
+    const rk = (ab || []).filter(it => !(it.extra && it.extra.cnt)).map(it => { const w = tok(it.title); return { it, s: w.length ? w.filter(x => pn.has(x) || (EQ[x] && pn.has(EQ[x]))).length / w.length : 0 }; }).filter(x => x.s > 0.5).sort((a, b) => b.s - a.s);
+    if (rk.length && (rk.length === 1 || rk[0].s > rk[1].s)) { await sb.from('items').update({ extra: { ...(rk[0].it.extra || {}), cnt: cnt(saved[0]) } }).eq('id', rk[0].it.id); ligado = rk[0].it; }
   }
   // 2) atualiza o preço de todos os itens da casa já ligados a estes produtos
   const { data: todos } = await sb.from('items').select('id,extra').eq('household_id', me.household_id).eq('kind', 'shop').not('extra', 'is', null);
@@ -303,7 +305,7 @@ async function capturar(token, req) {
   if (r.tipo === 'lista') return txt(`Guardei ${saved.length} preços do Continente${atual ? ' e atualizei ' + atual + (atual > 1 ? ' artigos' : ' artigo') + ' da lista' : ''}. Abre o produto que queres e volta a partilhar para o ligar à lista.`);
   const x = saved[0], promo = x.promo ? ` (promoção −${x.promo}%, antes ${eur(x.pvpr)})` : '';
   if (ligado) return txt(`«${ligado.title}» ligado a ${x.nome}: ${eur(x.preco)}${promo}.`);
-  return txt(`${x.nome}: ${eur(x.preco)}${promo}.${atual ? ' Preço atualizado na lista.' : ' Guardado no catálogo.'}`);
+  return txt(`${x.nome}: ${eur(x.preco)}${promo}.${atual ? ' Preço atualizado na lista.' : ' Guardado no catálogo. Para o ligar a um artigo, abre o artigo na app e escolhe-o nos guardados.'}`);
 }
 
 // ---- Continente: pesquisa de produtos (nome, marca, preço, foto) ----
