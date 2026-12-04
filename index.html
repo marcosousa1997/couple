@@ -547,7 +547,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='3.1.0';
+const VERSION='3.1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -655,9 +655,9 @@ const habPinned=()=>((habItem()||{}).extra||{}).items||[];
 const habKey=t=>norm(t).trim();
 function habSave(items){let it=habItem();if(!it)it={id:rid(),kind:'list',title:'Habituais',extra:{habit:true,items}};else{it=snap(it);it.extra={...it.extra,items}}put(it,true);render(true)}
 function habAuto(lim=8){const pin=new Set(habPinned().map(x=>habKey(x.t))),hide=new Set(lget('habhide')||[]);return Object.entries(hist()).filter(([k,v])=>v.n>=3&&!pin.has(k)&&!hide.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,lim).map(([k,v])=>({t:v.t,q:'',s:v.s||'',c:v.c||null,auto:1,n:v.n}))}
-const habAll=()=>[...habPinned(),...habAuto()].slice(0,16);
+const habAll=(lim=16)=>[...habPinned(),...habAuto(30)].slice(0,lim);
 function habAdd(t){
-  const x=habAll().find(h=>habKey(h.t)===habKey(t));if(!x)return;
+  const x=habAll(999).find(h=>habKey(h.t)===habKey(t));if(!x)return;
   const ex=all('shop').find(y=>habKey(y.title)===habKey(x.t));
   if(ex&&!ex.done_at)return toast('Já está na lista');
   if(ex){ex.done_at=null;ex.qty=x.q||'';put(ex,true)}
@@ -672,6 +672,13 @@ function habToggle(t){
   S.items.delete(it.id);OB[it.id]={op:'del',g:++G};persist();flushSoon();render(true);habSheet(k);
   toast(it.title+' tirado da lista',()=>{S.items.set(old.id,old);OB[old.id]={op:'up',g:++G};persist();flushSoon();render(true);if($('#habf'))habSheet()});
 }
+const cntOf=r=>{const u=r.unidade;return{id:r.ext_id,pid:r.id,name:r.nome,brand:r.marca||'',price:+r.preco,old:r.pvpr&&+r.pvpr>+r.preco?+r.pvpr:null,promo:r.promo||null,unit:u?String(u.preco.toFixed(2)).replace('.',',')+'€/'+u.por:'',size:r.emb||'',img:r.imagem||'',url:r.url||'',until:r.valido_ate||null,at:r.lido_em}};
+async function loadHabRecent(title){
+  if(!sb)return;
+  try{const{data}=await sb.from('products').select('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em').eq('loja','continente').order('lido_em',{ascending:false}).limit(8);
+    const el=$('#hrec');if(!el||!data||!data.length)return;S.hrec=data;S.hrecT=title;
+    el.innerHTML='<div class="cap2">'+IC.search.replace('<svg','<svg class="ic"')+'Ligar a um produto guardado</div><div class="rs2">'+data.map((r,i)=>`<button type="button" class="rc2" data-act="hlink" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="im1"></span>'}<b>${esc(r.nome)}</b><small>${eur(+r.preco)}</small></button>`).join('')+'</div><p class="note" style="margin-top:6px">Não está aqui? Toca na lupa, escolhe o produto no Continente e partilha a página com o atalho. Depois volta a abrir este cartão.</p>'}catch(_){}
+}
 function habCard(t){
   const k=habKey(t),real=all('shop').filter(x=>habKey(x.title)===k).sort((a,b)=>(!!a.done_at)-(!!b.done_at))[0];
   if(real)return shopSheet(real.id);
@@ -685,7 +692,7 @@ function habSheet(keep){
   const row=x=>{
     if(x.pin&&ask===x.i)return `<div class="cfm"><span>Tirar «${esc(x.t)}» dos favoritos?</span><span class="acts"><button class="sbtn" data-act="habcx">Cancelar</button><button class="sbtn y" data-act="habdel" data-i="${x.i}">Tirar</button></span></div>`;
     const inl=on.has(habKey(x.t)),sc=secOf(x),sub=[sc,x.pin?(x.c&&x.c.price?eur(x.c.price):''):x.n+'×'].filter(Boolean).join(' · ');
-    return `<div class="hr" data-n="${esc(norm(x.t))}">${x.c&&x.c.img?`<img class="himg" src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="himg ph">${I('store')}</span>`}<button class="hb" data-act="habcard" data-t="${esc(x.t)}"><b${x.pin?'':' class="sg"'}>${esc(x.t)}${x.q?`<span class="qty">${esc(x.q)}</span>`:''}</b><small>${esc(sub)}</small></button>${x.pin?`<button class="hs on" data-act="habask" data-i="${x.i}" aria-label="Tirar dos favoritos">${I('star')}</button>`:`<button class="hs" data-act="habpin" data-t="${esc(x.t)}" aria-label="Juntar aos favoritos">${I('star')}</button><button class="hs" data-act="habhide" data-t="${esc(x.t)}" aria-label="Ocultar sugestão">${I('eyeoff')}</button>`}<button class="hp${inl?' on':''}" data-act="habtogl" data-t="${esc(x.t)}" aria-label="${inl?'Tirar da lista':'Juntar à lista'}: ${esc(x.t)}">${inl?I('chk'):I('plus')}</button></div>`};
+    return `<div class="hr" data-n="${esc(norm(x.t+' '+((x.c&&x.c.name)||'')))}">${x.c&&x.c.img?`<img class="himg" src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="himg ph">${I('store')}</span>`}<button class="hb" data-act="habcard" data-t="${esc(x.t)}"><b${x.pin?'':' class="sg"'}>${esc(x.t)}${x.q?`<span class="qty">${esc(x.q)}</span>`:''}</b><small>${esc(sub)}</small></button>${x.pin?`<button class="hs on" data-act="habask" data-i="${x.i}" aria-label="Tirar dos favoritos">${I('star')}</button>`:`<button class="hs" data-act="habpin" data-t="${esc(x.t)}" aria-label="Juntar aos favoritos">${I('star')}</button><button class="hs" data-act="habhide" data-t="${esc(x.t)}" aria-label="Ocultar sugestão">${I('eyeoff')}</button>`}<button class="hp${inl?' on':''}" data-act="habtogl" data-t="${esc(x.t)}" aria-label="${inl?'Tirar da lista':'Juntar à lista'}: ${esc(x.t)}">${inl?I('chk'):I('plus')}</button></div>`};
   const fp=pin.filter(flt),fa=au.filter(flt);
   const sh=sheet(`<div class="sh"><h3>Habituais</h3><button class="ib" data-act="habhelp" aria-label="Ajuda">${IC.help}</button><button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>
   <p class="note hhelp" hidden style="margin-top:12px">A estrela põe o produto nos favoritos, fixo e partilhado. O + junta-o à lista de compras (e um visto verde tira-o). Os sugeridos vêm das compras repetidas. Toca no nome para ver o cartão do produto.</p>
@@ -693,6 +700,7 @@ function habSheet(keep){
   ${present.length>1?`<div class="hchips"><button class="hc${f?'':' on'}" data-act="habf" data-s="">Todos</button>${present.map(k=>`<button class="hc${f===k?' on':''}" data-act="habf" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)}</button>`).join('')}</div>`:''}
   ${fp.length?`<div class="hg">${IC.star.replace('<svg','<svg class="ic"')}Favoritos</div><div class="hl">${fp.map(row).join('')}</div>`:''}
   ${fa.length?`<div class="hg">${I('search')}Sugeridos pelo histórico</div><div class="hl">${fa.map(row).join('')}</div>`:''}
+  ${(lget('habhide')||[]).length?`<button class="link" data-act="habshow" style="margin:14px 2px 0">Mostrar sugestões ocultas (${(lget('habhide')||[]).length})</button>`:''}
   ${!fp.length&&!fa.length?'<p class="note">Ainda não há nenhum. Escreve um em cima e toca no +, ou aparecem aqui os que compram 3 vezes ou mais.</p>':''}`);
   sh.style.maxHeight='92vh';sh.style.overflowY='auto';if(keep)sh.scrollTop=keep;
 }
@@ -1310,12 +1318,12 @@ function shopSheet(id,ps){
   const head=`<div class="sh"><h3>Compra</h3><button class="ib${fav?' on':''}" data-act="habstar" data-t="${esc(x.title)}" aria-label="${fav?'Tirar dos habituais':'Juntar aos habituais'}">${IC.star}</button>${ps?'':`<button class="ib" data-act="edit" data-id="${esc(id)}" aria-label="Editar">${IC.edit}</button>`}<button class="ib" data-act="close" aria-label="Fechar">${IC.x}</button></div>`;
   let h=head+`<div class="sumh">${c&&c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:`<span class="sumt">${tileH('shop')}</span>`}<div style="min-width:0"><p class="big2" style="margin:0">${esc(x.title)}${x.qty?`<span class="qty">${esc(x.qty)}</span>`:''}</p>${c?`<p class="note" style="margin:2px 0 0">${esc([c.name,c.size].filter(Boolean).join(' · '))}</p>${c.unit?`<p class="note" style="margin:0">${esc(c.unit)}</p>`:''}`:''}</div></div>`;
   if(c)h+=`<div class="sump"><span class="pp">${eur(c.price)}</span>${c.old?`<s>${eur(c.old)}</s> <em class="pm">−${c.promo||Math.round((1-c.price/c.old)*100)}%</em>`:''}<button class="ibs" data-act="hinfo" aria-label="Mais informação sobre o preço" style="margin-left:auto">${IC.help}</button></div>${q>1&&lp_!=null?`<p class="note" style="margin:2px 0 0">${q} × ${eur(c.price)} = <b>${eur(lp_)}</b></p>`:''}<p class="note hinfo" hidden style="margin:6px 0 0">Preço online de ${c.at?ageD(c.at):'—'}. Na loja pode ser diferente.${until}</p>`;
-  else h+=`<p class="note">Ainda sem produto do Continente.</p>`;
+  else h+=`<p class="note">Ainda sem produto do Continente.</p>${ps?'<div id="hrec"></div>':''}`;
   h+=`<div class="cps"><span class="cp"><i class="sdot" style="background:${SECC[sec]||'#8a8178'};margin:0"></i>${esc(sec)}</span><span class="cp" title="${esc(st)}">${IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px"')}${lc?esc(lc):'<span style="color:var(--mute)">Sem corredor</span>'}</span>${byO?`<span class="cp">${avH(byO,18)}${esc(byO.name)}</span>`:''}${x.notes?`<span class="cp">${esc(x.notes)}</span>`:''}</div>`;
   if(c&&c.pid)h+=`<div id="phist" class="phist" data-pid="${c.pid}"></div>`;
   const ic=n=>IC[n].replace('<svg','<svg class="ic" style="width:22px;height:22px"');
   h+=`<div class="sact">${ps?`<button class="btn y" data-act="habadd" data-t="${esc(x.title)}" aria-label="Juntar à lista">${ic('plus')}</button>`:`<button class="btn y" data-act="done" data-id="${esc(id)}" aria-label="${x.done_at?'Tirar do carrinho':'Pôr no carrinho'}">${ic('chk')}</button>`}<a class="btn" data-act="cproc" data-id="${esc(id||'')}" href="${esc(c&&c.url?c.url:SRCH(x.title))}" target="_blank" rel="noopener" aria-label="${c?'Atualizar preço':'Procurar no Continente'}">${ic(c?'refresh':'search')}</a></div>`;
-  sheet(h);loadPhist();
+  sheet(h);loadPhist();if(ps&&!c)loadHabRecent(x.title);
 }
 function openItem(id){
   const it=S.items.get(id);if(!it){toast('Este item já não existe');return}
@@ -1512,15 +1520,17 @@ document.addEventListener('click',async e=>{
   if(a==='habm')return habSheet();
   if(a==='habadd'){const sh=b.closest('.sheet'),card=sh&&!sh.querySelector('#habf');habAdd(b.dataset.t);if(card)closeSheet(true);return}
   if(a==='habdel'){const k=($('.sheet')||{}).scrollTop;S.habDel=null;habSave(habPinned().filter((_,i)=>i!==+b.dataset.i));return habSheet(k)}
-  if(a==='habpin'){const x=habAuto().find(y=>habKey(y.t)===habKey(b.dataset.t));const k=($('.sheet')||{}).scrollTop;if(x)habPin(x.t,'',x.s,x.c);return habSheet(k)}
+  if(a==='habpin'){const x=habAuto(30).find(y=>habKey(y.t)===habKey(b.dataset.t));const k=($('.sheet')||{}).scrollTop;if(x)habPin(x.t,'',x.s,x.c);return habSheet(k)}
   if(a==='habhide'){const k=($('.sheet')||{}).scrollTop;lset('habhide',[...(lget('habhide')||[]),habKey(b.dataset.t)]);render(true);return habSheet(k)}
   if(a==='habstar'){const t=b.dataset.t,k=habKey(t),has=habPinned().some(y=>habKey(y.t)===k);if(has)habSave(habPinned().filter(y=>habKey(y.t)!==k));else{const it=all('shop').find(y=>habKey(y.title)===k),h0=habAll().find(y=>habKey(y.t)===k);habPin(t,(it&&it.qty)||(h0&&h0.q)||'',it?secShow(it):(h0&&h0.s)||'',(it&&it.extra&&it.extra.cnt)||(h0&&h0.c)||null)}toast(has?'«'+t+'» tirado dos produtos habituais':'«'+t+'» adicionado aos produtos habituais');return habCard(t)}
   if(a==='hinfo'){const n=$('.sheet .hinfo');if(n)n.hidden=!n.hidden;return}
   if(a==='habf'){const k=($('.sheet')||{}).scrollTop;S.habF=b.dataset.s||'';return habSheet(k)}
   if(a==='habhelp'){const n=$('.sheet .hhelp');if(n)n.hidden=!n.hidden;return}
+  if(a==='hlink'){const r=(S.hrec||[])[+b.dataset.i],t=S.hrecT;if(!r||!t)return;const c=cntOf(r),k=habKey(t);if(habPinned().some(y=>habKey(y.t)===k))habSave(habPinned().map(y=>habKey(y.t)===k?{...y,c}:y));else habPin(t,'',guessSec(t),c);const it=all('shop').find(y=>!y.done_at&&habKey(y.title)===k);if(it){it.extra={...(it.extra||{}),cnt:c};put(it,true)}render(true);toast('Produto ligado a «'+t+'»');return habCard(t)}
   if(a==='habcard')return habCard(b.dataset.t);
   if(a==='habtogl')return habToggle(b.dataset.t);
   if(a==='habask'){const k=($('.sheet')||{}).scrollTop;S.habDel=+b.dataset.i;return habSheet(k)}
+  if(a==='habshow'){lset('habhide',[]);render(true);return habSheet()}
   if(a==='habcx'){const k=($('.sheet')||{}).scrollTop;S.habDel=null;return habSheet(k)}
   if(a==='stsel'){lset('store',b.dataset.s);closeSheet();return toast('Loja: '+storeLabel(b.dataset.s))}
   if(a==='tpluse')return useTpl(id);
@@ -1569,7 +1579,7 @@ document.addEventListener('click',async e=>{
   if(a==='col'){PF.color=b.dataset.c;return drawProf($('#p_name').value)}
   if(a==='psave'){const n=$('#p_name').value.trim().slice(0,40);if(!n){$('#p_err').textContent='Escreve um nome.';return}b.disabled=true;const up={name:n,color:PF.color,photo:PF.photo};const{data,error}=await sb.from('members').update(up).eq('user_id',PF.uid).select('user_id');b.disabled=false;if(error||!data||!data.length){$('#p_err').textContent='Não consegui guardar'+(error?': '+error.message:' (a base de dados precisa do SQL novo)')+'.';return}const m=mem(PF.uid);if(m)Object.assign(m,up);persist();closeSheet();toast('Perfil guardado');return}
 });
-document.addEventListener('input',e=>{const el=e.target;if(el&&el.id==='habn'){const q=norm(el.value).trim();document.querySelectorAll('.sheet .hr').forEach(r=>{r.style.display=!q||r.dataset.n.includes(q)?'':'none'})}});
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.id==='habn'){const q=norm(el.value).trim();document.querySelectorAll('.sheet .hr').forEach(r=>{r.style.display=!q||r.dataset.n.includes(q)?'':'none'});document.querySelectorAll('.sheet .hl').forEach(l=>{const any=[...l.querySelectorAll('.hr')].some(r=>r.style.display!=='none'),g=l.previousElementSibling;l.style.display=any?'':'none';if(g&&g.classList.contains('hg'))g.style.display=any?'':'none'})}});
 document.addEventListener('change',e=>{const el=e.target;if(E&&el.closest('.sheet')&&el.dataset.rr){readEditor();if(el.dataset.f==='date'&&!E.date)E.time='';drawEditor()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='e_title'&&E&&E.kind!=='shop'){e.preventDefault();e.target.blur()}else if(e.key==='Enter'&&e.target.id==='e_title'){e.preventDefault();saveEditor()}});
 document.addEventListener('submit',e=>{
@@ -1577,7 +1587,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='cform'){e.preventDefault();readEditor();if(E.rq.trim())cSearch(E.rq.trim());return}
   if(e.target.id==='qaf'){e.preventDefault();qaAdd(false);return}
   if(e.target.id==='tplf'){e.preventDefault();saveTpl();return}
-  if(e.target.id==='habf'){e.preventDefault();const v=$('#habn').value.trim();if(!v)return;const{title,qty}=parseShop(v);if(!title)return;const e0=hist()[habKey(title)];if(!habPin(title,qty,(e0&&e0.s)||'',e0&&e0.c))toast('Já está nos habituais');return habSheet()}
+  if(e.target.id==='habf'){e.preventDefault();const v=$('#habn').value.trim();if(!v)return;const{title,qty}=parseShop(v);if(!title)return;const e0=hist()[habKey(title)];S.habF='';toast(habPin(title,qty,(e0&&e0.s)||'',e0&&e0.c)?'«'+title+'» nos favoritos':'Já está nos favoritos');return habSheet()}
   if(e.target.id==='stf'){e.preventDefault();const n=$('#stn').value.trim().slice(0,40);if(!n)return;const id='continente:'+n,l=lget('stores')||[];if(!l.includes(id))lset('stores',[...l,id]);lset('store',id);closeSheet();toast('Loja: '+storeLabel(id));return}
   if(e.target.id==='shopf'){e.preventDefault();const i=$('#shopin');if(i.value.trim()){addShop(i.value);const n=$('#shopin');n.value='';n.focus()}}});
 document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target.value);if(e.target.id==='qa')qaPreview()});
