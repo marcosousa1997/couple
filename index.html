@@ -547,7 +547,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='3.0.0';
+const VERSION='3.0.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1192,6 +1192,7 @@ function vAjustes(){
   ${sumOn?`<div class="arow"><span class="aic" style="background:#efe7dc;color:#5b4f44">${I('clock')}</span><span class="atx"><b>A que horas</b></span><select id="sumat" class="asel" aria-label="A que horas">${['06:30','07:00','07:30','08:00','08:30','09:00','09:30','10:00'].map(t=>`<option${(((m.prefs||{}).sumAt)||'08:00')===t?' selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>
   <div class="agl">Ligações</div><div class="acd">
   <button class="arow" data-act="siri"><span class="aic" style="background:#e3ecf7;color:#2d5b97">${I('mic')}</span><span class="atx"><b>Siri</b><small>Adicionar com a voz</small></span><span class="av2">${I('chevr')}</span></button>
+  <button class="arow" data-act="capsh"><span class="aic" style="background:#fbe4e1;color:#b42318">${I('cart')}</span><span class="atx"><b>Juntar às compras</b><small>Atalho do Continente</small></span><span class="av2">${I('chevr')}</span></button>
   <div class="arow"><span class="aic" style="background:#e3f1e8;color:#1f6a43">${I('cal')}</span><span class="atx"><b>Calendário do iPhone</b><small>${cal?'Eventos da app no teu Calendário':'Disponível quando a conta estiver ligada à casa'}</small></span>${cal?`<button class="sb2" data-act="copycal" data-u="${esc(cal)}" aria-label="Copiar link do calendário" title="Copiar link">${I('copy')}</button><a class="sb2 y" href="${esc(cal)}" aria-label="Subscrever no Calendário" title="Subscrever">${I('plus')}</a><button class="sb2" data-act="ajhelp" aria-label="Ajuda">${I('help')}</button>`:''}</div>
   ${cal?`<p class="ajn" hidden>Se o botão + não abrir o Calendário: Ajustes do iPhone → Calendário → Contas → Adicionar conta → Outra → Adicionar calendário subscrito, e cola o link. O link é só teu: não o partilhes.</p>`:''}</div>
   <div class="agl">Aplicação</div><div class="acd">
@@ -1521,6 +1522,7 @@ document.addEventListener('click',async e=>{
   if(a==='tpluse')return useTpl(id);
   if(a==='tpldel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Apagar?';return}remove(id);closeSheet(true);return tplSheet()}
   if(a==='copyl'){const by={};for(const x of all('shop').filter(y=>!y.done_at))(by[x.section||'Outros']=by[x.section||'Outros']||[]).push(x);const t=SECS.filter(k=>by[k]).map(k=>k+':\n'+by[k].map(x=>'- '+x.title+(x.qty?' ('+x.qty+')':'')).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada')}catch(e){prompt('Copia a lista:',t)}return}
+  if(a==='capsh')return capSheet();
   if(a==='pdf')return pdfSheet();
   if(a==='pdfgo')return exportPdf(b.dataset.p==='1');
   if(a==='ajhelp'){const n=$('.ajn');if(n)n.hidden=!n.hidden;return}
@@ -1580,6 +1582,18 @@ document.addEventListener('change',async e=>{if(e.target.id!=='p_file'||!PF)retu
 $('#fab').addEventListener('click',()=>{const v=S.view;if(v==='agenda'&&S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});pickNew()});
 let PF=null;
 async function savePrefs(pr){const m=mem(S.uid);if(!m)return;const{error}=await sb.from('members').update({prefs:pr}).eq('user_id',S.uid);if(error)return toast('Não consegui guardar ('+error.message+')');m.prefs=pr;persist();render()}
+function capSheet(){
+  const m=meM(),u=m.siri_token?FN+'?cap='+m.siri_token:'';
+  if(!u)return toast('Falta correr o SQL da atualização no Supabase');
+  sheet(shHead('Juntar às compras')+`<p class="note" style="margin-top:8px">O atalho envia a página de um produto do Continente para a app: o preço, a foto e a promoção ficam no artigo. O link é pessoal, cada um usa o seu.</p>
+  <div class="actions" style="margin-top:6px"><button class="btn y" data-act="copycal" data-u="${esc(u)}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px">${IC.copy.replace('<svg','<svg class="ic"')}Copiar o teu link</button></div>
+  <ol class="st"><li>Quem já tem o atalho pode partilhá-lo: em <b>Atalhos</b>, mantém o dedo no atalho → <b>Partilhar</b> → <b>Copiar link do iCloud</b>, e envia ao outro.</li>
+  <li>Quem o recebe abre o link, toca em <b>Adicionar atalho</b> e depois em <b>···</b> para o editar.</li>
+  <li>Na ação <b>Obter conteúdo do URL</b>, troca o endereço pelo teu link (o botão em cima copia-o) e grava.</li>
+  <li>No Continente, abre o produto, toca em <b>Partilhar</b> e escolhe <b>Juntar às compras</b>.</li></ol>
+  <p class="note">Para ligar a um artigo que já está na lista, toca antes na lupa desse artigo e depois partilha a página do produto.</p>
+  <p class="note">O link é só teu: não o partilhes.</p>`);
+}
 function siriSheet(){
   const m=meM(),u=m.siri_token?FN+'?add='+m.siri_token:'';
   if(!u)return toast('Falta correr o SQL da atualização no Supabase');
