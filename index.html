@@ -547,7 +547,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='3.3.1';
+const VERSION='3.4.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -682,25 +682,29 @@ async function loadHabRecent(title){
     el.innerHTML='<div class="cap2">'+IC.search.replace('<svg','<svg class="ic"')+'Ligar a um produto guardado</div><div class="rs2">'+data.map((r,i)=>`<button type="button" class="rc2" data-act="hlink" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="im1"></span>'}<b>${esc(r.nome)}</b><small>${eur(+r.preco)}</small></button>`).join('')+'</div><p class="note" style="margin-top:6px">Não está aqui? Toca na lupa, escolhe o produto no Continente e partilha a página com o atalho. Depois volta a abrir este cartão.</p>'}catch(_){}
 }
 /* ---------- catálogo: produtos do Continente guardados pelo atalho ---------- */
+function catSec(r){if(r.secao&&r.secao!=='Outros')return r.secao;
+  const li=all('shop').find(x=>x.extra&&x.extra.cnt&&(x.extra.cnt.pid===r.id||x.extra.cnt.id===r.ext_id)&&x.section&&x.section!=='Outros');
+  return li?li.section:guessSec(r.nome)}
 function catRows(q){
   const n=norm(q||'').trim(),t=S.catT,I=k=>IC[k].replace('<svg','<svg class="ic"'),f=S.catF||'';
-  const all0=(S.cat||[]).map((r,i)=>({r,i,sec:guessSec(r.nome)})).filter(({r})=>!n||norm(r.nome+' '+(r.marca||'')).includes(n));
+  const all0=(S.cat||[]).map((r,i)=>({r,i,sec:catSec(r)})).filter(({r})=>!n||norm(r.nome+' '+(r.marca||'')).includes(n));
   const present=SECS.filter(k=>all0.some(x=>x.sec===k)),rows=all0.filter(x=>!f||x.sec===f);
   if(!all0.length)return '<p class="note" style="margin-top:14px">'+(S.cat&&S.cat.length?'Nada com esse nome.':'Ainda não há produtos guardados. Abre um produto no Continente e partilha a página com o atalho Juntar às compras.')+'</p>';
-  const row=({r,i})=>{
+  const row=x=>{const{r,i}=x;
     if(S.catDel===i)return `<div class="cfm"><span>Apagar «${esc(r.nome)}» do catálogo?</span><span class="acts"><button class="sbtn" data-act="catcx">Cancelar</button><button class="sbtn y" data-act="catdel" data-i="${i}">Apagar</button></span></div>`;
-    return `<div class="hr">${r.imagem?`<img class="himg" src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="himg ph">${I('store')}</span>`}<div class="hb" style="cursor:default"><b>${esc(r.nome)}</b><small>${esc([r.emb,eur(+r.preco)+(r.promo?' · −'+r.promo+'%':'')].filter(Boolean).join(' · '))}</small></div>${t?`<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`:`<button class="hp" data-act="catadd" data-i="${i}" aria-label="Juntar à lista">${I('plus')}</button>`}<button class="hs" data-act="catask" data-i="${i}" aria-label="Apagar do catálogo">${I('trash')}</button></div>`};
+    return `<div class="hr">${r.imagem?`<img class="himg" src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="himg ph">${I('store')}</span>`}<div class="hb" style="cursor:default"><b>${esc(r.nome)}</b><small>${esc([r.emb,eur(+r.preco)+(r.promo?' · −'+r.promo+'%':'')].filter(Boolean).join(' · '))}</small></div>${t?`<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`:`<button class="hp" data-act="catadd" data-i="${i}" aria-label="Juntar à lista">${I('plus')}</button>`}<button class="hs" data-act="catsecm" data-i="${i}" aria-label="Mudar categoria">${I('cat')}</button><button class="hs" data-act="catask" data-i="${i}" aria-label="Apagar do catálogo">${I('trash')}</button></div>${S.catEd===i?`<div class="hchips" style="margin:2px 0 8px">${SECS.map(k=>`<button class="hc${k===x.sec?' on':''}" data-act="catsec" data-i="${i}" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)}</button>`).join('')}</div>`:''}`};
   const chips=present.length>1?`<div class="hchips"><button class="hc${f?'':' on'}" data-act="catf" data-s="">Todos</button>${present.map(k=>`<button class="hc${f===k?' on':''}" data-act="catf" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)}</button>`).join('')}</div>`:'';
   const groups=SECS.filter(k=>rows.some(x=>x.sec===k)).map(k=>{const g=rows.filter(x=>x.sec===k);return `<div class="hg"><span class="sdot" style="background:${SECC[k]||'#999'};margin:0 2px 0 0"></span>${esc(k)} <span class="n">${g.length}</span></div><div class="hl">${g.map(row).join('')}</div>`}).join('');
   return chips+(groups||'<p class="note" style="margin-top:14px">Nada nesta categoria.</p>');
 }
 async function catSheet(target){
-  S.catT=target||null;S.catF='';S.catDel=null;
+  S.catT=target||null;S.catF='';S.catDel=null;S.catEd=null;
   const I=k=>IC[k].replace('<svg','<svg class="ic"');
   const tt=S.catT?(S.catT.id?(S.items.get(S.catT.id)||{}).title:S.catT.t):'';
   sheet(shHead('Catálogo')+`<p class="note" style="margin-top:8px">${tt?'Escolhe o produto para ligar a «'+esc(tt)+'».':'Produtos do Continente que já guardaste com o atalho.'}</p><div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar produto" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl"><p class="note" style="margin-top:14px">A carregar…</p></div>`).style.maxHeight='92vh';
   const sh=$('.sheet');if(sh)sh.style.overflowY='auto';
-  try{const{data,error}=await sb.from('products').select('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em').eq('loja','continente').order('lido_em',{ascending:false}).limit(300);
+  try{const q0=c=>sb.from('products').select(c).eq('loja','continente').order('lido_em',{ascending:false}).limit(300);
+    let{data,error}=await q0('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em,secao');S.catSecOk=!error;if(error)({data,error}=await q0('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em'));
     if(error)throw error;S.cat=data||[];const el=$('#catl');if(el)el.innerHTML=catRows($('#catq')?$('#catq').value:'')}
   catch(e){const el=$('#catl');if(el)el.innerHTML='<p class="note err" style="margin-top:14px">Não consegui carregar o catálogo. Verifica a ligação.</p>'}
 }
@@ -1491,7 +1495,7 @@ function saveEditor(){
   const k=E.kind,it=E.it,err=$('#e_err');
   const title=E.title.trim();if(!title){err.textContent='Escreve um título.';$('#e_title').focus();return}
   it.title=title;it.notes=E.notes.trim();
-  if(k==='shop'){it.qty=E.qty.trim();it.section=E.section;const ex={...(it.extra||{})};if(E.cnt)ex.cnt=E.cnt;else delete ex.cnt;it.extra=Object.keys(ex).length?ex:null;put(it);saveLoc(it,E.shelf);const h=hist(),hk=norm(it.title).trim();if(!E.cnt&&h[hk])delete h[hk].c,lset('hist',h);addHist(it);closeSheet();return}
+  if(k==='shop'){it.qty=E.qty.trim();it.section=E.section;if(E.cnt&&E.cnt.pid&&E.section&&E.section!=='Outros')sb.from('products').update({secao:E.section}).eq('id',E.cnt.pid).then(()=>{},()=>{});const ex={...(it.extra||{})};if(E.cnt)ex.cnt=E.cnt;else delete ex.cnt;it.extra=Object.keys(ex).length?ex:null;put(it);saveLoc(it,E.shelf);const h=hist(),hk=norm(it.title).trim();if(!E.cnt&&h[hk])delete h[hk].c,lset('hist',h);addHist(it);closeSheet();return}
   if(k==='event'){
     if(!E.date){err.textContent='Escolhe o dia.';return}
     it.all_day=!!E.allDay;it.location=E.loc.trim();
@@ -1552,6 +1556,11 @@ document.addEventListener('click',async e=>{
   if(a==='habf'){const k=($('.sheet')||{}).scrollTop;S.habF=b.dataset.s||'';return habSheet(k)}
   if(a==='habhelp'){const n=$('.sheet .hhelp');if(n)n.hidden=!n.hidden;return}
   if(a==='cat')return catSheet(b.dataset.id?{id:b.dataset.id}:b.dataset.t?{t:b.dataset.t}:null);
+  if(a==='catsecm'){const i=+b.dataset.i;S.catEd=S.catEd===i?null:i;const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
+  if(a==='catsec'){const i=+b.dataset.i,r=(S.cat||[])[i],k=b.dataset.s;if(!r)return;S.catEd=null;r.secao=k;
+    all('shop').filter(x=>x.extra&&x.extra.cnt&&(x.extra.cnt.pid===r.id||x.extra.cnt.id===r.ext_id)).forEach(x=>{if(x.section!==k){x.section=k;put(x)}});
+    const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');
+    try{const{error}=await sb.from('products').update({secao:k}).eq('id',r.id);toast(error?'Mudei na lista, mas falta o SQL da categoria no Supabase para ficar guardado no catálogo.':'Categoria: '+k)}catch(e){toast('Categoria mudada neste telemóvel')}return}
   if(a==='catf'){S.catF=b.dataset.s||'';const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
   if(a==='catask'){S.catDel=+b.dataset.i;const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
   if(a==='catcx'){S.catDel=null;const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
