@@ -129,7 +129,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .hch.on{opacity:.55;background:var(--plane)}
 .sumbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);margin:2px 0 6px}.sumv{display:flex;flex-direction:column}.sumv b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.1}.sumv small{font-size:12px;color:var(--mute)}.cntb{background:#fff!important;color:#e2001a!important;border:1px solid var(--line)!important}.cntb img{width:30px;height:30px;object-fit:contain}
 .habw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.habw .hch{max-width:100%}
-.sumline{display:flex;align-items:baseline;gap:8px;margin:4px 4px 6px}.sumline b{font-size:22px;font-family:'Plus Jakarta Sans',Inter,sans-serif}.sumline small{color:var(--mute);font-size:13px;margin-left:auto}
+.sumline{display:flex;align-items:center;gap:8px;margin:4px 4px 6px}.sumline .pm{margin:0!important;line-height:20px;padding:0 6px}.sumline b{font-size:22px;font-family:'Plus Jakarta Sans',Inter,sans-serif}.sumline small{color:var(--mute);font-size:13px;margin-left:auto}
 .pimg{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;flex:none;border:1px solid var(--line)}
 .pr{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}.pr s{font-size:11px;color:var(--mute);font-weight:400}
 .tot{display:flex;align-items:center;gap:10px;justify-content:space-between}.tot b{font-size:20px;font-family:'Plus Jakarta Sans',Inter,sans-serif}
@@ -532,7 +532,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='2.6.1';
+const VERSION='2.6.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
