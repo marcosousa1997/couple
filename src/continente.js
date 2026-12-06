@@ -28,9 +28,19 @@ const CNT = (() => {
   // Cartão da página de resultados
   function tile(x) {
     const t = String(x.t || '').replace(/\s+/g, ' '), id = pid(x.href);
-    const m = t.match(/(?:PVPR\s*(\d[\d.]*,\d{2})\s*€\s+)?(\d+)\s*,(\d{2})\s*€(?:\s+\d+,\d{2}\s*€\s*\/\s*[A-Za-z]+)?\s*$/);
-    if (!id || !m) return null;
-    const preco = parseFloat(m[2] + '.' + m[3]), pvpr = m[1] ? num(m[1]) : null;
+    if (!id) return null;
+    // 1) formato certo: termina no preço (com PVPR e preço por unidade opcionais)
+    let m = t.match(/(?:PVPR\s*(\d[\d.]*,\d{2})\s*€\s+)?(\d+)\s*,(\d{2})\s*€(?:\s+\d+,\d{2}\s*€\s*\/\s*[A-Za-z]+)?\s*$/);
+    let preco = null, pvpr = null;
+    if (m) { preco = parseFloat(m[2] + '.' + m[3]); pvpr = m[1] ? num(m[1]) : null; }
+    else {
+      // 2) texto com ruído (selos, "Poupa", botões…): o preço é o último valor em € que não é "€/unidade" nem "PVPR"
+      const sem = t.replace(/PVPR\s*\d[\d.]*,\d{2}\s*€/gi, ' ').replace(/(?:poupa|desconto|cashback|cartão)[^€]{0,20}\d+,\d{2}\s*€/gi, ' ');
+      const ps = [...sem.matchAll(/(\d+)\s*,(\d{2})\s*€(?!\s*\/)/g)];
+      if (!ps.length) return null;
+      const l = ps[ps.length - 1]; preco = parseFloat(l[1] + '.' + l[2]);
+      const pv = t.match(/PVPR\s*(\d[\d.]*,\d{2})\s*€/i); pvpr = pv ? num(pv[1]) : null;
+    }
     return { loja: 'continente', ext_id: id, nome: x.n, marca: null, emb: (t.match(EMB) || [])[1] || null, preco, pvpr,
       promo: pvpr && pvpr > preco ? Math.round((1 - preco / pvpr) * 100) : null, unidade: un(t), valido_ate: null, online: false, imagem: small(x.img), url: x.href };
   }
@@ -38,8 +48,9 @@ const CNT = (() => {
   function ler(p) {
     const pr = produto(p);
     if (pr) return { tipo: 'produto', produtos: [pr] };
-    const ps = (p.tiles || []).map(tile).filter(Boolean);
-    return ps.length ? { tipo: 'lista', produtos: ps } : { tipo: 'nada', produtos: [] };
+    const ts = p.tiles || [], ps = [], falhas = [];
+    for (const x of ts) { const r = tile(x); if (r) ps.push(r); else if (falhas.length < 3) falhas.push(String(pid(x.href) ? x.t : 'sem-id ' + x.href).replace(/\s+/g, ' ').slice(0, 140)); }
+    return ps.length ? { tipo: 'lista', produtos: ps, falhas } : { tipo: 'nada', produtos: [], falhas };
   }
   return { ler, produto, tile };
 })();
