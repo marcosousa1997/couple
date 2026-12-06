@@ -273,7 +273,7 @@ async function capturar(token, req) {
       await sb.from('price_history').insert({ product_id: pr.id, preco: x.preco, pvpr: x.pvpr, promo: x.promo, lido_em: now });
     saved.push({ ...x, id: pr.id });
   }
-  if (r.tipo === 'lista') return txt(`Guardei ${saved.length} preços do Continente. Abre o produto que queres e volta a partilhar para o ligar à lista.`);
+  if (r.tipo === 'lista') return txt(`Guardei ${saved.length} preços do Continente (recebi ${(p.tiles || []).length} cartões da página). Abre o produto que queres e volta a partilhar para o ligar à lista.`);
   const eur = n => n.toFixed(2).replace('.', ',') + ' €', fresh = me.pending_at && Date.now() - Date.parse(me.pending_at) < 90 * 60000;
   const cnt = x => ({ id: x.ext_id, pid: x.id, name: x.nome, brand: x.marca || '', price: x.preco, old: x.pvpr && x.pvpr > x.preco ? x.pvpr : null, promo: x.promo || null,
     unit: x.unidade ? x.unidade.preco.toFixed(2).replace('.', ',') + '€/' + x.unidade.por : '', size: x.emb || '', img: x.imagem || '', url: x.url || '', until: x.valido_ate || null, at: now });
