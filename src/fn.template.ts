@@ -4,6 +4,8 @@
 //   GET  ?cal=<token>    -> calendário (.ics) para subscrever no iPhone
 //   POST ?run            -> envia as notificações em atraso (chamado pelo cron a cada minuto)
 //   POST ?test           -> notificação de teste para quem está com sessão iniciada
+//   POST ?precos         -> atualiza os preços que interessam e manda o aviso diário da lista (cron)
+//   GET  ?ref=<id>       -> atualiza já o preço de um produto (app)
 // Gerado a partir de src/ (não editar à mão no GitHub; está igual no painel do Supabase).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -365,6 +367,153 @@ async function continente(req, q) {
   return json({ items, sec: items.length ? PARSE.secOf(q, items[0].cat) : '' });
 }
 
+// ---- Preços: atualização diária (cron ?precos), a pedido (?ref=<id>) e avisos da lista ----
+const UA = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'Accept': 'text/html,*/*', 'Accept-Language': 'pt-PT,pt;q=0.9' };
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', euro: '€' };
+const deEnt = s => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENT[e.toLowerCase()] ?? m));
+async function lerProduto(url) {
+  const r = await fetch(url, { headers: UA });
+  if (!r.ok) return { erro: r.status };
+  const html = await r.text();
+  const ld = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m => { try { return JSON.stringify(JSON.parse(m[1].trim())); } catch (_) { return ''; } }).filter(Boolean).join('\n');
+  const text = deEnt(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const p = CNT.produto({ ld, text, url });
+  return p && p.preco != null ? p : { erro: 'sem preço' };
+}
+const cntFrom = (x, id, old) => ({ ...(old || {}), id: x.ext_id || (old || {}).id, pid: id, price: x.preco, old: x.pvpr && x.pvpr > x.preco ? x.pvpr : null, promo: x.promo || null,
+  unit: x.unidade ? x.unidade.preco.toFixed(2).replace('.', ',') + '€/' + x.unidade.por : (old || {}).unit || '', size: x.emb || (old || {}).size || '', until: x.valido_ate || null, at: new Date().toISOString() });
+// grava a leitura nova: produto, histórico (só se mudou), artigos da lista e favoritos ligados a ele
+async function aplicar(prod, x) {
+  const now = new Date().toISOString(), upd = { preco: x.preco, pvpr: x.pvpr, promo: x.promo, valido_ate: x.valido_ate, lido_em: now };
+  if (x.emb) upd.emb = x.emb; if (x.unidade) upd.unidade = x.unidade; if (x.imagem && !prod.imagem) upd.imagem = x.imagem;
+  await sb.from('products').update(upd).eq('id', prod.id);
+  const { data: last } = await sb.from('price_history').select('preco,pvpr,promo').eq('product_id', prod.id).order('lido_em', { ascending: false }).limit(1);
+  const l = last && last[0], mudou = !l || +l.preco !== x.preco || (l.pvpr == null ? null : +l.pvpr) !== x.pvpr;
+  if (mudou) await sb.from('price_history').insert({ product_id: prod.id, preco: x.preco, pvpr: x.pvpr, promo: x.promo, lido_em: now });
+  const { data: its } = await sb.from('items').select('id,kind,extra').eq('household_id', prod.household_id).in('kind', ['shop', 'list']).not('extra', 'is', null);
+  for (const it of its || []) {
+    const e = it.extra || {};
+    if (it.kind === 'shop' && e.cnt && (e.cnt.pid === prod.id || e.cnt.id === prod.ext_id)) {
+      if (e.cnt.price === x.preco && (e.cnt.old || null) === (x.pvpr && x.pvpr > x.preco ? x.pvpr : null)) continue;
+      await sb.from('items').update({ extra: { ...e, cnt: cntFrom(x, prod.id, e.cnt) } }).eq('id', it.id);
+    } else if (it.kind === 'list' && e.habit && Array.isArray(e.items) && e.items.some(y => y.c && (y.c.pid === prod.id || y.c.id === prod.ext_id) && y.c.price !== x.preco)) {
+      await sb.from('items').update({ extra: { ...e, items: e.items.map(y => y.c && (y.c.pid === prod.id || y.c.id === prod.ext_id) ? { ...y, c: cntFrom(x, prod.id, y.c) } : y) } }).eq('id', it.id);
+    }
+  }
+  return { mudou, promoNova: !!(x.promo && (!l || !l.promo)) };
+}
+// preço de um cabaz em cada dia, desde o dia mais antigo (mesmos artigos e quantidades, preços de cada dia)
+function cabaz(linhas, hist, desde, ate) {
+  const dias = [], DAY = 86400000;
+  for (let d = Math.floor(desde / DAY) * DAY; d <= ate; d += DAY) dias.push(d);
+  return dias.map(d => {
+    const fim = d + DAY; let t = 0;
+    for (const l of linhas) {
+      const h = (hist[l.pid] || []); let p = null;
+      for (const r of h) { if (Date.parse(r.lido_em) < fim) p = +r.preco; else break; }
+      if (p == null) p = h.length ? +h[0].preco : l.price;
+      t += p * l.q;
+    }
+    return { d, t: Math.round(t * 100) / 100 };
+  });
+}
+const qnS = q => { const m = String(q || '').match(/^(\d+(?:[.,]\d+)?)(?:\s*(?:un|uni|unid|unidades|x|pacotes?|latas?|garrafas?|embalagens?|caixas?|frascos?))?$/i); return m ? +m[1].replace(',', '.') : 1; };
+const eurS = n => n.toFixed(2).replace('.', ',') + ' €';
+async function precos() {
+  const t0 = Date.now(), DAY = 86400000, stale = new Date(t0 - 18 * 3600000).toISOString();
+  // produtos que interessam: lista aberta, favoritos e o que foi comprado nas últimas 6 semanas
+  const { data: its } = await sb.from('items').select('household_id,kind,done_at,extra').in('kind', ['shop', 'list']).not('extra', 'is', null);
+  const pids = new Set();
+  for (const it of its || []) {
+    const e = it.extra || {};
+    if (it.kind === 'shop' && e.cnt && e.cnt.pid) pids.add(e.cnt.pid);
+    if (it.kind === 'list' && e.habit) for (const y of e.items || []) if (y.c && y.c.pid) pids.add(y.c.pid);
+  }
+  const { data: tr } = await sb.from('trips').select('items').gte('at', new Date(t0 - 42 * DAY).toISOString());
+  for (const t of tr || []) for (const l of t.items || []) if (l.pid) pids.add(l.pid);
+  let feitos = 0, falhas = 0, restam = 0; const novas = {};
+  if (pids.size) {
+    const { data: ps } = await sb.from('products').select('id,household_id,ext_id,url,imagem,lido_em').in('id', [...pids]).lt('lido_em', stale).order('lido_em', { ascending: true }).limit(200);
+    restam = (ps || []).length;
+    for (const p of (ps || []).slice(0, 40)) {
+      if (Date.now() - t0 > 110000) break;
+      try {
+        const x = p.url ? await lerProduto(p.url) : { erro: 'sem endereço' };
+        if (x.erro) { falhas++; await sb.from('products').update({ lido_em: new Date().toISOString() }).eq('id', p.id); }
+        else { const r = await aplicar(p, x); feitos++; if (r.promoNova) (novas[p.household_id] = novas[p.household_id] || []).push(p.id); }
+      } catch (e) { falhas++; console.warn('preço', p.id, String(e)); }
+      restam--;
+      await new Promise(r => setTimeout(r, 400));
+    }
+  }
+  // promoções novas ficam guardadas até ao aviso do dia
+  for (const [hh, ids] of Object.entries(novas)) {
+    const { data: w } = await sb.from('list_watch').select('promos').eq('household_id', hh).maybeSingle();
+    await sb.from('list_watch').upsert({ household_id: hh, promos: [...new Set([...((w && w.promos) || []), ...ids])] });
+  }
+  const avisos = await avisosListas(restam);
+  return { feitos, falhas, restam, avisos };
+}
+async function avisosListas(restam) {
+  const now = Date.now(), p = REC.lp(now), hoje = ymdL(now), min = p.h * 60 + p.mi, DAY = 86400000;
+  if (min < 8 * 60 + 30 || (restam > 0 && min < 9 * 60 + 30)) return 0;      // depois das 8h30, com os preços já lidos
+  const v = await vapid();
+  const { data: mems } = await sb.from('members').select('user_id,household_id');
+  const hhs = [...new Set((mems || []).map(m => m.household_id))];
+  let n = 0;
+  for (const hh of hhs) {
+    const { data: w0 } = await sb.from('list_watch').select('*').eq('household_id', hh).maybeSingle();
+    if (w0 && w0.day === hoje) continue;
+    const { data: claimed } = await sb.from('list_watch').upsert({ household_id: hh, day: hoje, promos: (w0 && w0.promos) || [], notified_total: w0 ? w0.notified_total : null }).select('household_id');
+    if (!claimed) continue;
+    const partes = [];
+    const { data: its } = await sb.from('items').select('title,qty,created_at,extra,kind').eq('household_id', hh).in('kind', ['shop', 'list']).is('done_at', null);
+    const lista = (its || []).filter(i => i.kind === 'shop' && i.extra && i.extra.cnt && i.extra.cnt.pid && i.extra.cnt.price);
+    let notified = w0 ? w0.notified_total : null;
+    if (lista.length) {
+      const linhas = lista.map(i => ({ pid: i.extra.cnt.pid, q: qnS(i.qty), price: +i.extra.cnt.price }));
+      const { data: ph } = await sb.from('price_history').select('product_id,preco,lido_em').in('product_id', [...new Set(linhas.map(l => l.pid))]).order('lido_em', { ascending: true });
+      const hist = {}; for (const r of ph || []) (hist[r.product_id] = hist[r.product_id] || []).push(r);
+      const desde = Math.max(Math.min(...lista.map(i => Date.parse(i.created_at))), now - 30 * DAY);
+      const s = cabaz(linhas, hist, desde, now), hj = s[s.length - 1].t, ini = s[0].t, ant = s.slice(0, -1).map(x => x.t);
+      if (s.length > 1 && hj < Math.min(...ant) - 0.005 && ini - hj >= Math.max(1, ini * 0.03) && (notified == null || hj < notified - 0.5)) {
+        const d0 = REC.lp(s[0].d); partes.push(`Lista no valor mais baixo: ${eurS(hj)} (−${eurS(ini - hj)} desde ${d0.d}/${d0.m})`); notified = hj;
+      }
+      const amanha = ymdL(now + DAY), fim = lista.filter(i => String(i.extra.cnt.until || '').slice(0, 10) === amanha).length;
+      if (fim) partes.push(fim === 1 ? '1 promoção da lista acaba amanhã' : `${fim} promoções da lista acabam amanhã`);
+    } else notified = null;
+    const pr = (w0 && w0.promos) || [];
+    if (pr.length) {
+      const fav = new Set(); for (const i of its || []) if (i.kind === 'list' && i.extra && i.extra.habit) for (const y of i.extra.items || []) if (y.c && y.c.pid) fav.add(y.c.pid);
+      const { data: ps } = await sb.from('products').select('id,nome,promo').in('id', pr.filter(id => fav.has(id))).gt('promo', 0);
+      if (ps && ps.length) partes.push('Em promoção: ' + ps.slice(0, 3).map(x => `${x.nome.replace(/\s+Continente$/,'')} −${x.promo}%`).join(', ') + (ps.length > 3 ? ` e mais ${ps.length - 3}` : ''));
+    }
+    await sb.from('list_watch').update({ promos: [], notified_total: notified }).eq('household_id', hh);
+    if (!partes.length) continue;
+    const ids = (mems || []).filter(m => m.household_id === hh).map(m => m.user_id);
+    const { data: subs } = await sb.from('push_subs').select('endpoint,sub').in('user_id', ids);
+    for (const sx of subs || []) {
+      try { const st = await WEBPUSH.sendPush(sx.sub, { title: 'Compras', body: partes.join(' · '), tag: 'precos-' + hoje, id: '', kind: 'shop' }, v, SUBJECT, 8 * 3600);
+        if (st === 404 || st === 410) await sb.from('push_subs').delete().eq('endpoint', sx.endpoint); else if (st < 300) n++; } catch (e) { console.warn('aviso preços', e); }
+    }
+  }
+  return n;
+}
+async function refProduto(req, id) {
+  const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const { data, error } = await sb.auth.getUser(jwt);
+  if (error || !data.user) return json({ error: 'Sessão inválida' }, 401);
+  const { data: me } = await sb.from('members').select('household_id').eq('user_id', data.user.id).maybeSingle();
+  const { data: p } = await sb.from('products').select('*').eq('id', +id).eq('household_id', me && me.household_id).maybeSingle();
+  if (!p) return json({ error: 'Produto não encontrado' }, 404);
+  if (Date.now() - Date.parse(p.lido_em) < 6 * 3600000) return json({ product: p, fresh: true });
+  const x = p.url ? await lerProduto(p.url) : { erro: 'sem endereço' };
+  if (x.erro) return json({ product: p, error: 'O Continente não respondeu (' + x.erro + ')' });
+  await aplicar(p, x);
+  const { data: p2 } = await sb.from('products').select('*').eq('id', p.id).maybeSingle();
+  return json({ product: p2 });
+}
+
 async function test(req) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const { data, error } = await sb.auth.getUser(jwt);
@@ -390,6 +539,8 @@ Deno.serve(async req => {
     if (u.searchParams.has('cnt')) return await continente(req, u.searchParams.get('cnt'));
     if (u.searchParams.has('test') && req.method === 'POST') return await test(req);
     if (u.searchParams.has('run')) return json(await run());
+    if (u.searchParams.has('precos')) return json(await precos());
+    if (u.searchParams.has('ref')) return await refProduto(req, u.searchParams.get('ref'));
     return json({ ok: true, app: 'couple' });
   } catch (e) { console.error(e); return json({ error: String(e && e.message || e) }, 500); }
 });
