@@ -430,6 +430,14 @@ const CNT = (() => {
     return null;
   }
 
+  // Subcategoria: segundo nível do endereço (/supermercado/frutas-e-legumes/frutas/ -> «Frutas»)
+  function subUrl(u) {
+    const m = String(u || '').match(/^https:\/\/www\.continente\.pt\/supermercado\/[^/?#]+\/([^/?#]+)/);
+    if (!m) return null;
+    const t = decodeURIComponent(m[1]).replace(/-/g, ' ').trim();
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : null;
+  }
+
   function ler(p) {
     const pr = produto(p);
     if (pr) return { tipo: 'produto', produtos: [pr] };
@@ -437,7 +445,7 @@ const CNT = (() => {
     for (const x of ts) { const r = tile(x); if (r) ps.push(r); else if (falhas.length < 3) falhas.push(String(pid(x.href) ? x.t : 'sem-id ' + x.href).replace(/\s+/g, ' ').slice(0, 140)); }
     return ps.length ? { tipo: 'lista', produtos: ps, falhas } : { tipo: 'nada', produtos: [], falhas };
   }
-  return { ler, produto, tile, secUrl };
+  return { ler, produto, tile, secUrl, subUrl };
 })();
 
 
@@ -688,15 +696,19 @@ async function capturar(token, req) {
   if (!/^https:\/\/www\.continente\.pt\//.test(String(p.url || ''))) return txt('Abre uma página do Continente e volta a partilhar.', 400);
   const r = CNT.ler(p);
   if (!r.produtos.length) return txt('Não encontrei produtos nesta página.' + (r.falhas && r.falhas.length ? ' Não percebi: ' + r.falhas.join(' | ') : ''));
-  const now = new Date().toISOString(), saved = [], secUrl = CNT.secUrl(p.url);
-  let semSecao = false;
+  const now = new Date().toISOString(), saved = [], secUrl = CNT.secUrl(p.url), subUrl = CNT.subUrl(p.url);
+  let semSecao = false, semSub = false;
   for (const x of r.produtos) {
     const row = { household_id: me.household_id, loja: x.loja, ext_id: x.ext_id, nome: x.nome, marca: x.marca, emb: x.emb, imagem: x.imagem, url: x.url,
       preco: x.preco, pvpr: x.pvpr, promo: x.promo, unidade: x.unidade, valido_ate: x.valido_ate, online: x.online, lido_em: now };
     if (!row.marca) delete row.marca;
     if (r.tipo === 'lista' && secUrl && !semSecao) row.secao = secUrl;
+    if (r.tipo === 'lista' && subUrl && !semSub) row.subcat = subUrl;
     let { data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single();
-    if (error && row.secao && /secao/.test(error.message)) { semSecao = true; delete row.secao; ({ data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single()); }
+    for (let k = 0; k < 2 && error && /secao|subcat/.test(error.message); k++) {
+      if (/subcat/.test(error.message)) { semSub = true; delete row.subcat; } else { semSecao = true; delete row.secao; }
+      ({ data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single());
+    }
     if (error) return txt('Não consegui guardar: ' + error.message, 500);
     const { data: last } = await sb.from('price_history').select('preco,pvpr').eq('product_id', pr.id).order('lido_em', { ascending: false }).limit(1);
     if (!last || !last.length || +last[0].preco !== x.preco || (last[0].pvpr == null ? null : +last[0].pvpr) !== x.pvpr)

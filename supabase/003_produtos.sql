@@ -71,3 +71,6 @@ alter table public.products add column if not exists secao text;
 grant update (secao) on public.products to authenticated;
 drop policy if exists products_upd_secao on public.products;
 create policy products_upd_secao on public.products for update to authenticated using (household_id = public.my_household()) with check (household_id = public.my_household());
+
+-- Subcategoria do Continente (lida do endereço da página)
+alter table public.products add column if not exists subcat text;

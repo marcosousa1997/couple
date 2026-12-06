@@ -61,6 +61,14 @@ const CNT = (() => {
     return null;
   }
 
+  // Subcategoria: segundo nível do endereço (/supermercado/frutas-e-legumes/frutas/ -> «Frutas»)
+  function subUrl(u) {
+    const m = String(u || '').match(/^https:\/\/www\.continente\.pt\/supermercado\/[^/?#]+\/([^/?#]+)/);
+    if (!m) return null;
+    const t = decodeURIComponent(m[1]).replace(/-/g, ' ').trim();
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : null;
+  }
+
   function ler(p) {
     const pr = produto(p);
     if (pr) return { tipo: 'produto', produtos: [pr] };
@@ -68,5 +76,5 @@ const CNT = (() => {
     for (const x of ts) { const r = tile(x); if (r) ps.push(r); else if (falhas.length < 3) falhas.push(String(pid(x.href) ? x.t : 'sem-id ' + x.href).replace(/\s+/g, ' ').slice(0, 140)); }
     return ps.length ? { tipo: 'lista', produtos: ps, falhas } : { tipo: 'nada', produtos: [], falhas };
   }
-  return { ler, produto, tile, secUrl };
+  return { ler, produto, tile, secUrl, subUrl };
 })();
