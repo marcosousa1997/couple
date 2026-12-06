@@ -392,12 +392,15 @@ const CNT = (() => {
 
   // Cartão da página de resultados
   function tile(x) {
-    const t = String(x.t || '').replace(/\s+/g, ' '), id = pid(x.href);
+    const t = String(x.t || '').replace(/\s+/g, ' ').replace(/(\d)\s+,(\d{2})/g, '$1,$2'), id = pid(x.href);
     if (!id) return null;
     // 1) formato certo: termina no preço (com PVPR e preço por unidade opcionais)
     let m = t.match(/(?:PVPR\s*(\d[\d.]*,\d{2})\s*€\s+)?(\d+)\s*,(\d{2})\s*€(?:\s+\d+,\d{2}\s*€\s*\/\s*[A-Za-z]+)?\s*$/);
     let preco = null, pvpr = null;
-    if (m) { preco = parseFloat(m[2] + '.' + m[3]); pvpr = m[1] ? num(m[1]) : null; }
+    // artigos vendidos ao peso: '… 6,99€/kg 4,75€/un' -> o preço do artigo é o '€/un'
+    const w = t.match(/(?:PVPR\s*(\d[\d.]*,\d{2})\s*€\s+)?(\d+,\d{2})\s*€\s*\/\s*[A-Za-z]+\s+(\d+),(\d{2})\s*€\s*\/\s*un\s*$/i);
+    if (w) { preco = parseFloat(w[3] + '.' + w[4]); pvpr = w[1] ? num(w[1]) : null; }
+    else if (m) { preco = parseFloat(m[2] + '.' + m[3]); pvpr = m[1] ? num(m[1]) : null; }
     else {
       // 2) texto com ruído (selos, "Poupa", botões…): o preço é o último valor em € que não é "€/unidade" nem "PVPR"
       const sem = t.replace(/PVPR\s*\d[\d.]*,\d{2}\s*€/gi, ' ').replace(/(?:poupa|desconto|cashback|cartão)[^€]{0,20}\d+,\d{2}\s*€/gi, ' ');
