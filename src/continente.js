@@ -49,6 +49,18 @@ const CNT = (() => {
       promo: pvpr && pvpr > preco ? Math.round((1 - preco / pvpr) * 100) : null, unidade: un(t), valido_ate: null, online: false, imagem: small(x.img), url: x.href };
   }
 
+  // Secção a partir do endereço da página: /supermercado/<departamento>/<subcategoria>/…
+  const SEC_URL = [[/alimentacao-infantil|(^|\/)bebe(\/|$)/, 'Bebé'], [/congelad|gelados/, 'Congelados'], [/frutas|legumes/, 'Frutas e legumes'], [/talho|peixaria|carnes/, 'Talho e peixaria'],
+    [/padaria|pastelaria/, 'Padaria'], [/charcutaria|queijos/, 'Charcutaria'], [/laticinios|ovos|manteigas|cremes-culinarios/, 'Laticínios e ovos'], [/bebidas|garrafeira|cervejas|vinhos|aguas|sumos/, 'Bebidas'],
+    [/limpeza|lavandaria|papel-e-descartaveis/, 'Limpeza'], [/higiene|cuidado-pessoal|beleza|suplementos|nutricao|saude/, 'Higiene'], [/mercearia|chocolate|azeite|arroz|massa|conservas|molhos|batatas-fritas|aperitivos|compotas|cereais|bolachas|cafe|chas/, 'Mercearia'], [/animais/, 'Outros']];
+  function secUrl(u) {
+    const m = String(u || '').match(/^https:\/\/www\.continente\.pt\/supermercado\/([^?#]*)/);
+    if (!m) return null;
+    const path = m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (const [re, sec] of SEC_URL) if (re.test(path)) return sec;
+    return null;
+  }
+
   function ler(p) {
     const pr = produto(p);
     if (pr) return { tipo: 'produto', produtos: [pr] };
@@ -56,5 +68,5 @@ const CNT = (() => {
     for (const x of ts) { const r = tile(x); if (r) ps.push(r); else if (falhas.length < 3) falhas.push(String(pid(x.href) ? x.t : 'sem-id ' + x.href).replace(/\s+/g, ' ').slice(0, 140)); }
     return ps.length ? { tipo: 'lista', produtos: ps, falhas } : { tipo: 'nada', produtos: [], falhas };
   }
-  return { ler, produto, tile };
+  return { ler, produto, tile, secUrl };
 })();

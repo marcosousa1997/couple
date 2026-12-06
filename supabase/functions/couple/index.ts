@@ -418,6 +418,18 @@ const CNT = (() => {
       promo: pvpr && pvpr > preco ? Math.round((1 - preco / pvpr) * 100) : null, unidade: un(t), valido_ate: null, online: false, imagem: small(x.img), url: x.href };
   }
 
+  // Secção a partir do endereço da página: /supermercado/<departamento>/<subcategoria>/…
+  const SEC_URL = [[/alimentacao-infantil|(^|\/)bebe(\/|$)/, 'Bebé'], [/congelad|gelados/, 'Congelados'], [/frutas|legumes/, 'Frutas e legumes'], [/talho|peixaria|carnes/, 'Talho e peixaria'],
+    [/padaria|pastelaria/, 'Padaria'], [/charcutaria|queijos/, 'Charcutaria'], [/laticinios|ovos|manteigas|cremes-culinarios/, 'Laticínios e ovos'], [/bebidas|garrafeira|cervejas|vinhos|aguas|sumos/, 'Bebidas'],
+    [/limpeza|lavandaria|papel-e-descartaveis/, 'Limpeza'], [/higiene|cuidado-pessoal|beleza|suplementos|nutricao|saude/, 'Higiene'], [/mercearia|chocolate|azeite|arroz|massa|conservas|molhos|batatas-fritas|aperitivos|compotas|cereais|bolachas|cafe|chas/, 'Mercearia'], [/animais/, 'Outros']];
+  function secUrl(u) {
+    const m = String(u || '').match(/^https:\/\/www\.continente\.pt\/supermercado\/([^?#]*)/);
+    if (!m) return null;
+    const path = m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (const [re, sec] of SEC_URL) if (re.test(path)) return sec;
+    return null;
+  }
+
   function ler(p) {
     const pr = produto(p);
     if (pr) return { tipo: 'produto', produtos: [pr] };
@@ -425,7 +437,7 @@ const CNT = (() => {
     for (const x of ts) { const r = tile(x); if (r) ps.push(r); else if (falhas.length < 3) falhas.push(String(pid(x.href) ? x.t : 'sem-id ' + x.href).replace(/\s+/g, ' ').slice(0, 140)); }
     return ps.length ? { tipo: 'lista', produtos: ps, falhas } : { tipo: 'nada', produtos: [], falhas };
   }
-  return { ler, produto, tile };
+  return { ler, produto, tile, secUrl };
 })();
 
 
@@ -676,12 +688,15 @@ async function capturar(token, req) {
   if (!/^https:\/\/www\.continente\.pt\//.test(String(p.url || ''))) return txt('Abre uma página do Continente e volta a partilhar.', 400);
   const r = CNT.ler(p);
   if (!r.produtos.length) return txt('Não encontrei produtos nesta página.' + (r.falhas && r.falhas.length ? ' Não percebi: ' + r.falhas.join(' | ') : ''));
-  const now = new Date().toISOString(), saved = [];
+  const now = new Date().toISOString(), saved = [], secUrl = CNT.secUrl(p.url);
+  let semSecao = false;
   for (const x of r.produtos) {
     const row = { household_id: me.household_id, loja: x.loja, ext_id: x.ext_id, nome: x.nome, marca: x.marca, emb: x.emb, imagem: x.imagem, url: x.url,
       preco: x.preco, pvpr: x.pvpr, promo: x.promo, unidade: x.unidade, valido_ate: x.valido_ate, online: x.online, lido_em: now };
     if (!row.marca) delete row.marca;
-    const { data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single();
+    if (r.tipo === 'lista' && secUrl && !semSecao) row.secao = secUrl;
+    let { data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single();
+    if (error && row.secao && /secao/.test(error.message)) { semSecao = true; delete row.secao; ({ data: pr, error } = await sb.from('products').upsert(row, { onConflict: 'household_id,loja,ext_id' }).select('id,preco').single()); }
     if (error) return txt('Não consegui guardar: ' + error.message, 500);
     const { data: last } = await sb.from('price_history').select('preco,pvpr').eq('product_id', pr.id).order('lido_em', { ascending: false }).limit(1);
     if (!last || !last.length || +last[0].preco !== x.preco || (last[0].pvpr == null ? null : +last[0].pvpr) !== x.pvpr)
