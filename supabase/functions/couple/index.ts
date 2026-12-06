@@ -405,8 +405,9 @@ const CNT = (() => {
       // 2) texto com ruído (selos, "Poupa", botões…): o preço é o último valor em € que não é "€/unidade" nem "PVPR"
       const sem = t.replace(/PVPR\s*\d[\d.]*,\d{2}\s*€/gi, ' ').replace(/(?:poupa|desconto|cashback|cartão)[^€]{0,20}\d+,\d{2}\s*€/gi, ' ');
       const ps = [...sem.matchAll(/(\d+)\s*,(\d{2})\s*€(?!\s*\/)/g)];
-      if (!ps.length) return null;
-      const l = ps[ps.length - 1]; preco = parseFloat(l[1] + '.' + l[2]);
+      const kg = t.match(/(\d+),(\d{2})\s*€\s*\/\s*[A-Za-z]+\s*$/);
+      if (!ps.length && !kg) return null;
+      const l = ps.length ? ps[ps.length - 1] : kg; preco = parseFloat(l[1] + '.' + l[2]);
       const pv = t.match(/PVPR\s*(\d[\d.]*,\d{2})\s*€/i); pvpr = pv ? num(pv[1]) : null;
     }
     return { loja: 'continente', ext_id: id, nome: x.n, marca: null, emb: (t.match(EMB) || [])[1] || null, preco, pvpr,
