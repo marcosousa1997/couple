@@ -160,7 +160,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .cad.on{background:var(--acc);color:var(--onacc)}.cad b{min-width:16px;text-align:center;font-size:14px}
 .cad.grow.on{animation:cgrow .3s cubic-bezier(.2,.8,.2,1)}@keyframes cgrow{from{max-width:34px}to{max-width:120px}}
 .cad b.pop{animation:cpop .3s}@keyframes cpop{50%{transform:scale(1.35)}}
-.crail{position:fixed;right:4px;top:50%;transform:translateY(-30%);display:flex;flex-direction:column;z-index:11;background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:12px;padding:4px 0}.crail button{border:0;background:none;color:var(--mute);font:inherit;font-size:10px;font-weight:600;padding:1px 6px;cursor:pointer}
+.crail{position:fixed;right:0;top:50%;transform:translateY(-30%);display:flex;flex-direction:column;z-index:11;background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:12px;padding:4px 0}.crail button{border:0;background:none;color:var(--mute);font:inherit;font-size:10px;font-weight:600;padding:1px 4px;min-width:18px;cursor:pointer}.cview.rl .crw,.cview.rl .clet{margin-right:14px}
 #cdx{position:fixed;inset:0;z-index:20}.cdim{position:absolute;inset:0;background:rgba(10,12,11,.45);opacity:0;transition:opacity .3s}
 .cdp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:720px;max-height:90dvh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.2,1);overscroll-behavior:contain}
 #cdx.on .cdim{opacity:1}#cdx.on .cdp{transform:none}
@@ -609,7 +609,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.1.1';
+const VERSION='4.1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -786,7 +786,7 @@ function catRows(q){
   const title=v||(n?'Pesquisa':fl.has('fav')?'Favoritos':fl.has('promo')?'Promoções':fl.has('lista')?'Na lista':'Produtos');
   const lets=so==='az'?[...new Set(rows.map(L))]:[];
   const chips=`<div class="hchips">${subs.length>1?`<button class="hc${sub?'':' on'}" data-act="catsub" data-s="">Tudo · ${rows.length+(sub?0:0)}</button>${subs.map(k=>`<button class="hc${sub===k?' on':''}" data-act="catsub" data-s="${esc(k)}">${esc(k)}</button>`).join('')}`:''}${v||n?cp('promo','Promo','tag'):''}${!v?cp('fav','Favoritos','star'):''}${!v&&!n?cp('lista','Na lista','cart'):''}</div>`;
-  return `<div class="cview${S.catAnim?' '+S.catAnim:''}"><div class="chd"><button class="ib2" data-act="catback" aria-label="Voltar">${I('chev').replace('<svg class="ic"','<svg class="ic" style="transform:rotate(90deg)"')}</button><h3>${esc(title)}</h3><span class="seg"><button class="${so==='az'?'on':''}" data-act="cats" data-s="az">A–Z</button><button class="${so==='preco'?'on':''}" data-act="cats" data-s="preco">Preço</button><button class="${so==='rec'?'on':''}" data-act="cats" data-s="rec">Novos</button></span></div>${chips}<div class="hg clab" style="margin-top:10px">${rows.length} ${rows.length===1?'produto':'produtos'}</div>${body||'<p class="note" style="margin-top:14px">Nada com estes filtros.</p>'}${rows.length>lim?`<button class="sbtn catmore" data-act="catmore">Mostrar mais (${rows.length-lim})</button>`:''}${lets.length>4?`<nav class="crail">${lets.map(l=>`<button data-act="catjump" data-s="${l}">${l}</button>`).join('')}</nav>`:''}</div>`;
+  return `<div class="cview${S.catAnim?' '+S.catAnim:''}${lets.length>4?' rl':''}"><div class="chd"><button class="ib2" data-act="catback" aria-label="Voltar">${I('chev').replace('<svg class="ic"','<svg class="ic" style="transform:rotate(90deg)"')}</button><h3>${esc(title)}</h3><span class="seg"><button class="${so==='az'?'on':''}" data-act="cats" data-s="az">A–Z</button><button class="${so==='preco'?'on':''}" data-act="cats" data-s="preco">Preço</button><button class="${so==='rec'?'on':''}" data-act="cats" data-s="rec">Novos</button></span></div>${chips}<div class="hg clab" style="margin-top:10px">${rows.length} ${rows.length===1?'produto':'produtos'}</div>${body||'<p class="note" style="margin-top:14px">Nada com estes filtros.</p>'}${rows.length>lim?`<button class="sbtn catmore" data-act="catmore">Mostrar mais (${rows.length-lim})</button>`:''}${lets.length>4?`<nav class="crail">${lets.map(l=>`<button data-act="catjump" data-s="${l}">${l}</button>`).join('')}</nav>`:''}</div>`;
 }
 function catDetail(i){
   const r=(S.cat||[])[i];if(!r)return catDetClose();const I=k=>IC[k].replace('<svg','<svg class="ic"'),sec=catSec(r),fav=catFav(r),it=catItem(r);
