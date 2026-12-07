@@ -63,11 +63,12 @@ async function pings(v, now) {
     if (!it || it.private) continue;
     const who = nameOf(r.from_user), mine = it.assignee === r.to_user;
     const head = { task: mine ? `${who} deu-te uma tarefa` : `${who} juntou uma tarefa`, reminder: mine ? `${who} criou-te um lembrete` : `${who} criou um lembrete`, event: `${who} marcou um evento`, shop: `${who} juntou às compras` }[it.kind] || who;
+    const nudge = it.extra && it.extra.nudge && it.extra.nudge === it.extra.ping;
     const at = it.at ? Date.parse(it.at) : null;
     const body = it.title + (at ? ' · ' + when(it.kind === 'reminder' ? (it.snooze_until ? Date.parse(it.snooze_until) : at) : at, it.all_day, now).replace(/^Hoje/, 'hoje').replace(/^Amanhã/, 'amanhã') : '');
     const { data: subs } = await sb.from('push_subs').select('endpoint,sub').eq('user_id', r.to_user);
     for (const s of subs || []) {
-      try { const st = await WEBPUSH.sendPush(s.sub, { title: head, body, tag: 'ping:' + it.id, id: it.id, kind: it.kind }, v, SUBJECT, 6 * 3600);
+      try { const st = await WEBPUSH.sendPush(s.sub, { title: nudge ? `${who} lembra-te` : head, body, tag: 'ping:' + it.id, id: it.id, kind: it.kind }, v, SUBJECT, 6 * 3600);
         if (st === 404 || st === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint); else if (st < 300) sent++; } catch (e) { console.warn('ping', e); }
     }
   }
@@ -242,7 +243,7 @@ async function addFromText(token, req) {
     if (!added.length) return txt('Não percebi o que juntar às compras.');
     return txt(`Juntei às compras: ${added.join(', ')}.`);
   }
-  const it = { id: rid(), household_id: me.household_id, created_by: me.user_id, kind: r.kind, title: r.title, at: r.at ? new Date(r.at).toISOString() : null, all_day: !!r.all_day, rep: r.rep, alerts: r.alerts,
+  const it = { id: rid(), household_id: me.household_id, created_by: me.user_id, kind: r.kind, title: r.title, at: r.at ? new Date(r.at).toISOString() : null, all_day: !!r.all_day, rep: r.rep, alerts: r.alerts, location: r.loc || '',
     private: r.who === 'priv', assignee: r.who === 'priv' ? me.user_id : r.who === 'both' ? null : r.who, nag: 0 };
   if (it.assignee && it.assignee !== me.user_id) it.extra = { ping: new Date().toISOString() };
   const na = REC.nextAlert(it, now); it.next_alert_at = na ? new Date(na).toISOString() : null;
@@ -250,7 +251,7 @@ async function addFromText(token, req) {
   if (error) return txt('Não consegui guardar: ' + error.message, 500);
   const k = { event: 'Evento', reminder: 'Lembrete', task: 'Tarefa' }[r.kind];
   const para = it.private ? ' (privado)' : it.assignee && it.assignee !== me.user_id ? ' para ' + nameOf(it.assignee) : !it.assignee && r.kind !== 'event' ? ' para os dois' : '';
-  return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}. Feito.`);
+  return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}${r.loc ? ', em ' + r.loc : ''}. Feito.${r.warn ? ' Atenção: ' + r.warn + ' Corrige na app.' : ''}`);
 }
 
 
@@ -395,7 +396,9 @@ async function aplicar(prod, x) {
     const e = it.extra || {};
     if (it.kind === 'shop' && e.cnt && (e.cnt.pid === prod.id || e.cnt.id === prod.ext_id)) {
       if (e.cnt.price === x.preco && (e.cnt.old || null) === (x.pvpr && x.pvpr > x.preco ? x.pvpr : null)) continue;
-      await sb.from('items').update({ extra: { ...e, cnt: cntFrom(x, prod.id, e.cnt) } }).eq('id', it.id);
+      const nc = cntFrom(x, prod.id, e.cnt);
+      const { error: re } = await sb.rpc('set_item_cnt', { p_id: it.id, p_cnt: nc });   // só mexe em extra.cnt
+      if (re) await sb.from('items').update({ extra: { ...e, cnt: nc } }).eq('id', it.id);
     } else if (it.kind === 'list' && e.habit && Array.isArray(e.items) && e.items.some(y => y.c && (y.c.pid === prod.id || y.c.id === prod.ext_id) && y.c.price !== x.preco)) {
       await sb.from('items').update({ extra: { ...e, items: e.items.map(y => y.c && (y.c.pid === prod.id || y.c.id === prod.ext_id) ? { ...y, c: cntFrom(x, prod.id, y.c) } : y) } }).eq('id', it.id);
     }
@@ -538,8 +541,10 @@ Deno.serve(async req => {
     if (u.searchParams.has('cap') && req.method === 'POST') return await capturar(u.searchParams.get('cap'), req);
     if (u.searchParams.has('cnt')) return await continente(req, u.searchParams.get('cnt'));
     if (u.searchParams.has('test') && req.method === 'POST') return await test(req);
-    if (u.searchParams.has('run')) return json(await run());
-    if (u.searchParams.has('precos')) return json(await precos());
+    // pedidos do agendador: se houver CRON_SECRET nos segredos da função, só passam com o mesmo valor no cabeçalho x-cron
+    const cronOk = () => { const k = Deno.env.get('CRON_SECRET'); return !k || req.headers.get('x-cron') === k; };
+    if (u.searchParams.has('run')) return cronOk() ? json(await run()) : json({ error: 'não autorizado' }, 401);
+    if (u.searchParams.has('precos')) return cronOk() ? json(await precos()) : json({ error: 'não autorizado' }, 401);
     if (u.searchParams.has('ref')) return await refProduto(req, u.searchParams.get('ref'));
     return json({ ok: true, app: 'couple' });
   } catch (e) { console.error(e); return json({ error: String(e && e.message || e) }, 500); }

@@ -21,6 +21,7 @@ function addDays(ms, n) { const p = lp(ms); return lt(p.y, p.m, p.d + n, p.h, p.
 // k-ésima ocorrência a partir do início (k >= 0); meses curtos ficam no último dia
 function nth(start, rep, k) {
   const p = lp(start), n = Math.max(1, rep.n | 0 || 1);
+  if (rep.f === 'h') return start + k * n * 3600000;
   if (rep.f === 'd') return lt(p.y, p.m, p.d + k * n, p.h, p.mi);
   if (rep.f === 'm' || rep.f === 'y') {
     const tot = p.m - 1 + (rep.f === 'm' ? k * n : k * n * 12), y = p.y + Math.floor(tot / 12), m = (tot % 12) + 1;
@@ -52,6 +53,7 @@ function occ(item, from, to, max = 200) {
   }
   let k = 0;
   if (rep.f === 'd' && from > start) k = Math.max(0, Math.floor((from - start) / (DAY * n)) - 1);
+  if (rep.f === 'h' && from > start) k = Math.max(0, Math.floor((from - start) / (3600000 * n)) - 1);
   for (let guard = 0; guard < 5000 && out.length < max; guard++, k++) {
     const t = nth(start, rep, k);
     if (t >= to || t > until) break;

@@ -79,12 +79,12 @@ function parseText(input, ctx) {
     while ((m = g.exec(N))) { if (!mask.slice(m.index, m.index + m[0].length).some(Boolean)) { if (rm) cut(m.index, m[0].length); return m; } if (!m[0].length) g.lastIndex++; }
     return null;
   };
-  const R = { kind: null, title: '', at: null, all_day: false, rep: null, who: null, items: null, alerts: null };
+  const R = { kind: null, title: '', at: null, all_day: false, rep: null, who: null, items: null, alerts: null, loc: null, warn: null };
 
   // --- compras ---
   const shopRe = /(?:^|\s)(?:(?:a|à|na|nas|para a|para as|as|às|pra|para)\s+)?(?:lista (?:de |das )?compras|compras)\b\s*:?/;
   const shopVerb = /^(?:por favor\s+)?(?:acrescenta|acrescentar|adiciona|adicionar|junta|juntar|poe|por|coloca|colocar|mete|meter|precisamos de|falta|faltam|compra|comprar)\b/;
-  const hasDateWords = /\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d|as \d|\d+h|daqui a)\b/.test(N);
+  const hasDateWords = /\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d+|as \d+|\d+h|daqui a|ate)\b/.test(N);
   if (shopRe.test(N) || (/^(?:comprar|compra)\b/.test(N) && !hasDateWords)) {
     let t = N.replace(shopRe, ' ').replace(shopVerb, ' ');
     const ss = src.slice(0); // títulos a partir do original (com acentos)
@@ -97,6 +97,16 @@ function parseText(input, ctx) {
     return R;
   }
 
+  // «6 ovos», «manteiga, pão e leite»: lista de produtos sem verbo
+  if (!hasDateWords && !/^(?:lembra|avisa|tarefa|tenho|temos|preciso|precisamos|evento|marca)/.test(N)) {
+    const parts = src.split(/\s*[,;]\s*|\s+e\s+/i).map(x => x.trim()).filter(Boolean);
+    const prod = x => secOf(parseShop(x).title) !== 'Outros';
+    const verb = w => /^[a-z]+(ar|er|ir|or)$/.test(w) && !/^(?:acucar|bolachar|cha)$/.test(w);
+    const one = parts.length === 1 && N.trim().split(' ').length <= 3 && !verb(N.trim().split(' ')[0]);
+    if (((/^\d+\s+\S/.test(N) || one) && parts.length === 1 && prod(parts[0])) || (parts.length >= 2 && parts.every(prod))) {
+      R.kind = 'shop'; R.items = parts.map(parseShop).filter(x => x.title); R.title = R.items.map(x => x.title).join(', '); return R;
+    }
+  }
   // --- tipo e pessoa pelo início da frase ---
   const nameRe = mems.filter(m => m.name).map(m => [m.user_id, _norm(m.name).trim().split(' ')[0]]).filter(x => x[1]);
   const whoByName = nm => { const x = nameRe.find(([, n]) => n === nm); return x ? x[0] : null; };
@@ -106,10 +116,11 @@ function parseText(input, ctx) {
   || take(/^(?:lembra-?\s?nos|lembrar-?nos)\s+(?:de |que )?/, () => { R.kind = 'reminder'; R.who = 'both'; })
   || take(/^(?:lembra-?\s?me|lembrar-?me|lembrete:?|avisa-?\s?me|lembra|lembrar)\s+(?:de |que |para )?/, () => { R.kind = 'reminder'; R.who = me; })
   || take(/^tarefa:?\s*/, () => { R.kind = 'task'; })
-  || take(/^(?:tenho de|tenho que|preciso de)\s+/, () => { R.kind = 'task'; R.who = me; })
+  || take(/^(?:eu\s+)?(?:tenho de|tenho que|preciso de)\s+/, () => { R.kind = 'task'; R.who = me; })
   || take(/^(?:temos de|temos que|precisamos de|e preciso|e necessario)\s+/, () => { R.kind = 'task'; R.who = 'both'; })
   || take(/^(?:a |o )?([a-z]+)\s+(?:tem de|tem que|precisa de)\s+/, x => { const u = whoByName(x[1]); if (!u) return false; R.kind = 'task'; R.who = u; });
-  if ((m = find(/^(?:evento:?|marcar|marca|agenda|agendar)\s+/))) R.kind = 'event';
+  if ((m = find(/^(?:evento:?|agenda|agendar)\s+/))) R.kind = 'event';
+  const marcar = !R.kind && /^marca(?:r)?\s/.test(N);   // «marcar o dentista» é tarefa; com hora passa a evento
 
   // pessoa em qualquer parte
   if ((m = find(/\s(?:so |apenas )?para mim\b|\s(?:e )?privado\b/))) R.who = /privado|so |apenas /.test(m[0]) ? 'priv' : me;
@@ -124,6 +135,11 @@ function parseText(input, ctx) {
     }
   }
 
+  // --- aviso ---
+  if ((m = find(/\s(?:e\s+)?(?:avisa(?:-?\s?me|-?\s?nos)?|avisar|lembra(?:-?\s?me)?)\s+(\d+|um|uma|duas|dois|tres|meia)\s*(minutos?|min|horas?|h|dias?|semanas?)\s+antes\b/))) {
+    const k = m[1] === 'meia' ? 0.5 : (+m[1] || PNUM[m[1]] || 1), u = m[2];
+    R.alerts = [Math.round(u.startsWith('mi') ? k : u.startsWith('h') ? k * 60 : u.startsWith('d') ? k * 1440 : k * 10080)];
+  } else if ((m = find(/\s(?:sem aviso|sem avisos|nao avises|nao me avises)\b/))) R.alerts = [];
   // --- repetição ---
   const wdName = w => PWD[w.replace(/s$/, '').replace(/-feira$/, '')];
   if ((m = find(/\b(?:todos os dias|diariamente|todos os dias uteis|dias uteis)\b/))) R.rep = /uteis/.test(m[0]) ? { f: 'w', n: 1, wd: [1, 2, 3, 4, 5] } : { f: 'd', n: 1 };
@@ -133,8 +149,14 @@ function parseText(input, ctx) {
   else if ((m = find(/\b(?:todas as semanas|semanalmente|toda a semana)\b/))) R.rep = { f: 'w', n: 1 };
   else if ((m = find(/\b(?:todos os meses|mensalmente|todo o mes)\b/))) R.rep = { f: 'm', n: 1 };
   else if ((m = find(/\b(?:todos os anos|anualmente|todo o ano)\b/))) R.rep = { f: 'y', n: 1 };
-  else if ((m = find(/\b(?:de (\d+|duas|dois|tres|quatro|quinze) em \1|a cada (\d+|duas|dois|tres|quatro|quinze))\s+(dias|semanas|meses|anos)\b/))) {
-    const nn = m[1] || m[2]; R.rep = { f: { dias: 'd', semanas: 'w', meses: 'm', anos: 'y' }[m[3]], n: +nn || PNUM[nn] || 1 };
+  else if ((m = find(/\b(?:de (\d+|duas|dois|tres|quatro|seis|oito|doze|quinze) em \1|a cada (\d+|duas|dois|tres|quatro|seis|oito|doze|quinze))\s+(horas|dias|semanas|meses|anos)\b/))) {
+    const nn = m[1] || m[2]; R.rep = { f: { horas: 'h', dias: 'd', semanas: 'w', meses: 'm', anos: 'y' }[m[3]], n: +nn || PNUM[nn] || 1 };
+  }
+  else if ((m = find(/\b(?:de hora a hora|a cada hora)\b/))) R.rep = { f: 'h', n: 1 };
+  // «segunda, quarta e sexta» sem «todas as»: repete nesses dias
+  else if ((m = find(/\b((?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:(?:,\s*|\s+e\s+|\s+)(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?)+)\b/))) {
+    const ws = m[1].split(/,\s*|\s+e\s+|\s+/).map(x => PWD[x.replace(/-feira$/, '')]).filter(x => x !== undefined);
+    if (new Set(ws).size >= 2) R.rep = { f: 'w', n: 1, wd: [...new Set(ws)].sort() }; else { for (let k = m.index; k < m.index + m[0].length; k++) mask[k] = false; }
   }
 
   // --- data ---
@@ -150,7 +172,8 @@ function parseText(input, ctx) {
   if ((m = find(/\b(?:depois de amanha)\b/))) plus(2);
   else if ((m = find(/\b(?:amanha)\b/))) plus(1);
   else if ((m = find(/\b(?:hoje|esta noite|logo a noite|esta tarde|logo)\b/))) { plus(0); if (/noite/.test(m[0])) time = time || [21, 0]; if (/tarde/.test(m[0])) time = time || [15, 0]; }
-  if (!day && (m = find(/\b(?:(?:n[oa]|est[ea]|n[oa] proxim[oa]|proxim[oa])\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:\s+que vem)?\b/))) {
+  if (!day && (m = find(/\b(?:(?:n[oa]|est[ea]|n[oa] proxim[oa]|proxim[oa]|ate (?:a |ao )?(?:proxim[oa] )?)\s*)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:\s+que vem)?\b/))) {
+    if (/^ate/.test(m[0].trim())) R.deadline = true;
     const wd = PWD[m[1]]; let k = (wd - t0.wd + 7) % 7; if (k === 0) k = 7; plus(k);
   }
   if (!day && (m = find(/\b(?:n[oa] |est[ea] )?(?:proximo )?fim de semana\b/))) { const k = (6 - t0.wd + 7) % 7; plus(k === 0 && t0.h >= 18 ? 7 : k); }
@@ -159,11 +182,14 @@ function parseText(input, ctx) {
   if (!day && (m = find(new RegExp('\\b(?:(?:n?o |para o |a |em |ate )?dia\\s+)?(\\d{1,2})(?:\\s+de\\s+(' + PMES.join('|') + ')|/(\\d{1,2}))(?:(?:\\s+de\\s+|/)(\\d{4}))?\\b')))) {
     const d = +m[1], mo = m[2] ? PMES.indexOf(m[2]) + 1 : +m[3]; let y = m[4] ? +m[4] : t0.y;
     if (!m[4] && (mo < t0.m || (mo === t0.m && d < t0.d))) y++;
-    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) setDay(y, mo, d);
+    if (/^\s*ate/.test(m[0])) R.deadline = true;
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= REC.dim(y, mo)) setDay(y, mo, d);
+    else if (mo >= 1 && mo <= 12) R.warn = `O dia ${d} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][mo - 1]}${mo === 2 ? ' de ' + y : ''} não existe.`;
   }
-  if (!day && (m = find(/\b(?:n?o |para o |a |ate )?dia\s+(\d{1,2})\b/))) {
+  if (!day && (m = find(/\b(?:n?o |para o |a |ate (?:ao )?)?dia\s+(\d{1,2})\b/))) {
+    if (/^\s*ate/.test(m[0])) R.deadline = true;
     const d = +m[1]; let y = t0.y, mo = t0.m; if (d < t0.d) { mo++; if (mo > 12) { mo = 1; y++; } }
-    if (d >= 1 && d <= 31) setDay(y, mo, d);
+    if (d >= 1 && d <= REC.dim(y, mo)) setDay(y, mo, d); else R.warn = `O dia ${d} não existe nesse mês.`;
   }
   // --- hora ---
   if ((m = find(/\b(?:a |ao |pelo )?meio[- ]dia(?: e meia)?\b/))) time = [12, /meia/.test(m[0]) ? 30 : 0];
@@ -172,15 +198,23 @@ function parseText(input, ctx) {
     let h = +m[1], mi = m[2] ? +m[2] : 0; const extra = m[3] && !/^da /.test(m[3]) ? m[3] : null, per = (m[4] || (m[3] && /^da /.test(m[3]) ? m[3] : '') || '');
     if (extra) mi = /meia|trinta/.test(extra) ? 30 : 15;
     if (/tarde|noite/.test(per) && h < 12) h += 12;
-    if (h <= 23 && mi <= 59) time = [h, mi];
+    if (h <= 23 && mi <= 59) time = [h, mi]; else R.warn = `A hora ${h}:${String(mi).padStart(2, '0')} não existe.`;
   }
   else if ((m = find(/\b(?:de manha|pela manha|ao almoco|a hora de almoco|a tarde|ao fim da tarde|ao final da tarde|a noite|ao jantar|a hora de jantar|ao pequeno almoco)\b/, false))) {
     const k = m[0]; time = /pequeno/.test(k) ? [8, 30] : /manha/.test(k) ? [9, 0] : /almoco/.test(k) ? [13, 0] : /fim da tarde|final da tarde/.test(k) ? [18, 0] : /tarde/.test(k) ? [15, 0] : /jantar/.test(k) ? [20, 0] : [21, 0];
     cut(m.index, m[0].length);
   }
 
+  // --- local: «em casa da Ana», «no restaurante», «na escola» ---
+  const LOCW = 'restaurante|cafe|hospital|centro de saude|centro|clinica|escola|colegio|creche|ginasio|piscina|igreja|parque|praia|shopping|cinema|teatro|estadio|aeroporto|estacao|biblioteca|pavilhao|camara|junta|loja|farmacia|escritorio|trabalho';
+  if ((m = find(/\s(em casa d[aoe]s?\s+[a-z]+(?:\s+e\s+d[aoe]s?\s+[a-z]+)?)\b/, false)) || (m = find(new RegExp('\\s(?:n[oa]s?|em)\\s+((?:' + LOCW + ')(?:\\s+d[aoe]s?\\s+[a-z]+)?)\\b'), false))) {
+    const st = m.index + m[0].indexOf(m[1]); R.loc = _cap(src.slice(st, st + m[1].length).replace(/^em\s+/i, '')); cut(m.index, m[0].length);
+  }
   // --- tipo por defeito ---
   const evWord = new RegExp('\\b(' + EVW + ')').test(N);
+  if (!R.kind && marcar) R.kind = time ? 'event' : 'task';
+  if (!R.kind && R.deadline && !time) R.kind = 'task';
+  if (!R.kind && R.rep && R.rep.f === 'h') R.kind = 'reminder';
   if (!R.kind) R.kind = evWord ? 'event' : (time || rel) ? 'reminder' : 'task';
   if (R.kind === 'reminder' && !R.who) R.who = me;
   if (!R.who) R.who = 'both';
@@ -205,12 +239,13 @@ function parseText(input, ctx) {
   // --- título ---
   let title = ''; for (let k = 0; k < src.length; k++) title += mask[k] ? ' ' : src[k];
   title = title.replace(/\s+/g, ' ').trim()
-    .replace(/^(?:de|que|para|:|-|,)\s+/i, '').replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '')
+    .replace(/^(?:de|que|para|:|-|,)\s+/i, '').replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|até|ate|,|-)$/i, '')
     .replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '').replace(/^[,:;\-\s]+|[,:;\-\s.!?]+$/g, '').trim();
+  if (marcar && R.kind === 'event') title = title.replace(/^marca(?:r)?\s+/i, '');
   R.title = _cap(title) || 'Sem título';
   // aniversário sem hora: dia todo e todos os anos
   if (R.kind === 'event' && R.all_day && /^aniversario\b/.test(_norm(R.title).trim()) && !R.rep) R.rep = { f: 'y', n: 1 };
-  R.alerts = R.kind === 'event' ? (R.all_day ? [0, 1440] : [1440, 60]) : R.kind === 'task' ? (R.at ? [0] : []) : [0];
+  if (R.alerts === null) R.alerts = R.kind === 'event' ? (R.all_day ? [0, 1440] : [1440, 60]) : R.kind === 'task' ? (R.at ? [0] : []) : [0];
   return R;
 }
 const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };

@@ -32,6 +32,7 @@ function addDays(ms, n) { const p = lp(ms); return lt(p.y, p.m, p.d + n, p.h, p.
 // k-ésima ocorrência a partir do início (k >= 0); meses curtos ficam no último dia
 function nth(start, rep, k) {
   const p = lp(start), n = Math.max(1, rep.n | 0 || 1);
+  if (rep.f === 'h') return start + k * n * 3600000;
   if (rep.f === 'd') return lt(p.y, p.m, p.d + k * n, p.h, p.mi);
   if (rep.f === 'm' || rep.f === 'y') {
     const tot = p.m - 1 + (rep.f === 'm' ? k * n : k * n * 12), y = p.y + Math.floor(tot / 12), m = (tot % 12) + 1;
@@ -63,6 +64,7 @@ function occ(item, from, to, max = 200) {
   }
   let k = 0;
   if (rep.f === 'd' && from > start) k = Math.max(0, Math.floor((from - start) / (DAY * n)) - 1);
+  if (rep.f === 'h' && from > start) k = Math.max(0, Math.floor((from - start) / (3600000 * n)) - 1);
   for (let guard = 0; guard < 5000 && out.length < max; guard++, k++) {
     const t = nth(start, rep, k);
     if (t >= to || t > until) break;
@@ -233,12 +235,12 @@ function parseText(input, ctx) {
     while ((m = g.exec(N))) { if (!mask.slice(m.index, m.index + m[0].length).some(Boolean)) { if (rm) cut(m.index, m[0].length); return m; } if (!m[0].length) g.lastIndex++; }
     return null;
   };
-  const R = { kind: null, title: '', at: null, all_day: false, rep: null, who: null, items: null, alerts: null };
+  const R = { kind: null, title: '', at: null, all_day: false, rep: null, who: null, items: null, alerts: null, loc: null, warn: null };
 
   // --- compras ---
   const shopRe = /(?:^|\s)(?:(?:a|à|na|nas|para a|para as|as|às|pra|para)\s+)?(?:lista (?:de |das )?compras|compras)\b\s*:?/;
   const shopVerb = /^(?:por favor\s+)?(?:acrescenta|acrescentar|adiciona|adicionar|junta|juntar|poe|por|coloca|colocar|mete|meter|precisamos de|falta|faltam|compra|comprar)\b/;
-  const hasDateWords = /\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d|as \d|\d+h|daqui a)\b/.test(N);
+  const hasDateWords = /\b(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d+|as \d+|\d+h|daqui a|ate)\b/.test(N);
   if (shopRe.test(N) || (/^(?:comprar|compra)\b/.test(N) && !hasDateWords)) {
     let t = N.replace(shopRe, ' ').replace(shopVerb, ' ');
     const ss = src.slice(0); // títulos a partir do original (com acentos)
@@ -251,6 +253,16 @@ function parseText(input, ctx) {
     return R;
   }
 
+  // «6 ovos», «manteiga, pão e leite»: lista de produtos sem verbo
+  if (!hasDateWords && !/^(?:lembra|avisa|tarefa|tenho|temos|preciso|precisamos|evento|marca)/.test(N)) {
+    const parts = src.split(/\s*[,;]\s*|\s+e\s+/i).map(x => x.trim()).filter(Boolean);
+    const prod = x => secOf(parseShop(x).title) !== 'Outros';
+    const verb = w => /^[a-z]+(ar|er|ir|or)$/.test(w) && !/^(?:acucar|bolachar|cha)$/.test(w);
+    const one = parts.length === 1 && N.trim().split(' ').length <= 3 && !verb(N.trim().split(' ')[0]);
+    if (((/^\d+\s+\S/.test(N) || one) && parts.length === 1 && prod(parts[0])) || (parts.length >= 2 && parts.every(prod))) {
+      R.kind = 'shop'; R.items = parts.map(parseShop).filter(x => x.title); R.title = R.items.map(x => x.title).join(', '); return R;
+    }
+  }
   // --- tipo e pessoa pelo início da frase ---
   const nameRe = mems.filter(m => m.name).map(m => [m.user_id, _norm(m.name).trim().split(' ')[0]]).filter(x => x[1]);
   const whoByName = nm => { const x = nameRe.find(([, n]) => n === nm); return x ? x[0] : null; };
@@ -260,10 +272,11 @@ function parseText(input, ctx) {
   || take(/^(?:lembra-?\s?nos|lembrar-?nos)\s+(?:de |que )?/, () => { R.kind = 'reminder'; R.who = 'both'; })
   || take(/^(?:lembra-?\s?me|lembrar-?me|lembrete:?|avisa-?\s?me|lembra|lembrar)\s+(?:de |que |para )?/, () => { R.kind = 'reminder'; R.who = me; })
   || take(/^tarefa:?\s*/, () => { R.kind = 'task'; })
-  || take(/^(?:tenho de|tenho que|preciso de)\s+/, () => { R.kind = 'task'; R.who = me; })
+  || take(/^(?:eu\s+)?(?:tenho de|tenho que|preciso de)\s+/, () => { R.kind = 'task'; R.who = me; })
   || take(/^(?:temos de|temos que|precisamos de|e preciso|e necessario)\s+/, () => { R.kind = 'task'; R.who = 'both'; })
   || take(/^(?:a |o )?([a-z]+)\s+(?:tem de|tem que|precisa de)\s+/, x => { const u = whoByName(x[1]); if (!u) return false; R.kind = 'task'; R.who = u; });
-  if ((m = find(/^(?:evento:?|marcar|marca|agenda|agendar)\s+/))) R.kind = 'event';
+  if ((m = find(/^(?:evento:?|agenda|agendar)\s+/))) R.kind = 'event';
+  const marcar = !R.kind && /^marca(?:r)?\s/.test(N);   // «marcar o dentista» é tarefa; com hora passa a evento
 
   // pessoa em qualquer parte
   if ((m = find(/\s(?:so |apenas )?para mim\b|\s(?:e )?privado\b/))) R.who = /privado|so |apenas /.test(m[0]) ? 'priv' : me;
@@ -278,6 +291,11 @@ function parseText(input, ctx) {
     }
   }
 
+  // --- aviso ---
+  if ((m = find(/\s(?:e\s+)?(?:avisa(?:-?\s?me|-?\s?nos)?|avisar|lembra(?:-?\s?me)?)\s+(\d+|um|uma|duas|dois|tres|meia)\s*(minutos?|min|horas?|h|dias?|semanas?)\s+antes\b/))) {
+    const k = m[1] === 'meia' ? 0.5 : (+m[1] || PNUM[m[1]] || 1), u = m[2];
+    R.alerts = [Math.round(u.startsWith('mi') ? k : u.startsWith('h') ? k * 60 : u.startsWith('d') ? k * 1440 : k * 10080)];
+  } else if ((m = find(/\s(?:sem aviso|sem avisos|nao avises|nao me avises)\b/))) R.alerts = [];
   // --- repetição ---
   const wdName = w => PWD[w.replace(/s$/, '').replace(/-feira$/, '')];
   if ((m = find(/\b(?:todos os dias|diariamente|todos os dias uteis|dias uteis)\b/))) R.rep = /uteis/.test(m[0]) ? { f: 'w', n: 1, wd: [1, 2, 3, 4, 5] } : { f: 'd', n: 1 };
@@ -287,8 +305,14 @@ function parseText(input, ctx) {
   else if ((m = find(/\b(?:todas as semanas|semanalmente|toda a semana)\b/))) R.rep = { f: 'w', n: 1 };
   else if ((m = find(/\b(?:todos os meses|mensalmente|todo o mes)\b/))) R.rep = { f: 'm', n: 1 };
   else if ((m = find(/\b(?:todos os anos|anualmente|todo o ano)\b/))) R.rep = { f: 'y', n: 1 };
-  else if ((m = find(/\b(?:de (\d+|duas|dois|tres|quatro|quinze) em \1|a cada (\d+|duas|dois|tres|quatro|quinze))\s+(dias|semanas|meses|anos)\b/))) {
-    const nn = m[1] || m[2]; R.rep = { f: { dias: 'd', semanas: 'w', meses: 'm', anos: 'y' }[m[3]], n: +nn || PNUM[nn] || 1 };
+  else if ((m = find(/\b(?:de (\d+|duas|dois|tres|quatro|seis|oito|doze|quinze) em \1|a cada (\d+|duas|dois|tres|quatro|seis|oito|doze|quinze))\s+(horas|dias|semanas|meses|anos)\b/))) {
+    const nn = m[1] || m[2]; R.rep = { f: { horas: 'h', dias: 'd', semanas: 'w', meses: 'm', anos: 'y' }[m[3]], n: +nn || PNUM[nn] || 1 };
+  }
+  else if ((m = find(/\b(?:de hora a hora|a cada hora)\b/))) R.rep = { f: 'h', n: 1 };
+  // «segunda, quarta e sexta» sem «todas as»: repete nesses dias
+  else if ((m = find(/\b((?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:(?:,\s*|\s+e\s+|\s+)(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?)+)\b/))) {
+    const ws = m[1].split(/,\s*|\s+e\s+|\s+/).map(x => PWD[x.replace(/-feira$/, '')]).filter(x => x !== undefined);
+    if (new Set(ws).size >= 2) R.rep = { f: 'w', n: 1, wd: [...new Set(ws)].sort() }; else { for (let k = m.index; k < m.index + m[0].length; k++) mask[k] = false; }
   }
 
   // --- data ---
@@ -304,7 +328,8 @@ function parseText(input, ctx) {
   if ((m = find(/\b(?:depois de amanha)\b/))) plus(2);
   else if ((m = find(/\b(?:amanha)\b/))) plus(1);
   else if ((m = find(/\b(?:hoje|esta noite|logo a noite|esta tarde|logo)\b/))) { plus(0); if (/noite/.test(m[0])) time = time || [21, 0]; if (/tarde/.test(m[0])) time = time || [15, 0]; }
-  if (!day && (m = find(/\b(?:(?:n[oa]|est[ea]|n[oa] proxim[oa]|proxim[oa])\s+)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:\s+que vem)?\b/))) {
+  if (!day && (m = find(/\b(?:(?:n[oa]|est[ea]|n[oa] proxim[oa]|proxim[oa]|ate (?:a |ao )?(?:proxim[oa] )?)\s*)?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?(?:\s+que vem)?\b/))) {
+    if (/^ate/.test(m[0].trim())) R.deadline = true;
     const wd = PWD[m[1]]; let k = (wd - t0.wd + 7) % 7; if (k === 0) k = 7; plus(k);
   }
   if (!day && (m = find(/\b(?:n[oa] |est[ea] )?(?:proximo )?fim de semana\b/))) { const k = (6 - t0.wd + 7) % 7; plus(k === 0 && t0.h >= 18 ? 7 : k); }
@@ -313,11 +338,14 @@ function parseText(input, ctx) {
   if (!day && (m = find(new RegExp('\\b(?:(?:n?o |para o |a |em |ate )?dia\\s+)?(\\d{1,2})(?:\\s+de\\s+(' + PMES.join('|') + ')|/(\\d{1,2}))(?:(?:\\s+de\\s+|/)(\\d{4}))?\\b')))) {
     const d = +m[1], mo = m[2] ? PMES.indexOf(m[2]) + 1 : +m[3]; let y = m[4] ? +m[4] : t0.y;
     if (!m[4] && (mo < t0.m || (mo === t0.m && d < t0.d))) y++;
-    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) setDay(y, mo, d);
+    if (/^\s*ate/.test(m[0])) R.deadline = true;
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= REC.dim(y, mo)) setDay(y, mo, d);
+    else if (mo >= 1 && mo <= 12) R.warn = `O dia ${d} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][mo - 1]}${mo === 2 ? ' de ' + y : ''} não existe.`;
   }
-  if (!day && (m = find(/\b(?:n?o |para o |a |ate )?dia\s+(\d{1,2})\b/))) {
+  if (!day && (m = find(/\b(?:n?o |para o |a |ate (?:ao )?)?dia\s+(\d{1,2})\b/))) {
+    if (/^\s*ate/.test(m[0])) R.deadline = true;
     const d = +m[1]; let y = t0.y, mo = t0.m; if (d < t0.d) { mo++; if (mo > 12) { mo = 1; y++; } }
-    if (d >= 1 && d <= 31) setDay(y, mo, d);
+    if (d >= 1 && d <= REC.dim(y, mo)) setDay(y, mo, d); else R.warn = `O dia ${d} não existe nesse mês.`;
   }
   // --- hora ---
   if ((m = find(/\b(?:a |ao |pelo )?meio[- ]dia(?: e meia)?\b/))) time = [12, /meia/.test(m[0]) ? 30 : 0];
@@ -326,15 +354,23 @@ function parseText(input, ctx) {
     let h = +m[1], mi = m[2] ? +m[2] : 0; const extra = m[3] && !/^da /.test(m[3]) ? m[3] : null, per = (m[4] || (m[3] && /^da /.test(m[3]) ? m[3] : '') || '');
     if (extra) mi = /meia|trinta/.test(extra) ? 30 : 15;
     if (/tarde|noite/.test(per) && h < 12) h += 12;
-    if (h <= 23 && mi <= 59) time = [h, mi];
+    if (h <= 23 && mi <= 59) time = [h, mi]; else R.warn = `A hora ${h}:${String(mi).padStart(2, '0')} não existe.`;
   }
   else if ((m = find(/\b(?:de manha|pela manha|ao almoco|a hora de almoco|a tarde|ao fim da tarde|ao final da tarde|a noite|ao jantar|a hora de jantar|ao pequeno almoco)\b/, false))) {
     const k = m[0]; time = /pequeno/.test(k) ? [8, 30] : /manha/.test(k) ? [9, 0] : /almoco/.test(k) ? [13, 0] : /fim da tarde|final da tarde/.test(k) ? [18, 0] : /tarde/.test(k) ? [15, 0] : /jantar/.test(k) ? [20, 0] : [21, 0];
     cut(m.index, m[0].length);
   }
 
+  // --- local: «em casa da Ana», «no restaurante», «na escola» ---
+  const LOCW = 'restaurante|cafe|hospital|centro de saude|centro|clinica|escola|colegio|creche|ginasio|piscina|igreja|parque|praia|shopping|cinema|teatro|estadio|aeroporto|estacao|biblioteca|pavilhao|camara|junta|loja|farmacia|escritorio|trabalho';
+  if ((m = find(/\s(em casa d[aoe]s?\s+[a-z]+(?:\s+e\s+d[aoe]s?\s+[a-z]+)?)\b/, false)) || (m = find(new RegExp('\\s(?:n[oa]s?|em)\\s+((?:' + LOCW + ')(?:\\s+d[aoe]s?\\s+[a-z]+)?)\\b'), false))) {
+    const st = m.index + m[0].indexOf(m[1]); R.loc = _cap(src.slice(st, st + m[1].length).replace(/^em\s+/i, '')); cut(m.index, m[0].length);
+  }
   // --- tipo por defeito ---
   const evWord = new RegExp('\\b(' + EVW + ')').test(N);
+  if (!R.kind && marcar) R.kind = time ? 'event' : 'task';
+  if (!R.kind && R.deadline && !time) R.kind = 'task';
+  if (!R.kind && R.rep && R.rep.f === 'h') R.kind = 'reminder';
   if (!R.kind) R.kind = evWord ? 'event' : (time || rel) ? 'reminder' : 'task';
   if (R.kind === 'reminder' && !R.who) R.who = me;
   if (!R.who) R.who = 'both';
@@ -359,12 +395,13 @@ function parseText(input, ctx) {
   // --- título ---
   let title = ''; for (let k = 0; k < src.length; k++) title += mask[k] ? ' ' : src[k];
   title = title.replace(/\s+/g, ' ').trim()
-    .replace(/^(?:de|que|para|:|-|,)\s+/i, '').replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '')
+    .replace(/^(?:de|que|para|:|-|,)\s+/i, '').replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|até|ate|,|-)$/i, '')
     .replace(/\s+(?:no|na|em|para|ao|à|a|às|as|dia|de|e|,|-)$/i, '').replace(/^[,:;\-\s]+|[,:;\-\s.!?]+$/g, '').trim();
+  if (marcar && R.kind === 'event') title = title.replace(/^marca(?:r)?\s+/i, '');
   R.title = _cap(title) || 'Sem título';
   // aniversário sem hora: dia todo e todos os anos
   if (R.kind === 'event' && R.all_day && /^aniversario\b/.test(_norm(R.title).trim()) && !R.rep) R.rep = { f: 'y', n: 1 };
-  R.alerts = R.kind === 'event' ? (R.all_day ? [0, 1440] : [1440, 60]) : R.kind === 'task' ? (R.at ? [0] : []) : [0];
+  if (R.alerts === null) R.alerts = R.kind === 'event' ? (R.all_day ? [0, 1440] : [1440, 60]) : R.kind === 'task' ? (R.at ? [0] : []) : [0];
   return R;
 }
 const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
@@ -498,11 +535,12 @@ async function pings(v, now) {
     if (!it || it.private) continue;
     const who = nameOf(r.from_user), mine = it.assignee === r.to_user;
     const head = { task: mine ? `${who} deu-te uma tarefa` : `${who} juntou uma tarefa`, reminder: mine ? `${who} criou-te um lembrete` : `${who} criou um lembrete`, event: `${who} marcou um evento`, shop: `${who} juntou às compras` }[it.kind] || who;
+    const nudge = it.extra && it.extra.nudge && it.extra.nudge === it.extra.ping;
     const at = it.at ? Date.parse(it.at) : null;
     const body = it.title + (at ? ' · ' + when(it.kind === 'reminder' ? (it.snooze_until ? Date.parse(it.snooze_until) : at) : at, it.all_day, now).replace(/^Hoje/, 'hoje').replace(/^Amanhã/, 'amanhã') : '');
     const { data: subs } = await sb.from('push_subs').select('endpoint,sub').eq('user_id', r.to_user);
     for (const s of subs || []) {
-      try { const st = await WEBPUSH.sendPush(s.sub, { title: head, body, tag: 'ping:' + it.id, id: it.id, kind: it.kind }, v, SUBJECT, 6 * 3600);
+      try { const st = await WEBPUSH.sendPush(s.sub, { title: nudge ? `${who} lembra-te` : head, body, tag: 'ping:' + it.id, id: it.id, kind: it.kind }, v, SUBJECT, 6 * 3600);
         if (st === 404 || st === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint); else if (st < 300) sent++; } catch (e) { console.warn('ping', e); }
     }
   }
@@ -677,7 +715,7 @@ async function addFromText(token, req) {
     if (!added.length) return txt('Não percebi o que juntar às compras.');
     return txt(`Juntei às compras: ${added.join(', ')}.`);
   }
-  const it = { id: rid(), household_id: me.household_id, created_by: me.user_id, kind: r.kind, title: r.title, at: r.at ? new Date(r.at).toISOString() : null, all_day: !!r.all_day, rep: r.rep, alerts: r.alerts,
+  const it = { id: rid(), household_id: me.household_id, created_by: me.user_id, kind: r.kind, title: r.title, at: r.at ? new Date(r.at).toISOString() : null, all_day: !!r.all_day, rep: r.rep, alerts: r.alerts, location: r.loc || '',
     private: r.who === 'priv', assignee: r.who === 'priv' ? me.user_id : r.who === 'both' ? null : r.who, nag: 0 };
   if (it.assignee && it.assignee !== me.user_id) it.extra = { ping: new Date().toISOString() };
   const na = REC.nextAlert(it, now); it.next_alert_at = na ? new Date(na).toISOString() : null;
@@ -685,7 +723,7 @@ async function addFromText(token, req) {
   if (error) return txt('Não consegui guardar: ' + error.message, 500);
   const k = { event: 'Evento', reminder: 'Lembrete', task: 'Tarefa' }[r.kind];
   const para = it.private ? ' (privado)' : it.assignee && it.assignee !== me.user_id ? ' para ' + nameOf(it.assignee) : !it.assignee && r.kind !== 'event' ? ' para os dois' : '';
-  return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}. Feito.`);
+  return txt(`${k} «${it.title}»${para}${r.at ? ', ' + falar(r.at, r.all_day, now) : ''}${r.loc ? ', em ' + r.loc : ''}. Feito.${r.warn ? ' Atenção: ' + r.warn + ' Corrige na app.' : ''}`);
 }
 
 
@@ -830,7 +868,9 @@ async function aplicar(prod, x) {
     const e = it.extra || {};
     if (it.kind === 'shop' && e.cnt && (e.cnt.pid === prod.id || e.cnt.id === prod.ext_id)) {
       if (e.cnt.price === x.preco && (e.cnt.old || null) === (x.pvpr && x.pvpr > x.preco ? x.pvpr : null)) continue;
-      await sb.from('items').update({ extra: { ...e, cnt: cntFrom(x, prod.id, e.cnt) } }).eq('id', it.id);
+      const nc = cntFrom(x, prod.id, e.cnt);
+      const { error: re } = await sb.rpc('set_item_cnt', { p_id: it.id, p_cnt: nc });   // só mexe em extra.cnt
+      if (re) await sb.from('items').update({ extra: { ...e, cnt: nc } }).eq('id', it.id);
     } else if (it.kind === 'list' && e.habit && Array.isArray(e.items) && e.items.some(y => y.c && (y.c.pid === prod.id || y.c.id === prod.ext_id) && y.c.price !== x.preco)) {
       await sb.from('items').update({ extra: { ...e, items: e.items.map(y => y.c && (y.c.pid === prod.id || y.c.id === prod.ext_id) ? { ...y, c: cntFrom(x, prod.id, y.c) } : y) } }).eq('id', it.id);
     }
@@ -973,8 +1013,10 @@ Deno.serve(async req => {
     if (u.searchParams.has('cap') && req.method === 'POST') return await capturar(u.searchParams.get('cap'), req);
     if (u.searchParams.has('cnt')) return await continente(req, u.searchParams.get('cnt'));
     if (u.searchParams.has('test') && req.method === 'POST') return await test(req);
-    if (u.searchParams.has('run')) return json(await run());
-    if (u.searchParams.has('precos')) return json(await precos());
+    // pedidos do agendador: se houver CRON_SECRET nos segredos da função, só passam com o mesmo valor no cabeçalho x-cron
+    const cronOk = () => { const k = Deno.env.get('CRON_SECRET'); return !k || req.headers.get('x-cron') === k; };
+    if (u.searchParams.has('run')) return cronOk() ? json(await run()) : json({ error: 'não autorizado' }, 401);
+    if (u.searchParams.has('precos')) return cronOk() ? json(await precos()) : json({ error: 'não autorizado' }, 401);
     if (u.searchParams.has('ref')) return await refProduto(req, u.searchParams.get('ref'));
     return json({ ok: true, app: 'couple' });
   } catch (e) { console.error(e); return json({ error: String(e && e.message || e) }, 500); }
