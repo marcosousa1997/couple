@@ -725,7 +725,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.9.3';
+const VERSION='4.9.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -938,7 +938,7 @@ function catSec(r){if(r.secao&&r.secao!=='Outros')return r.secao;
 function catRedraw(){const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'')}
 const catItem=r=>all('shop').find(x=>!x.done_at&&((x.extra&&x.extra.cnt&&(x.extra.cnt.pid===r.id||x.extra.cnt.id===r.ext_id))||habKey(x.title)===habKey(r.nome)));
 const catFav=r=>habPinned().some(y=>habKey(y.t)===habKey(r.nome)||(y.c&&(y.c.pid===r.id||y.c.id===r.ext_id)));
-const SECI={'Frutas e legumes':'🍎🥬','Talho e peixaria':'🥩','Laticínios e ovos':'🧀','Charcutaria':'🥓','Padaria':'🥖','Mercearia':'🥫','Congelados':'🧊','Bebidas':'🧃','Bebé':'🍼','Limpeza':'🧽','Higiene':'🧴','Outros':'📦'};
+const SECI={'Frutas e legumes':'🍎🥬','Talho e peixaria':'🥩🐟','Laticínios e ovos':'🧀🥚','Charcutaria':'🥓','Padaria':'🥖','Mercearia':'🥫','Congelados':'🧊','Bebidas':'🧃','Bebé':'🍼','Limpeza':'🧽','Higiene':'🧴','Outros':'📦'};
 // foto representativa de um corredor / subcategoria: um produto típico com imagem
 const SECK={'Frutas e legumes':['banana','maca','tomate','laranja'],'Talho e peixaria':['frango','bife','salmao','peito'],'Laticínios e ovos':['leite','queijo','iogurte','ovos'],'Charcutaria':['fiambre','chourico','presunto'],'Padaria':['pao','broa','bolo'],'Mercearia':['arroz','massa','azeite','cereais'],'Congelados':['pizza','gelado','ervilhas'],'Bebidas':['agua','sumo','refrigerante'],'Bebé':['fraldas','papa','toalhitas'],'Limpeza':['detergente','esponja','lixivia'],'Higiene':['champo','sabonete','pasta de dentes'],'Outros':[]};
 function repImg(rows,keys){const w=rows.filter(x=>x.r.imagem);if(!w.length)return '';for(const k of keys||[]){const f=w.find(x=>norm(x.r.nome).includes(k));if(f)return f.r.imagem}
