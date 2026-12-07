@@ -2177,6 +2177,7 @@ function siriSheet(){
   <li>Adiciona a ação <b>Falar texto</b> (ou <b>Mostrar resultado</b>) com o <b>Conteúdo do URL</b>.</li>
   <li>Pronto. Diz <b>"Ei Siri, Casa"</b>, espera pela pergunta e diz o que queres juntar.</li></ol>
   <p class="note">Exemplos: "arroz e 2 litros de leite para as compras" · "jantar de aniversário do João dia 14 às 20h" · "lembra a ${esc((otherM()||{}).name||'Inês')} de levar o lixo às 21h" · "temos de arrumar a garagem no sábado" · "mudar os lençóis todos os domingos".</p>
+  <p class="note"><b>Também podes perguntar:</b> "o que falta comprar?" · "quanto custa a lista?" · "o que tenho amanhã?" · "o que temos no fim de semana?" · "que tarefas tenho?" · "quais são os meus lembretes?". A Siri lê a resposta (com a ação <b>Falar texto</b>).</p>
   <p class="note">O link é só teu: não o partilhes. Também podes pôr o atalho no ecrã principal ou no botão de Ação. Se o partilhaste por engano, <button class="link" data-act="rotok" data-k="siri" data-s="siri">gera um link novo</button> (serve também para o «Juntar às compras»: troca-o nos dois atalhos).</p>`);
 }
 const bkAge=()=>{const t=+(localStorage.getItem('cpl.bk')||0);if(!t)return 'Ainda não guardaste nenhuma cópia neste telemóvel.';const d=Math.floor((Date.now()-t)/DAY);return d===0?'A última foi hoje.':d===1?'A última foi ontem.':`A última foi há ${d} dias.`};

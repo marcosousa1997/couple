@@ -690,6 +690,54 @@ function falar(o, allDay, now) {
   return allDay ? d : `${d} às ${p.h}${p.mi ? ':' + pad(p.mi) : ' horas'}`;
 }
 const txt = (t, st = 200) => new Response(t, { status: st, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+// ---- Perguntar à Siri: «o que falta comprar?», «o que tenho amanhã?», «que tarefas tenho?» ----
+const lista = (a: string[]) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+async function perguntar(text, me, mems, now) {
+  const n = PARSE.norm(text).replace(/[?¿!.]/g, ' ').replace(/\s+/g, ' ').trim();
+  const q = /\?\s*$/.test(text) || /^(o que|que|quais|qual|quanto|quantos|quantas|ha |tenho alguma|temos alguma|falta)\b/.test(n) || /^(diz-me|diz me|le|lê) /.test(n);
+  if (!q) return null;
+  const eurS = (x: number) => x.toFixed(2).replace('.', ',') + ' euros';
+  const { data: items } = await sb.from('items').select('*').eq('household_id', me.household_id);
+  const vis = (items || []).filter(it => !it.private || it.created_by === me.user_id);
+  const mine = it => it.private ? it.created_by === me.user_id : !it.assignee || it.assignee === me.user_id;
+  const hm = (t: number) => { const p = REC.lp(t); return `${p.h}${p.mi ? ':' + pad(p.mi) : 'h'}`; };
+  // compras
+  if (/(compr|lista|supermercado|continente|falta (em casa|comprar))/.test(n) && !/(tarefa|lembrete|agenda)/.test(n)) {
+    const sh = vis.filter(i => i.kind === 'shop' && !i.done_at);
+    if (/quanto/.test(n)) { const wp = sh.filter(i => i.extra && i.extra.cnt && i.extra.cnt.price); const tot = wp.reduce((a, i) => a + i.extra.cnt.price * (parseFloat(String(i.qty || '1').replace(',', '.')) || 1), 0);
+      return sh.length ? `A lista tem ${sh.length} artigos${wp.length ? `, cerca de ${eurS(tot)}${wp.length < sh.length ? ` (${sh.length - wp.length} sem preço)` : ''}` : ''}.` : 'A lista de compras está vazia.'; }
+    if (!sh.length) return 'Não falta nada: a lista de compras está vazia.';
+    const t = sh.map(i => (i.qty && /^\d/.test(i.qty) && i.qty !== '1' ? i.qty + ' ' : '') + i.title);
+    return `Faltam ${sh.length} ${sh.length > 1 ? 'coisas' : 'coisa'}: ${lista(t.slice(0, 15))}${t.length > 15 ? ` e mais ${t.length - 15}` : ''}.`;
+  }
+  // tarefas
+  if (/tarefa|por fazer|tenho de fazer|temos de fazer/.test(n)) {
+    const ts = vis.filter(i => i.kind === 'task' && !i.done_at && mine(i)).sort((a, b) => (a.at ? Date.parse(a.at) : 9e15) - (b.at ? Date.parse(b.at) : 9e15));
+    if (!ts.length) return 'Não tens tarefas por fazer.';
+    const late = ts.filter(i => i.at && Date.parse(i.at) < REC.dayStart(now));
+    return `Tens ${ts.length} ${ts.length > 1 ? 'tarefas' : 'tarefa'}${late.length ? `, ${late.length} em atraso` : ''}: ${lista(ts.slice(0, 6).map(i => i.title + (i.at ? ' (' + (Date.parse(i.at) < REC.dayStart(now) ? 'atrasada' : falar(Date.parse(i.at), true, now)) + ')' : '')))}${ts.length > 6 ? ` e mais ${ts.length - 6}` : ''}.`;
+  }
+  // lembretes
+  if (/lembrete/.test(n)) {
+    const rs = vis.filter(i => i.kind === 'reminder' && !i.done_at && mine(i) && i.at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    if (!rs.length) return 'Não tens lembretes.';
+    return `Tens ${rs.length} ${rs.length > 1 ? 'lembretes' : 'lembrete'}: ${lista(rs.slice(0, 6).map(i => i.title + ', ' + falar(Date.parse(i.at), false, now)))}.`;
+  }
+  // agenda de um dia ou da semana
+  const d0n = REC.dayStart(now);
+  let from = d0n, days = 1, quando = 'hoje';
+  if (/depois de amanha/.test(n)) { from = REC.addDays(d0n, 2); quando = 'depois de amanhã'; }
+  else if (/amanha/.test(n)) { from = REC.addDays(d0n, 1); quando = 'amanhã'; }
+  else if (/fim de semana/.test(n)) { const wd = REC.lp(now).wd; from = wd === 0 ? d0n : REC.addDays(d0n, (6 - wd + 7) % 7); days = wd === 0 ? 1 : 2; quando = 'no fim de semana'; }
+  else if (/semana/.test(n)) { days = 7; quando = 'nos próximos 7 dias'; }
+  else { const k = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'].findIndex(d => new RegExp('\\b' + d).test(n)); if (k >= 0) { const wd = REC.lp(now).wd; from = REC.addDays(d0n, (k - wd + 7) % 7 || 7); quando = (k === 0 || k === 6 ? 'no ' : 'na ') + DIAS[k]; } else if (!/hoje|agenda|tenho|temos|marcado|planos/.test(n)) return null; }
+  const to = REC.addDays(from, days), out = [];
+  for (const it of vis.filter(i => i.kind === 'event')) for (const o of REC.occ(it, from, to, 20)) out.push({ t: o, s: (days > 1 ? DIAS[REC.lp(o).wd] + ' ' : '') + (it.all_day ? '' : hm(o) + ' ') + it.title });
+  for (const it of vis.filter(i => (i.kind === 'reminder' || i.kind === 'task') && !i.done_at && mine(i) && i.at)) { const t = Date.parse(it.at); if (t >= from && t < to) out.push({ t, s: (days > 1 ? DIAS[REC.lp(t).wd] + ' ' : '') + (it.all_day || it.kind === 'task' ? '' : hm(t) + ' ') + it.title }); }
+  if (!out.length) return `Nada marcado ${quando}.`;
+  out.sort((a, b) => a.t - b.t);
+  return `${quando[0].toUpperCase() + quando.slice(1)}: ${lista(out.slice(0, 8).map(x => x.s))}${out.length > 8 ? ` e mais ${out.length - 8}` : ''}.`;
+}
 async function addFromText(token, req) {
   if (!/^[0-9a-f-]{36}$/i.test(token || '')) return txt('Link do atalho inválido.', 404);
   const { data: me } = await sb.from('members').select('user_id,household_id,name').eq('siri_token', token).maybeSingle();
@@ -699,6 +747,7 @@ async function addFromText(token, req) {
   text = String(text || new URL(req.url).searchParams.get('t') || '').trim().slice(0, 300);
   if (!text) return txt('Não percebi nada. Tenta outra vez.');
   const { data: mems } = await sb.from('members').select('user_id,name').eq('household_id', me.household_id);
+  { const resp = await perguntar(text, me, mems || [], Date.now()); if (resp) return txt(resp); }
   const now = Date.now(), r = PARSE.parseText(text, { now, me: me.user_id, members: mems });
   const nameOf = id => (mems.find(m => m.user_id === id) || {}).name || '';
   const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
