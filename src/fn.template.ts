@@ -519,7 +519,7 @@ async function precos() {
   }
   const { data: tr } = await sb.from('trips').select('items').gte('at', new Date(t0 - 42 * DAY).toISOString());
   for (const t of tr || []) for (const l of t.items || []) if (l.pid) pids.add(l.pid);
-  let feitos = 0, falhas = 0, restam = 0; const novas = {};
+  let feitos = 0, falhas = 0, restam = 0; const novas = {}; const motivos = {};
   if (pids.size) {
     const { data: ps } = await sb.from('products').select('id,household_id,ext_id,url,imagem,lido_em').in('id', [...pids]).lt('lido_em', stale).order('lido_em', { ascending: true }).limit(200);
     restam = (ps || []).length;
@@ -527,9 +527,9 @@ async function precos() {
       if (Date.now() - t0 > 110000) break;
       try {
         const x = p.url ? await lerProduto(p.url) : { erro: 'sem endereço' };
-        if (x.erro) { falhas++; await sb.from('products').update({ lido_em: new Date().toISOString() }).eq('id', p.id); }
+        if (x.erro) { falhas++; motivos[x.erro] = (motivos[x.erro] || 0) + 1; await sb.from('products').update({ lido_em: new Date().toISOString() }).eq('id', p.id); }
         else { const r = await aplicar(p, x); feitos++; if (r.promoNova) (novas[p.household_id] = novas[p.household_id] || []).push(p.id); }
-      } catch (e) { falhas++; console.warn('preço', p.id, String(e)); }
+      } catch (e) { falhas++; motivos['exceção'] = (motivos['exceção'] || 0) + 1; console.warn('preço', p.id, String(e)); }
       restam--;
       await new Promise(r => setTimeout(r, 400));
     }
@@ -540,7 +540,7 @@ async function precos() {
     await sb.from('list_watch').upsert({ household_id: hh, promos: [...new Set([...((w && w.promos) || []), ...ids])] });
   }
   const avisos = await avisosListas(restam);
-  return { feitos, falhas, restam, avisos };
+  return { feitos, falhas, restam, avisos, motivos };
 }
 async function avisosListas(restam) {
   const now = Date.now(), p = REC.lp(now), hoje = ymdL(now), min = p.h * 60 + p.mi, DAY = 86400000;
