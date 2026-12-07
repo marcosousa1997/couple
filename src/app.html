@@ -182,6 +182,10 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .clab{margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:center}.clab span{font-size:12px}
 .fvw{position:relative;width:62px;height:62px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--con)}.fvw img{width:100%;height:100%;object-fit:contain;border-radius:16px}.fvw b{position:absolute;right:-4px;top:-4px;min-width:19px;height:19px;border-radius:10px;background:var(--acc);color:var(--onacc);font-size:12px;display:grid;place-items:center;padding:0 4px}
 .fvi{width:62px}.fvi small{margin-top:5px}
+.cirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin-top:6px}.cirs.strip{display:flex;gap:12px;overflow-x:auto;margin:10px -16px 4px;padding:4px 16px 8px;scrollbar-width:none}.cirs.strip::-webkit-scrollbar{display:none}.cirs.strip .cir{flex:none;width:78px}
+.cir{border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;animation:crise .42s cubic-bezier(.2,.8,.2,1) both}.cir:active .cirw{transform:scale(.94)}
+.cirw{width:84px;height:84px;border-radius:50%;background:color-mix(in srgb,var(--c) 12%,#fff);display:grid;place-items:center;overflow:hidden;transition:transform .15s,box-shadow .2s;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent)}.cirw img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply}.cirw i{font-style:normal;font-size:34px}
+.cir b{font-size:13px;font-weight:600;line-height:1.2;max-width:96px}.cir small{font-size:11.5px;color:var(--mute);margin-top:-4px}.cir.on .cirw{box-shadow:0 0 0 3px var(--c),0 0 0 6px color-mix(in srgb,var(--c) 20%,transparent)}.cir.on b{color:color-mix(in srgb,var(--c) 80%,var(--ink))}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ccd{position:relative;overflow:hidden;min-height:92px;border:0;border-radius:18px;padding:12px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--c) 14%,var(--card));color:color-mix(in srgb,var(--c) 75%,var(--ink));animation:crise .42s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s}
 .ccd:active{transform:scale(.97)}.ccd b{font-size:14px;font-weight:600;max-width:75%;line-height:1.25}.ccd small{font-size:12px;opacity:.8}.ccd i{position:absolute;right:-4px;bottom:-10px;font-size:50px;font-style:normal;opacity:.55;transform:rotate(-8deg)}
@@ -369,7 +373,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.6.3';
+const VERSION='4.7.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -583,6 +587,11 @@ function catRedraw(){const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#
 const catItem=r=>all('shop').find(x=>!x.done_at&&((x.extra&&x.extra.cnt&&(x.extra.cnt.pid===r.id||x.extra.cnt.id===r.ext_id))||habKey(x.title)===habKey(r.nome)));
 const catFav=r=>habPinned().some(y=>habKey(y.t)===habKey(r.nome)||(y.c&&(y.c.pid===r.id||y.c.id===r.ext_id)));
 const SECI={'Frutas e legumes':'🥬','Talho e peixaria':'🥩','Laticínios e ovos':'🧀','Charcutaria':'🥓','Padaria':'🥖','Mercearia':'🥫','Congelados':'🧊','Bebidas':'🧃','Bebé':'🍼','Limpeza':'🧽','Higiene':'🧴','Outros':'📦'};
+// foto representativa de um corredor / subcategoria: um produto típico com imagem
+const SECK={'Frutas e legumes':['banana','maca','tomate','laranja'],'Talho e peixaria':['frango','bife','salmao','peito'],'Laticínios e ovos':['leite','queijo','iogurte','ovos'],'Charcutaria':['fiambre','chourico','presunto'],'Padaria':['pao','broa','bolo'],'Mercearia':['arroz','massa','azeite','cereais'],'Congelados':['pizza','gelado','ervilhas'],'Bebidas':['agua','sumo','refrigerante'],'Bebé':['fraldas','papa','toalhitas'],'Limpeza':['detergente','esponja','lixivia'],'Higiene':['champo','sabonete','pasta de dentes'],'Outros':[]};
+function repImg(rows,keys){const w=rows.filter(x=>x.r.imagem);if(!w.length)return '';for(const k of keys||[]){const f=w.find(x=>norm(x.r.nome).includes(k));if(f)return f.r.imagem}
+  const m={};for(const x of w){const k=norm(x.r.nome).split(' ')[0];m[k]=(m[k]||0)+1}return w.slice().sort((a,b)=>(m[norm(b.r.nome).split(' ')[0]]||0)-(m[norm(a.r.nome).split(' ')[0]]||0)||a.r.nome.localeCompare(b.r.nome,'pt'))[0].r.imagem}
+const cirB=(img,ic,lbl,sub,attrs,on,c)=>`<button class="cir${on?' on':''}" ${attrs} style="--c:${c||'#888'}"><span class="cirw">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<i>${ic}</i>`}</span><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
 function catBtn(r,i,grow){const I=k=>IC[k].replace('<svg','<svg class="ic"'),it=catItem(r),q=it?qn(it.qty):0;
   if(S.catT)return `<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`;
   return `<span class="cad${q?' on':''}${grow?' grow':''}" data-ci="${i}">${q?`<button data-act="catdec" data-i="${i}" aria-label="Menos">${I('minus')}</button><b class="${grow?'pop':''}">${q}</b>`:''}<button data-act="catinc" data-i="${i}" aria-label="${q?'Mais':'Juntar à lista'}">${I('plus')}</button></span>`}
@@ -598,14 +607,15 @@ function catRows(q){
     const chips=`<div class="hchips">${cp('fav','Favoritos','star',nFav)}${cp('promo','Promoções','tag',nPro)}${cp('lista','Na lista','cart',nLista)}</div>`;
     const favs=habPinned().filter(x=>x.c).slice(0,16);
     const strip=favs.length?`<div class="hg clab">Favoritos<button class="lnk" data-act="catfl" data-s="fav">ver todos</button></div><div class="fvs">${favs.map(x=>{const it=all('shop').find(y=>!y.done_at&&habKey(y.title)===habKey(x.t)),qq=it?qn(it.qty):0;return `<button class="fvi" data-act="catfav1" data-t="${esc(x.t)}"><span class="fvw">${x.c.img?`<img src="${esc(x.c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:I('store')}${qq?`<b>${qq}</b>`:''}</span><small>${esc(x.t)}</small></button>`}).join('')}</div>`:'';
-    const cards=SECS.filter(k=>all0.some(x=>x.sec===k)).map((k,j)=>{const g=all0.filter(x=>x.sec===k).length,c=SECC[k]||'#888';
-      return `<button class="ccd" style="--c:${c};animation-delay:${j*40}ms" data-act="catv" data-s="${esc(k)}"><b>${esc(k)}</b><small>${g} ${g>1?'produtos':'produto'}</small><i aria-hidden="true">${SECI[k]||'📦'}</i></button>`}).join('');
-    return `<div class="cview">${chips}${strip}<div class="hg clab">Corredores<span>${cat.length} produtos</span></div><div class="cgrid">${cards}</div></div>`;
+    const cards=SECS.filter(k=>all0.some(x=>x.sec===k)).map(k=>{const rs=all0.filter(x=>x.sec===k),g=rs.length;
+      return cirB(repImg(rs,SECK[k]),SECI[k]||'📦',k,g+(g>1?' produtos':' produto'),`data-act="catv" data-s="${esc(k)}"`,false,SECC[k])}).join('');
+    return `<div class="cview">${chips}${strip}<div class="hg clab">Corredores<span>${cat.length} produtos</span></div><div class="cirs">${cards}</div></div>`;
   }
   const so=S.catS||lget('catsort')||'az';
   const vOn=v&&(!n||S.catOnly);
   let rows=all0.filter(x=>(!vOn||x.sec===v)&&(!n||norm(x.r.nome+' '+(x.r.marca||'')).includes(n))&&(!fl.has('fav')||catFav(x.r))&&(!fl.has('promo')||x.r.promo)&&(!fl.has('lista')||catItem(x.r)));
   const subs=v?[...new Set(rows.map(x=>x.r.subcat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')):[];
+  const subAll=rows;
   if(sub)rows=rows.filter(x=>x.r.subcat===sub);
   rows=rows.slice();
   if(so==='preco')rows.sort((a,b)=>(+a.r.preco||0)-(+b.r.preco||0));else if(so==='az')rows.sort((a,b)=>a.r.nome.localeCompare(b.r.nome,'pt'));
@@ -619,8 +629,8 @@ function catRows(q){
   const title=vOn?v:(n?'Pesquisa':fl.has('fav')?'Favoritos':fl.has('promo')?'Promoções':fl.has('lista')?'Na lista':'Produtos');
   const lets=so==='az'?[...new Set(rows.map(L))]:[];
   const secN=n&&!vOn?SECS.map(k=>[k,rows.filter(x=>x.sec===k).length]).filter(z=>z[1]):[];
-  const chips=`<div class="hchips">${secN.length>1?secN.map(([k,c])=>`<button class="hc" data-act="catsec1" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)} · ${c}</button>`).join(''):''}${n&&v?`<button class="hc${vOn?' on':''}" data-act="catonly">Só em ${esc(v)}</button>`:''}${subs.length>1&&vOn?`<button class="hc${sub?'':' on'}" data-act="catsub" data-s="">Tudo · ${rows.length+(sub?0:0)}</button>${subs.map(k=>`<button class="hc${sub===k?' on':''}" data-act="catsub" data-s="${esc(k)}">${esc(k)}</button>`).join('')}`:''}${v||n?cp('promo','Promo','tag'):''}${!v?cp('fav','Favoritos','star'):''}${!v&&!n?cp('lista','Na lista','cart'):''}</div>`;
-  return `<div class="cview${S.catAnim?' '+S.catAnim:''}${lets.length>4?' rl':''}"><div class="chd"><button class="ib2" data-act="catback" aria-label="Voltar">${I('chev').replace('<svg class="ic"','<svg class="ic" style="transform:rotate(90deg)"')}</button><h3>${esc(title)}</h3><span class="seg"><button class="${so==='az'?'on':''}" data-act="cats" data-s="az">A–Z</button><button class="${so==='preco'?'on':''}" data-act="cats" data-s="preco">Preço</button><button class="${so==='rec'?'on':''}" data-act="cats" data-s="rec">Novos</button></span></div>${chips}<div class="hg clab" style="margin-top:10px">${rows.length} ${rows.length===1?'produto':'produtos'}</div>${body||'<p class="note" style="margin-top:14px">Nada com estes filtros.</p>'}${rows.length>lim?`<button class="sbtn catmore" data-act="catmore">Mostrar mais (${rows.length-lim})</button>`:''}${lets.length>4?`<nav class="crail">${lets.map(l=>`<button data-act="catjump" data-s="${l}">${l}</button>`).join('')}</nav>`:''}</div>`;
+  const chips=`<div class="hchips">${secN.length>1?secN.map(([k,c])=>`<button class="hc" data-act="catsec1" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)} · ${c}</button>`).join(''):''}${n&&v?`<button class="hc${vOn?' on':''}" data-act="catonly">Só em ${esc(v)}</button>`:''}${subs.length>1&&vOn?'':''}${v||n?cp('promo','Promo','tag'):''}${!v?cp('fav','Favoritos','star'):''}${!v&&!n?cp('lista','Na lista','cart'):''}</div>`;
+  return `<div class="cview${S.catAnim?' '+S.catAnim:''}${lets.length>4?' rl':''}"><div class="chd"><button class="ib2" data-act="catback" aria-label="Voltar">${I('chev').replace('<svg class="ic"','<svg class="ic" style="transform:rotate(90deg)"')}</button><h3>${esc(title)}</h3><span class="seg"><button class="${so==='az'?'on':''}" data-act="cats" data-s="az">A–Z</button><button class="${so==='preco'?'on':''}" data-act="cats" data-s="preco">Preço</button><button class="${so==='rec'?'on':''}" data-act="cats" data-s="rec">Novos</button></span></div>${chips}${subs.length>1&&vOn?`<div class="cirs strip">${cirB('',SECI[v]||'📦','Tudo',subAll.length+' produtos','data-act="catsub" data-s=""',!sub,SECC[v])}${subs.map(k=>{const rs=subAll.filter(x=>x.r.subcat===k);return cirB(repImg(rs,[]),'🛒',k,rs.length+(rs.length>1?' produtos':' produto'),`data-act="catsub" data-s="${esc(k)}"`,sub===k,SECC[v])}).join('')}</div>`:''}<div class="hg clab" style="margin-top:10px">${rows.length} ${rows.length===1?'produto':'produtos'}</div>${body||'<p class="note" style="margin-top:14px">Nada com estes filtros.</p>'}${rows.length>lim?`<button class="sbtn catmore" data-act="catmore">Mostrar mais (${rows.length-lim})</button>`:''}${lets.length>4?`<nav class="crail">${lets.map(l=>`<button data-act="catjump" data-s="${l}">${l}</button>`).join('')}</nav>`:''}</div>`;
 }
 function catDetail(i){
   const r=(S.cat||[])[i];if(!r)return catDetClose();const I=k=>IC[k].replace('<svg','<svg class="ic"'),sec=catSec(r),fav=catFav(r),it=catItem(r);
