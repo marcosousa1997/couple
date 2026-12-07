@@ -454,6 +454,42 @@ async function aplicar(prod, x) {
   }
   return { mudou, promoNova: !!(x.promo && (!l || !l.promo)) };
 }
+// ---- categorias a partir da página de cada produto (migalhas de pão), sem ter de voltar a importar ----
+function categoriaDe(html) {
+  const abs = (h) => h.startsWith('http') ? h : 'https://www.continente.pt' + (h.startsWith('/') ? '' : '/') + h;
+  const urls: string[] = [];
+  // 1) JSON-LD BreadcrumbList
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { const j = JSON.parse(m[1].trim()); for (const o of [].concat(j['@graph'] || j)) if (o && o['@type'] === 'BreadcrumbList') for (const e of o.itemListElement || []) { const u = typeof e.item === 'string' ? e.item : e.item && e.item['@id']; if (u) urls.push(abs(u)); } } catch (_) { /* ignora */ }
+  }
+  // 2) ligações dentro do bloco «breadcrumb» da página
+  if (!urls.length) {
+    const i = html.search(/breadcrumb/i);
+    if (i >= 0) for (const m of html.slice(i, i + 2500).matchAll(/href="([^"]*\/supermercado\/[^"]*)"/gi)) urls.push(abs(deEnt(m[1])));
+  }
+  const ok = urls.filter(u => CNT.secUrl(u));
+  const fundo = ok.sort((a, b) => b.length - a.length)[0];   // a ligação mais funda é a categoria do produto
+  return fundo ? { secao: CNT.secUrl(fundo), subcat: CNT.subUrl(fundo), url: fundo } : null;
+}
+async function categorias(n = 40, debug = false) {
+  const t0 = Date.now();
+  const { data: ps } = await sb.from('products').select('id,url,secao').is('subcat', null).not('url', 'is', null).order('id').limit(debug ? 3 : n);
+  let feitos = 0, sem = 0, erros = 0; const amostra: unknown[] = [];
+  for (const p of ps || []) {
+    if (Date.now() - t0 > 100000) break;
+    try {
+      const r = await fetch(p.url, { headers: UA });
+      if (!r.ok) { erros++; if (debug) amostra.push({ url: p.url, status: r.status }); continue; }
+      const html = await r.text(), c = categoriaDe(html);
+      if (debug) { const i = html.search(/breadcrumb/i); amostra.push({ url: p.url, achou: c, breadcrumb: i >= 0 ? html.slice(i, i + 700) : null, ld: [...html.matchAll(/"@type"\s*:\s*"([A-Za-z]+)"/g)].map(m => m[1]).slice(0, 8), cat: [...html.matchAll(/"(?:item_category\d?|category)"\s*:\s*"([^"]{2,60})"/g)].map(m => m[1]).slice(0, 6) }); continue; }
+      if (c) { await sb.from('products').update({ secao: c.secao, subcat: c.subcat || '' }).eq('id', p.id); feitos++; }
+      else { await sb.from('products').update({ subcat: '' }).eq('id', p.id); sem++; }   // '' = já tentado, sem categoria
+    } catch (e) { erros++; console.warn('categoria', p.id, String(e)); }
+    await new Promise(r => setTimeout(r, 700));
+  }
+  const { count } = await sb.from('products').select('id', { count: 'exact', head: true }).is('subcat', null).not('url', 'is', null);
+  return debug ? { amostra, restam: count } : { feitos, semCategoria: sem, erros, restam: count };
+}
 // preço de um cabaz em cada dia, desde o dia mais antigo (mesmos artigos e quantidades, preços de cada dia)
 function cabaz(linhas, hist, desde, ate) {
   const dias = [], DAY = 86400000;
@@ -594,6 +630,7 @@ Deno.serve(async req => {
     const cronOk = () => { const k = Deno.env.get('CRON_SECRET'); return !k || req.headers.get('x-cron') === k; };
     if (u.searchParams.has('run')) return cronOk() ? json(await run()) : json({ error: 'não autorizado' }, 401);
     if (u.searchParams.has('precos')) return cronOk() ? json(await precos()) : json({ error: 'não autorizado' }, 401);
+    if (u.searchParams.has('categorias')) return cronOk() || u.searchParams.get('k') === Deno.env.get('CRON_SECRET') ? json(await categorias(+(u.searchParams.get('n') || 40), u.searchParams.has('debug'))) : json({ error: 'não autorizado' }, 401);
     if (u.searchParams.has('ref')) return await refProduto(req, u.searchParams.get('ref'));
     return json({ ok: true, app: 'couple' });
   } catch (e) { console.error(e); return json({ error: String(e && e.message || e) }, 500); }
