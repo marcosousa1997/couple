@@ -92,6 +92,17 @@ details.dn[open]>summary::before{transform:rotate(45deg)}
 .ldh{display:flex;align-items:center;gap:6px;margin:18px 2px 8px;border:0;background:none;color:var(--mute);font-size:14px;font-weight:600}.ldh .ic{width:15px;height:15px;transition:transform .2s}.ldh[aria-expanded=true] .ic{transform:rotate(90deg)}
 .ldone{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:40px 10px 10px}.ldone .ic{width:44px;height:44px;color:#1f6a43}.ldone b{font-size:19px}.ldone small{color:var(--mute)}
 .lft{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}.lft .btn{width:100%;min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.lft .ic{width:20px;height:20px}
+body.nohouse nav.tabs,body.nohouse #fab{display:none!important}
+.invb{display:flex;gap:12px;align-items:center;padding:14px;margin:0 0 12px;border-radius:16px;background:#f3dfd3;color:#5c2414}.invb .ic{width:24px;height:24px;flex:none}.invb span{display:flex;flex-direction:column}.invb small{opacity:.8}.invb.bad{background:var(--card);color:var(--mute)}
+.stw{padding:4px 0 30px}.sthero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 10px 8px}.sthero .ic{width:40px;height:40px;color:#b8492c}.sthero b{font-size:22px}.sthero small{color:var(--mute);font-size:14px;max-width:300px}
+.stc{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:14px;border-radius:16px;background:var(--card)}.stc.on{border:2px solid #b8492c}.stc small{color:var(--mute);margin-bottom:4px}.stc>.btn{width:100%}
+.obdots{display:flex;gap:6px;justify-content:center;margin:8px 0 4px}.obdots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .25s}.obdots i.on{width:22px;background:#b8492c}.obdots i.ok{background:var(--mute)}
+.obb{min-height:270px;animation:obin .25s ease-out}@keyframes obin{from{opacity:0;transform:translateX(16px)}}
+.obh{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 6px 14px}.obh>.ic{width:38px;height:38px;color:#b8492c}.obh b{font-size:20px}.obh small{color:var(--mute);font-size:14.5px;line-height:1.4}
+.obrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left}.obrow>.ic:first-child{width:22px;height:22px;color:#b8492c}.obrow span{flex:1;display:flex;flex-direction:column}.obrow small{color:var(--mute);font-size:12.5px}.obrow>.avi{flex:none!important}.obb .obh .avi{flex:none}.obb>.btn{display:flex;align-items:center;justify-content:center;gap:8px}.obb>.btn .ic{width:18px;height:18px}.obrow>.ic:last-child{width:16px;height:16px;color:var(--mute)}
+.obst{padding:12px;border-radius:14px;background:var(--card);margin-bottom:10px;display:flex;flex-direction:column;gap:3px}.obst small{color:var(--mute)}
+.obex{display:flex;flex-direction:column;gap:8px}.obex span{padding:10px 14px;border-radius:14px;background:var(--card);font-style:italic;color:var(--ink)}
+.obnav{display:flex;gap:10px;margin-top:14px}.obnav .btn{flex:1}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .chips.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.chips.one::-webkit-scrollbar{display:none}.chips.one .chip{flex:none}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
@@ -348,7 +359,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.4.0';
+const VERSION='4.5.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -745,6 +756,7 @@ async function pull(){
     if(!S.members.find(m=>m.user_id===S.uid))syncState='semcasa';
     pullLocs().then(()=>{if(ready&&S.view==='compras'&&!$('.sheet-bg'))render()});adoptHist();
     persist();const first=!ready;ready=true;first?route():render();flush();
+    if(syncState!=='semcasa'&&!lget('onb')&&(S.justJoined||S.items.size<3)&&!$('.sheet-bg')){S.justJoined=null;setTimeout(()=>onbSheet(0),400)}
   }catch(e){syncState='erro';lastErr=String(e&&(e.message||e.code)||e);console.warn('pull',e);if(!ready)showLogin('Não consegui ligar ao servidor: '+lastErr);else render()}
 }
 let chan=null;
@@ -767,13 +779,17 @@ function newPassSheet(){
 function showLogin(msg){
   ready=false;document.body.classList.add('out');$('#ttl').textContent='Couple';$('#tsub').textContent='';$('#topr').innerHTML='';
   const unset=SB_URL.startsWith('__');
-  $('#main').innerHTML=`<form class="card" id="lform"><p style="margin-top:0">Entra com o teu email e password. Só precisas de o fazer uma vez em cada dispositivo.</p>
+  const up=!!S.signup,inv=lget('inv');
+  $('#main').innerHTML=`${inv?`<div class="invb" id="invb">${IC.share.replace('<svg','<svg class="ic"')}<span><b>Tens um convite</b><small>Cria a tua conta (ou entra) e ficas logo na mesma casa.</small></span></div>`:''}<form class="card" id="lform"><p style="margin-top:0">${up?'Cria a tua conta. Usa um email a que tenhas acesso: pode ser preciso confirmá-lo.':'Entra com o teu email e password. Só precisas de o fazer uma vez em cada dispositivo.'}</p>${up?`<label class="f" for="lname">O teu nome</label><input id="lname" autocomplete="given-name" value="${esc(lget('nm')||'')}" placeholder="Ex.: Inês">`:''}
   <label class="f" for="le">Email</label><input id="le" type="email" autocomplete="username" inputmode="email" value="${esc(S.email||(lget('cache')||{}).email||'')}">
   <label class="f" for="lp">Password</label><div class="addbar" style="margin:0"><input id="lp" type="password" autocomplete="current-password"><button type="button" class="btn" id="lshow" aria-label="Mostrar password" style="flex:none">${IC.eye.replace('<svg','<svg class="ic"')}</button></div>
-  <p class="err" id="lerr" role="alert">${esc(unset?'A app ainda não está ligada ao Supabase.':msg||'')}</p><div class="actions"><button class="btn y" id="lgo" type="submit">Entrar</button></div>
-  <p class="note" style="text-align:center;margin:14px 0 0"><button type="button" class="link" id="lforgot">Esqueci-me da password</button></p></form>`;
+  <p class="err" id="lerr" role="alert">${esc(unset?'A app ainda não está ligada ao Supabase.':msg||'')}</p><div class="actions"><button class="btn y" id="lgo" type="submit">${up?'Criar conta':'Entrar'}</button></div>
+  <p class="note" style="text-align:center;margin:14px 0 0">${up?'':`<button type="button" class="link" id="lforgot">Esqueci-me da password</button> · `}<button type="button" class="link" id="lmode">${up?'Já tenho conta':'Criar conta nova'}</button></p></form>`;
+  $('#lmode').addEventListener('click',()=>{S.signup=!up;showLogin()});
+  if(inv&&sb)sb.rpc('invite_info',{p_code:inv}).then(({data})=>{const e=$('#invb');if(!e||!data)return;e.querySelector('b').textContent=data.ok?`${data.from||'Alguém'} convidou-te para a Couple`:'Este convite já foi usado ou expirou';if(!data.ok)e.classList.add('bad')},()=>{});
+  if(inv&&!S._invMode){S._invMode=1;if(!lget('cache')){S.signup=true;return showLogin(msg)}}
   $('#lshow').addEventListener('click',()=>{const i=$('#lp');i.type=i.type==='password'?'text':'password'});
-  $('#lforgot').addEventListener('click',async()=>{const em=$('#le').value.trim(),err=$('#lerr');if(!em){err.textContent='Escreve primeiro o teu email.';return}
+  if(!up)$('#lforgot').addEventListener('click',async()=>{const em=$('#le').value.trim(),err=$('#lerr');if(!em){err.textContent='Escreve primeiro o teu email.';return}
     try{const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});err.textContent=error?'Não consegui enviar: '+error.message:'Enviámos-te um email com um link para escolher uma password nova.'}catch(e){err.textContent='Sem ligação. Tenta outra vez.'}});
   $('#lform').addEventListener('submit',async e=>{
     e.preventDefault();const err=$('#lerr'),go=$('#lgo');
@@ -782,6 +798,11 @@ function showLogin(msg){
     if(!email||!password){err.textContent='Escreve o email e a password.';return}
     err.textContent='';go.disabled=true;
     try{
+      if(up){const name=($('#lname')||{}).value||'';lset('nm',name.trim());if(password.length<6){err.textContent='A password precisa de pelo menos 6 caracteres.';return}
+        const{data,error}=await sb.auth.signUp({email,password,options:{data:{name:name.trim()},emailRedirectTo:location.origin+location.pathname}});
+        if(error){err.textContent=/registered|exists/i.test(error.message)?'Já existe uma conta com este email. Entra em vez de criar.':'Não consegui criar a conta ('+error.message+').';return}
+        if(!data.session){err.className='note';err.textContent='Enviámos um email para '+email+'. Abre o link para confirmar e depois entra aqui.';S.signup=false;return}
+        session=data.session;S.uid=session.user.id;S.email=email;document.body.classList.remove('out');await pull();live();return}
       const{data,error}=await sb.auth.signInWithPassword({email,password});
       if(error||!data.session){err.textContent=/invalid/i.test(error&&error.message||'')?'Email ou password errados.':'Não consegui entrar ('+(error&&error.message||'sem resposta')+').';return}
       session=data.session;
@@ -797,6 +818,8 @@ async function logout(){
   if(chan){try{sb.removeChannel(chan)}catch(e){}chan=null}
   session=null;S.uid=null;S.items.clear();S.members=[];OB={};SYN={};ldel('cache');ldel('ob');showLogin('Sessão terminada.');
 }
+// link de convite: …/#convite=ABCD1234 → guardado até haver sessão
+(()=>{const m=location.hash.match(/convite=([A-Z0-9]{6,12})/i);if(m){lset('inv',m[1].toUpperCase());try{history.replaceState(null,'',location.pathname+'#hoje')}catch(e){}}})();
 async function boot(){
   const c=lget('cache'),ob=lget('ob');
   if(ob&&ob.OB){OB=ob.OB;G=+ob.G||0}
@@ -822,6 +845,35 @@ addEventListener('online',()=>{online=true;flush()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&sb&&session){flush().then(pull)}else if(!document.hidden&&ready)render()});
 setInterval(()=>{if(pending())flush();if(ready&&!document.hidden&&!$('.sheet-bg'))render()},60000);
 
+/* ---------- começar: criar casa ou aceitar convite ---------- */
+function vStart(){const inv=lget('inv'),nmv=esc(lget('nm')||(session&&session.user.user_metadata&&session.user.user_metadata.name)||'');
+  return `<div class="stw"><div class="sthero">${IC.cal.replace('<svg','<svg class="ic"')}<b>Bem-vindo à Couple</b><small>A agenda, as tarefas, os lembretes e as compras da casa, partilhados entre os dois.</small></div>
+  <label class="f" for="stname">Como te chamas?</label><input id="stname" value="${nmv}" placeholder="O teu nome" autocomplete="given-name">
+  ${inv?`<div class="stc on"><b>Tens um convite</b><small>Código ${esc(inv)}</small><button class="btn y" data-act="stacc" data-c="${esc(inv)}">Juntar-me à casa</button></div>`:''}
+  <div class="stc"><b>${inv?'Ou começa uma casa nova':'Começar uma casa nova'}</b><small>Depois convidas a outra pessoa com um link.</small><button class="btn${inv?'':' y'}" data-act="stnew">Criar a nossa casa</button></div>
+  ${inv?'':`<div class="stc"><b>Recebeste um convite?</b><small>Abre o link que te mandaram, ou escreve aqui o código.</small><div class="addbar" style="margin:0"><input id="stcode" placeholder="Ex.: 7F3A9C21" autocapitalize="characters" maxlength="12"><button class="btn" data-act="stacc">Entrar</button></div></div>`}
+  <p class="err" id="sterr" role="alert"></p></div>`}
+async function startHouse(kind,code){const name=($('#stname')||{}).value||'',err=$('#sterr');if(!name.trim()){err.textContent='Escreve o teu nome primeiro.';$('#stname').focus();return}
+  lset('nm',name.trim());err.textContent='';
+  try{const r=kind==='acc'?await sb.rpc('accept_invite',{p_code:code,p_name:name.trim()}):await sb.rpc('create_household',{p_name:name.trim()});
+    if(r.error)throw r.error;ldel('inv');S.justJoined=kind;await pull();}
+  catch(e){const m=String(e.message||e);err.textContent=/não existe/.test(m)?'Esse código não existe. Confirma com quem te convidou.':/usado|expirado/.test(m)?'Esse convite já foi usado ou expirou. Pede um novo.':/function|does not exist|schema cache/i.test(m)?'Falta correr o SQL 006 no Supabase.':'Não consegui: '+m}}
+async function invite(){try{const{data,error}=await sb.rpc('create_invite');if(error)throw error;
+    const url=location.origin+location.pathname+'#convite='+data,txt=`${meM().name||'Eu'} convidou-te para a Couple, a nossa app da casa. Abre o link para criares a tua conta:`;
+    try{if(navigator.share){await navigator.share({title:'Convite para a Couple',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(txt+' '+url);toast('Link copiado. Envia-o por mensagem.')}catch(e){sheet(shHead('Convite')+`<p class="note">Envia este link:</p><input readonly value="${esc(url)}" onfocus="this.select()">`)}}
+  catch(e){toast(/function|schema cache/i.test(String(e.message))?'Falta correr o SQL 006 no Supabase':'Não consegui criar o convite')}}
+/* ---------- arranque guiado ---------- */
+function onbSheet(st){st=st||0;S.onb=st;const I=k=>IC[k].replace('<svg','<svg class="ic"'),o=otherM(),m=meM(),ps=pushState(),N=5;
+  const dots=`<div class="obdots">${Array.from({length:N},(_,i)=>`<i class="${i===st?'on':i<st?'ok':''}"></i>`).join('')}</div>`;
+  const step=[
+    ()=>`<div class="obh">${I('sun')}<b>Olá${m.name?', '+esc(m.name):''}!</b><small>Em um minuto deixamos a app pronta. Primeiro, como queres aparecer à outra pessoa?</small></div><button class="obrow" data-act="prof" data-u="${esc(m.user_id)}">${avH(m,44)}<span><b>${esc(m.name||'Sem nome')}</b><small>Nome, cor e foto</small></span>${I('chevr')}</button>`,
+    ()=>`<div class="obh">${I('bell')}<b>Avisos à hora certa</b><small>Eventos, lembretes e tarefas chegam como notificação, mesmo com a app fechada.</small></div><div class="obst"><b>${ps.title}</b><small>${ps.text}</small></div>${ps.btn||''}`,
+    ()=>o?`<div class="obh">${avH(o,48)}<b>${esc(o.name)} já está na casa</b><small>Tudo o que criarem aparece logo no telemóvel um do outro. Podem marcar coisas como privadas.</small></div>`:`<div class="obh">${I('share')}<b>Convida a outra pessoa</b><small>Manda-lhe um link por mensagem. Ao abrir, cria a conta e fica logo na vossa casa.</small></div><button class="btn y" data-act="invite" style="width:100%">${I('share')}Enviar convite</button>`,
+    ()=>`<div class="obh">${I('mic')}<b>No iPhone</b><small>${standalone()?'A app já está no ecrã principal.':'Adiciona a app ao ecrã principal: Safari → Partilhar → Adicionar ao ecrã principal.'}</small></div><button class="obrow" data-act="siri">${I('mic')}<span><b>Siri</b><small>“Adiciona leite às compras”</small></span>${I('chevr')}</button><button class="obrow" data-act="capsh">${I('cart')}<span><b>Juntar às compras</b><small>Partilha produtos do Continente</small></span>${I('chevr')}</button>`,
+    ()=>`<div class="obh">${I('edit')}<b>Escreve como falas</b><small>No Hoje, escreve uma frase e a app percebe o que é:</small></div><div class="obex"><span>Jantar com os pais sábado às 20h</span><span>Lembra-me de pagar a luz amanhã às 9</span><span>Leite, ovos e 2 iogurtes</span><span>A Inês tem de levar o carro à revisão até sexta</span></div>`][st]();
+  sheet(shHead('Arranque')+dots+`<div class="obb">${step}</div><div class="obnav">${st?`<button class="btn" data-act="onb" data-s="${st-1}">Voltar</button>`:`<button class="btn" data-act="onbx">Agora não</button>`}<button class="btn y" data-act="${st<N-1?'onb':'onbx'}" data-s="${st+1}">${st<N-1?'Seguinte':'Começar'}</button></div>`,()=>{S.onb=null;lset('onb',1)});
+}
 /* ---------- pessoas ---------- */
 const mem=id=>S.members.find(m=>m.user_id===id);
 const meM=()=>mem(S.uid)||{user_id:S.uid,name:'Eu',color:'#3b6fb6'};
@@ -931,13 +983,14 @@ function render(keepSheet){
   if(!ready)return;
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+S.view));
   const v=S.view;
-  $('#ttl').textContent=v==='hoje'?'Olá, '+(meM().name||''):VIEWS[v];
+  $('#ttl').textContent=syncState==='semcasa'?'Couple':v==='hoje'?'Olá, '+(meM().name||''):VIEWS[v];
   $('#topr').innerHTML=v==='hoje'?`<a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:v==='compras'?`<div style="display:flex;gap:8px"><button class="catb" data-act="cat">${IC.book.replace('<svg','<svg class="ic"')}Catálogo</button><button class="ib" data-act="cmenu" aria-label="Mais: loja, modelos, exportar">${IC.dots}</button></div>`:'';
   document.querySelector('.top').style.alignItems=v==='compras'?'center':'';$('#tsub').style.display=v==='compras'?'none':'';
   $('#tsub').textContent=v==='hoje'?cap(DS[lp(Date.now()).wd])+', '+lp(Date.now()).d+' de '+MES[lp(Date.now()).m-1]:v==='ajustes'?syncText():'';
   $('#fab').hidden=v==='ajustes'||v==='compras';
+  document.body.classList.toggle('nohouse',syncState==='semcasa');
   const scroll=window.scrollY,ae=document.activeElement,aid=ae&&ae.id,val=ae&&ae.value,sel=ae&&ae.selectionStart;
-  $('#main').innerHTML=(syncState==='erro'&&pending()?`<div class="syncw">${pending()} alteraç${pending()>1?'ões ainda não chegaram':'ão ainda não chegou'} ao servidor. Ficam guardadas neste telemóvel e são enviadas quando houver ligação.</div>`:'')+(syncState==='semcasa'?`<div class="syncw">A tua conta ainda não está ligada a uma casa. Corre o passo "Ligar as duas contas" das instruções.</div>`:'')+({hoje:vHoje,agenda:vAgenda,lembretes:vLem,tarefas:vTar,compras:vCompras,ajustes:vAjustes}[v])();
+  $('#main').innerHTML=(syncState==='erro'&&pending()?`<div class="syncw">${pending()} alteraç${pending()>1?'ões ainda não chegaram':'ão ainda não chegou'} ao servidor. Ficam guardadas neste telemóvel e são enviadas quando houver ligação.</div>`:'')+(syncState==='semcasa'?vStart():'')+(syncState==='semcasa'?()=>'':{hoje:vHoje,agenda:vAgenda,lembretes:vLem,tarefas:vTar,compras:vCompras,ajustes:vAjustes}[v])();
   const mn=$('#main');if(S._lv!==v){mn.classList.remove('anim');void mn.offsetWidth;mn.classList.add('anim');S._lv=v}else mn.classList.remove('anim');
   if(aid){const el=document.getElementById(aid);if(el&&el!==ae){el.focus();if(val!=null&&'value' in el){el.value=val;try{el.setSelectionRange(sel,sel)}catch(e){}}}}
   window.scrollTo(0,scroll);
@@ -1260,7 +1313,7 @@ function vAjustes(){
   const I=n=>IC[n].replace('<svg','<svg class="ic"'),sumOn=(m.prefs||{}).sum!==false;
   const ico=(n,c,bg)=>`<span class="aic" style="background:${bg};color:${c}">${I(n)}</span>`;
   const prow=u=>`<button class="arow" data-act="prof" data-u="${esc(u.user_id)}">${avH(u,40)}<span class="atx"><b>${esc(u.name||'Sem nome')}</b><small>${u.user_id===m.user_id?esc(S.email):'Partilha a casa contigo'}</small></span><span class="av2">${I('edit')}</span></button>`;
-  return `<div class="acd">${prow(m)}${o?prow(o):''}</div>
+  return `<div class="acd">${prow(m)}${o?prow(o):`<button class="arow" data-act="invite"><span class="aic" style="background:#f3dfd3;color:#9e3d24">${I('share')}</span><span class="atx"><b>Convidar a outra pessoa</b><small>Envia um link por mensagem</small></span><span class="av2">${I('chevr')}</span></button>`}</div>
   <div class="agl">Avisos</div><div class="acd"><div class="arow"><span class="aic" style="background:#f3dfd3;color:#9e3d24">${I('bell')}</span><span class="atx"><b>${st.title}</b><small>${st.text}</small></span></div>${st.btn?`<div class="aact">${st.btn}</div>`:''}
   <div class="arow"><span class="aic" style="background:#fbeed2;color:#8a5a0b">${I('sun')}</span><span class="atx"><b>Resumo da manhã</b><small>Eventos, lembretes e tarefas de hoje</small></span><button class="tg2${sumOn?' on':''}" data-act="sumon" role="switch" aria-checked="${sumOn}" aria-label="Resumo da manhã"></button></div>
   ${sumOn?`<div class="arow"><span class="aic" style="background:#efe7dc;color:#5b4f44">${I('clock')}</span><span class="atx"><b>A que horas</b></span><select id="sumat" class="asel" aria-label="A que horas">${['06:30','07:00','07:30','08:00','08:30','09:00','09:30','10:00'].map(t=>`<option${(((m.prefs||{}).sumAt)||'08:00')===t?' selected':''}>${t}</option>`).join('')}</select></div>`:''}</div>
@@ -1274,6 +1327,7 @@ function vAjustes(){
   <div class="arow"><span class="aic" style="background:#efe7dc;color:#5b4f44">${I('refresh')}</span><span class="atx"><b>Sincronização</b><small>${esc(syncText())}</small></span><button class="sb2" data-act="resync" aria-label="Sincronizar agora" title="Sincronizar agora">${I('refresh')}</button></div>
   ${lastErr?`<p class="ajn err">${esc(lastErr)}</p>`:''}
   <div class="arow"><span class="aic" style="background:#efe7dc;color:#5b4f44">${I('save')}</span><span class="atx"><b>Cópia de segurança</b><small>${bkAge()}</small></span><button class="sb2 y" data-act="bksave" aria-label="Guardar cópia" title="Guardar cópia">${I('down')}</button><button class="sb2" data-act="bkload" aria-label="Restaurar" title="Restaurar">${I('up')}</button><input type="file" id="bkfile" accept="application/json,.json" hidden></div></div>
+  <button class="arow" data-act="onb" data-s="0" style="margin-top:10px;border-radius:14px;background:var(--card)"><span class="aic" style="background:#fbeed2;color:#8a5a0b">${I('book')}</span><span class="atx"><b>Guia de arranque</b><small>Rever os primeiros passos</small></span><span class="av2">${I('chevr')}</span></button>
   <div class="afoot"><span>Couple ${VERSION}</span><button data-act="logout">${I('out')}Terminar sessão</button></div>`;
 }
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1720,10 +1774,15 @@ document.addEventListener('click',async e=>{
   if(a==='logout'){if(pending()&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Há alterações por enviar. Sair mesmo?';return}return logout()}
   if(a==='resync'){b.disabled=true;for(const k in FAIL)delete FAIL[k];flush.force=true;await flush();await pull();toast(syncState==='ok'?'Sincronizado':'Não consegui sincronizar');return}
   if(a==='copycal'){try{await navigator.clipboard.writeText(b.dataset.u);toast('Link copiado')}catch(e){prompt('Copia o link:',b.dataset.u)}return}
-  if(a==='pon'){b.disabled=true;try{await subPush()}catch(err){toast('Não consegui ativar: '+(err.message||err));render()}return}
+  if(a==='pon'){b.disabled=true;try{await subPush()}catch(err){toast('Não consegui ativar: '+(err.message||err));render()}if(S.onb!=null)onbSheet(S.onb);return}
   if(a==='poff'){try{await unsubPush();render();toast('Notificações desligadas neste dispositivo')}catch(err){toast('Erro: '+err.message)}return}
   if(a==='ptest'){b.disabled=true;try{await testPush()}catch(err){toast('Erro: '+(err.message||err))}finally{b.disabled=false}return}
   if(a==='prof')return profSheet(b.dataset.u);
+  if(a==='stacc'){const c=b.dataset.c||($('#stcode')||{}).value||'';if(!c.trim()){$('#sterr').textContent='Escreve o código do convite.';return}b.disabled=true;await startHouse('acc',c.trim());b.disabled=false;return}
+  if(a==='stnew'){b.disabled=true;await startHouse('new');b.disabled=false;return}
+  if(a==='invite')return invite();
+  if(a==='onb')return onbSheet(+b.dataset.s);
+  if(a==='onbx'){lset('onb',1);S.onb=null;return closeSheet()}
   if(a==='pnophoto'){PF.photo=null;return drawProf($('#p_name').value)}
   if(a==='col'){PF.color=b.dataset.c;return drawProf($('#p_name').value)}
   if(a==='psave'){const n=$('#p_name').value.trim().slice(0,40);if(!n){$('#p_err').textContent='Escreve um nome.';return}b.disabled=true;const up={name:n,color:PF.color,photo:PF.photo};const{data,error}=await sb.from('members').update(up).eq('user_id',PF.uid).select('user_id');b.disabled=false;if(error||!data||!data.length){$('#p_err').textContent='Não consegui guardar'+(error?': '+error.message:' (a base de dados precisa do SQL novo)')+'.';return}const m=mem(PF.uid);if(m)Object.assign(m,up);persist();closeSheet();toast('Perfil guardado');return}
