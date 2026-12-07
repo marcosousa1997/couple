@@ -601,19 +601,23 @@ async function membroSiri(token) {
 // GET ?due=<token> -> lista dos produtos (da lista, favoritos e compras recentes) com preço por atualizar, os mais antigos primeiro
 async function porAtualizar(token, req) {
   const me = await membroSiri(token); if (!me) return txt('Link do atalho inválido.', 404);
-  const n = Math.min(+(new URL(req.url).searchParams.get('n') || 25), 40), DAY = 86400000, t0 = Date.now(), pids = new Set();
-  const { data: its } = await sb.from('items').select('kind,extra').eq('household_id', me.household_id).in('kind', ['shop', 'list']).not('extra', 'is', null);
+  const n = Math.min(+(new URL(req.url).searchParams.get('n') || 25), 40), DAY = 86400000, t0 = Date.now();
+  // prioridade: 1 = lista de compras aberta, 2 = favoritos, 3 = histórico (compras das últimas 6 semanas e artigos já comprados)
+  const prio = new Map(); const marca = (pid, t) => { if (pid && (!prio.has(pid) || prio.get(pid) > t)) prio.set(pid, t); };
+  const { data: its } = await sb.from('items').select('kind,done_at,extra').eq('household_id', me.household_id).in('kind', ['shop', 'list']).not('extra', 'is', null);
   for (const it of its || []) {
     const e = it.extra || {};
-    if (it.kind === 'shop' && e.cnt && e.cnt.pid) pids.add(e.cnt.pid);
-    if (it.kind === 'list' && e.habit) for (const y of e.items || []) if (y.c && y.c.pid) pids.add(y.c.pid);
+    if (it.kind === 'shop' && e.cnt && e.cnt.pid) marca(e.cnt.pid, it.done_at ? 3 : 1);
+    if (it.kind === 'list' && e.habit) for (const y of e.items || []) if (y.c && y.c.pid) marca(y.c.pid, 2);
   }
   const { data: tr } = await sb.from('trips').select('items').eq('household_id', me.household_id).gte('at', new Date(t0 - 42 * DAY).toISOString());
-  for (const t of tr || []) for (const l of t.items || []) if (l.pid) pids.add(l.pid);
-  if (!pids.size) return json({ n: 0, produtos: [] });
-  const { data: ps } = await sb.from('products').select('id,url,lido_em').in('id', [...pids]).eq('household_id', me.household_id).not('url', 'is', null)
-    .lt('lido_em', new Date(t0 - 18 * 3600000).toISOString()).order('lido_em', { ascending: true }).limit(n);
-  return json({ n: (ps || []).length, produtos: (ps || []).map(p => ({ id: p.id, url: p.url })) });
+  for (const t of tr || []) for (const l of t.items || []) marca(l.pid, 3);
+  if (!prio.size) return json({ n: 0, produtos: [] });
+  const { data: ps } = await sb.from('products').select('id,url,lido_em').in('id', [...prio.keys()]).eq('household_id', me.household_id).not('url', 'is', null)
+    .lt('lido_em', new Date(t0 - 18 * 3600000).toISOString()).order('lido_em', { ascending: true }).limit(500);
+  const ord = (ps || []).sort((x, y) => prio.get(x.id) - prio.get(y.id) || Date.parse(x.lido_em) - Date.parse(y.lido_em)).slice(0, n);
+  const por = { lista: 0, favoritos: 0, historico: 0 }; for (const p of ord) por[['', 'lista', 'favoritos', 'historico'][prio.get(p.id)]]++;
+  return json({ n: ord.length, por, produtos: ord.map(p => ({ id: p.id, url: p.url })) });
 }
 // POST ?html=<token>&id=<produto> com a página do produto no corpo -> grava preço, promoção e histórico
 async function receberHtml(token, id, req) {
