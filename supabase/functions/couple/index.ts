@@ -6,6 +6,8 @@
 //   POST ?test           -> notificação de teste para quem está com sessão iniciada
 //   POST ?precos         -> atualiza os preços que interessam e manda o aviso diário da lista (cron)
 //   GET  ?ref=<id>       -> atualiza já o preço de um produto (app)
+//   GET  ?due=<token>    -> produtos com preço por atualizar (atalho do iPhone)
+//   POST ?html=<token>&id=<produto> -> recebe a página lida no iPhone e grava o preço
 // Gerado a partir de src/ (não editar à mão no GitHub; está igual no painel do Supabase).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -896,7 +898,9 @@ const deEnt = s => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === '#'
 async function lerProduto(url) {
   const r = await fetch(url, { headers: UA });
   if (!r.ok) return { erro: r.status };
-  const html = await r.text();
+  return lerHtml(await r.text(), url);
+}
+function lerHtml(html, url) {
   const ld = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m => { try { return JSON.stringify(JSON.parse(m[1].trim())); } catch (_) { return ''; } }).filter(Boolean).join('\n');
   const text = deEnt(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
   const p = CNT.produto({ ld, text, url });
@@ -1059,6 +1063,44 @@ async function avisosListas(restam) {
   }
   return n;
 }
+
+// ---- Preços lidos pelo iPhone (atalho automático): o servidor não consegue (o Continente responde 403) ----
+async function membroSiri(token) {
+  if (!/^[0-9a-f-]{36}$/i.test(token || '')) return null;
+  const { data } = await sb.from('members').select('user_id,household_id').eq('siri_token', token).maybeSingle();
+  return data || null;
+}
+// GET ?due=<token> -> lista dos produtos (da lista, favoritos e compras recentes) com preço por atualizar, os mais antigos primeiro
+async function porAtualizar(token, req) {
+  const me = await membroSiri(token); if (!me) return txt('Link do atalho inválido.', 404);
+  const n = Math.min(+(new URL(req.url).searchParams.get('n') || 25), 40), DAY = 86400000, t0 = Date.now(), pids = new Set();
+  const { data: its } = await sb.from('items').select('kind,extra').eq('household_id', me.household_id).in('kind', ['shop', 'list']).not('extra', 'is', null);
+  for (const it of its || []) {
+    const e = it.extra || {};
+    if (it.kind === 'shop' && e.cnt && e.cnt.pid) pids.add(e.cnt.pid);
+    if (it.kind === 'list' && e.habit) for (const y of e.items || []) if (y.c && y.c.pid) pids.add(y.c.pid);
+  }
+  const { data: tr } = await sb.from('trips').select('items').eq('household_id', me.household_id).gte('at', new Date(t0 - 42 * DAY).toISOString());
+  for (const t of tr || []) for (const l of t.items || []) if (l.pid) pids.add(l.pid);
+  if (!pids.size) return json({ n: 0, produtos: [] });
+  const { data: ps } = await sb.from('products').select('id,url,lido_em').in('id', [...pids]).eq('household_id', me.household_id).not('url', 'is', null)
+    .lt('lido_em', new Date(t0 - 18 * 3600000).toISOString()).order('lido_em', { ascending: true }).limit(n);
+  return json({ n: (ps || []).length, produtos: (ps || []).map(p => ({ id: p.id, url: p.url })) });
+}
+// POST ?html=<token>&id=<produto> com a página do produto no corpo -> grava preço, promoção e histórico
+async function receberHtml(token, id, req) {
+  const me = await membroSiri(token); if (!me) return txt('Link do atalho inválido.', 404);
+  const { data: p } = await sb.from('products').select('*').eq('id', +id).eq('household_id', me.household_id).maybeSingle();
+  if (!p) return txt('Produto não encontrado.', 404);
+  const html = await req.text();
+  if (html.length < 2000) return txt('Página vazia ou bloqueada.', 400);
+  const x = lerHtml(html, p.url);
+  if (x.erro) return txt('Não percebi o preço desta página (' + x.erro + ').', 422);
+  const r = await aplicar(p, x);
+  if (r.promoNova) { const { data: w } = await sb.from('list_watch').select('promos').eq('household_id', p.household_id).maybeSingle();
+    await sb.from('list_watch').upsert({ household_id: p.household_id, promos: [...new Set([...((w && w.promos) || []), p.id])] }); }
+  return txt('ok ' + x.preco);
+}
 async function refProduto(req, id) {
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const { data, error } = await sb.auth.getUser(jwt);
@@ -1103,6 +1145,8 @@ Deno.serve(async req => {
     if (u.searchParams.has('run')) return cronOk() ? json(await run()) : json({ error: 'não autorizado' }, 401);
     if (u.searchParams.has('precos')) return cronOk() ? json(await precos()) : json({ error: 'não autorizado' }, 401);
     if (u.searchParams.has('categorias')) return cronOk() || u.searchParams.get('k') === Deno.env.get('CRON_SECRET') ? json(await categorias(+(u.searchParams.get('n') || 40), u.searchParams.has('debug'))) : json({ error: 'não autorizado' }, 401);
+    if (u.searchParams.has('due')) return await porAtualizar(u.searchParams.get('due'), req);
+    if (u.searchParams.has('html') && req.method === 'POST') return await receberHtml(u.searchParams.get('html'), u.searchParams.get('id'), req);
     if (u.searchParams.has('ref')) return await refProduto(req, u.searchParams.get('ref'));
     return json({ ok: true, app: 'couple' });
   } catch (e) { console.error(e); return json({ error: String(e && e.message || e) }, 500); }
