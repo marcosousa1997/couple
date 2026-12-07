@@ -1,4 +1,4 @@
--- Couple 4.5: convites por link e criar casa a partir da app.
+-- Couple 4.5: convites por link, criar casa a partir da app e despensa.
 -- Corre tudo de uma vez no SQL Editor do projeto do Couple.
 
 create table if not exists public.invites (
@@ -77,3 +77,7 @@ grant execute on function public.create_invite() to authenticated;
 grant execute on function public.accept_invite(text, text) to authenticated;
 grant execute on function public.create_household(text) to authenticated;
 grant execute on function public.invite_info(text) to anon, authenticated;
+
+-- Despensa: novo tipo de item 'pantry' (o que há em casa)
+alter table public.items drop constraint if exists items_kind_check;
+alter table public.items add constraint items_kind_check check (kind in ('event','task','reminder','shop','list','pantry'));
