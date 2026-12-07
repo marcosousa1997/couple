@@ -375,7 +375,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.8.3';
+const VERSION='4.8.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1278,14 +1278,11 @@ function vCompras(){
   const items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
   let h=segC;
   h+=`<form class="addbar" id="shopf" autocomplete="off"><input id="shopin" placeholder="2 leite, pão, bananas…" aria-label="Adicionar artigo" enterkeyhint="done"><button class="btn y" type="submit" aria-label="Adicionar">${IC.edit.replace('<svg','<svg class="ic"')}</button><div class="sugg" id="sugg" hidden></div></form>`;
-  {const hb=habAll().filter(x=>!open.some(y=>sameIt(y,x.t,x.c))),on=new Set(),sh=hb.slice(0,5),more=hb.length-sh.length;
-    if(hb.length)h+=`<div class="habw">${sh.map(x=>{const inl=on.has(habKey(x.t));return `<button class="hch${inl?' on':''}" data-act="habadd" data-t="${esc(x.t)}" aria-label="${inl?'Já está na lista: ':'Juntar à lista: '}${esc(x.t)}">${x.c&&x.c.img?`<img src="${esc(x.c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span>${esc(x.t)}</span><i>${inl?IC.chk:'+'}</i></button>`}).join('')}${more>0?`<button class="hch" data-act="habm" aria-label="Ver todos os habituais"><span>+${more}</span></button>`:''}</div>`}
   const o=otherM(),rec=o?items.filter(x=>x.done_at&&x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
   if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} está a fazer as compras</b> · riscou ${rec.length} ${rec.length>1?'artigos':'artigo'}</span></div>`;
   if(open.length){const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length,cs=curStore();
     const sl=cs==='continente'?'Continente':storeLabel(cs).replace(/^Continente\s+/,'');
     h+=`<div class="sumcard"><div class="sumline"><b>${wp.length?eur(tot):'—'}</b>${sav>0.004?`<em class="sv">${IC.tag}${eur(sav)}</em>`:''}<span class="sr">${np?`<span class="np" title="Sem preço" aria-label="${np} sem preço">${IC.help}${np}</span>`:''}<button class="stb" data-act="stores" aria-label="Mudar de loja: ${esc(storeLabel(cs))}">${IC.pin}${esc(sl)}</button></span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done.length}"><i style="width:${Math.round(done.length/items.length*100)}%"></i></div><div class="progr"><span class="progt">${done.length} de ${items.length} no carrinho</span><span class="seg sgm" role="group" aria-label="Ordenar"><button data-act="sortm" data-m="sec" aria-pressed="${!sortLoc()}" aria-label="Ordenar por secção" title="Por secção">${IC.cat.replace('<svg','<svg class="ic"')}</button><button data-act="sortm" data-m="loc" aria-pressed="${sortLoc()}" aria-label="Ordenar por corredor" title="Por corredor">${IC.pin.replace('<svg','<svg class="ic"')}</button></span></div>${watchLine()}</div>`}
-  if(open.length)h+=`<button class="lojab" data-act="loja">${IC.cart.replace('<svg','<svg class="ic"')}<span><b>Modo loja</b><small>Lista por corredor, letras grandes, ecrã sempre ligado</small></span>${IC.chevr.replace('<svg','<svg class="ic"')}</button>`;
   for(const g of groupShop(open))h+=`<h2>${g.pin?IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;color:var(--mute)"'):`<span class="sdot" style="background:${g.color}"></span>`}${esc(g.label)} <span class="n">${g.items.length}</span></h2><div class="list">${g.items.map(rowShop).join('')}</div>`;
   if(done.length)h+=`<h2 style="justify-content:space-between"><span>No carrinho <span class="n">${done.length}</span></span><button class="link" data-act="clr">Limpar</button></h2><div class="list">${done.map(rowShop).join('')}</div>`;
   if(!items.length)h+=`<div class="empty"><b>A lista está vazia</b>Escreve o que falta em casa. A secção do supermercado é escolhida sozinha, e a lista aparece logo no telemóvel do outro.</div>`;
@@ -1777,6 +1774,7 @@ document.addEventListener('click',async e=>{
   if(a==='rotok'){const k=b.dataset.k;if(!confirm2(b,'O link antigo deixa de funcionar. Gerar link novo?'))return;const{data,error}=await sb.rpc('rotate_token',{kind:k});if(error)return toast('Falta correr o SQL 005 no Supabase');const m=meM();if(m){m[k==='siri'?'siri_token':'cal_token']=data;persist()}toast('Link novo gerado. Troca-o nos atalhos.');return b.dataset.s==='cap'?capSheet():siriSheet()}
   if(a==='nudge'){const it=S.items.get(b.dataset.id);if(!it)return;const n=snap(it);const t=new Date().toISOString();n.extra={...(n.extra||{}),ping:t,nudge:t};put(n,true);const o=mem(it.assignee);return toast('Aviso enviado'+(o?' à '+o.name:''))}
   if(a==='cmenu'){const I=k=>(IC[k]||'').replace('<svg','<svg class="ic"');const st=storeLabel(curStore());return sheet(shHead('Compras')+`<div class="mlist">
+    ${all('shop').some(x=>!x.done_at)?`<button data-act="loja">${I('cart')}<span><b>Modo loja</b><small>Lista por corredor, letras grandes, ecrã sempre ligado</small></span></button>`:''}
     <button data-act="habm">${I('star')}<span><b>Habituais e favoritos</b><small>Os que compram sempre</small></span></button>
     <button data-act="tpls">${I('list')}<span><b>Listas modelo</b><small>Churrasco, compras do mês…</small></span></button>
     <button data-act="stores">${I('pin')}<span><b>Loja</b><small>${esc(st)} · corredores</small></span></button>
@@ -1879,7 +1877,7 @@ document.addEventListener('click',async e=>{
   if(a==='agm'){const d=+b.dataset.d;if(!d){const p=lp(Date.now());S.agM={y:p.y,m:p.m}}else{let{y,m}=S.agM;m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}S.agM={y,m}}S.agSel=null;return render()}
   if(a==='agd'){S.agSel=b.dataset.k&&S.agSel!==b.dataset.k?b.dataset.k:null;if(S.agSel){const p=lp(fromYmd(S.agSel));S.agM={y:p.y,m:p.m}}return render()}
   if(a==='clr')return clearCart();
-  if(a==='loja'){S.loja=true;return drawLoja()}
+  if(a==='loja'){try{closeSheet()}catch(_){};S.loja=true;return drawLoja()}
   if(a==='lojax'){return closeLoja()}
   if(a==='lojafim'){const n=all('shop').filter(x=>x.done_at).length;if(!n){closeLoja();return}clearCart();return closeLoja()}
   if(a==='lojadone'){const n=all('shop').filter(x=>x.done_at).length;S.lojaDone=!S.lojaDone;return drawLoja()}
