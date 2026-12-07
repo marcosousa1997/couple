@@ -283,6 +283,7 @@ ol.st{padding-left:20px;margin:8px 0}ol.st li{margin:4px 0;font-size:14px}
 /* folha (sheet) */
 .sheet-bg{position:fixed;inset:0;background:rgba(10,12,11,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s ease}
 .sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 22px);animation:up .36s cubic-bezier(.2,.9,.25,1.04);overscroll-behavior:contain}
+.sheet.full{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:calc(env(safe-area-inset-top) + 8px);animation:fadein .2s ease}.sheet.full::before{display:none}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--plane);margin:0 auto 10px}
 .sheet .sh{display:flex;align-items:center;gap:10px}.sheet .sh h3{flex:1;margin:0;font-size:17px}
 .sheet .ib{width:38px;height:38px;border-radius:50%;background:var(--plane);box-shadow:none}
@@ -723,7 +724,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.8.5';
+const VERSION='4.9.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1018,8 +1019,8 @@ async function catSheet(target){
   S.catT=target||null;S.catV='';S.catSub='';S.catAnim='';S.catFl=new Set();S.catLim=40;S.catDel=null;S.catEd=null;S.catOpen=null;
   const I=k=>IC[k].replace('<svg','<svg class="ic"');
   const tt=S.catT?(S.catT.id?(S.items.get(S.catT.id)||{}).title:S.catT.t):'';
-  sheet(shHead('Catálogo')+(tt?`<p class="note" style="margin-top:8px">Escolhe o produto para ligar a «${esc(tt)}».</p>`:'')+`<div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar em ${S.cat?S.cat.length+' ':''}produtos" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl">${S.cat?catRows(''):'<p class="note" style="margin-top:14px">A carregar…</p>'}</div>`).style.maxHeight='92vh';
-  const sh=$('.sheet');if(sh)sh.style.overflowY='auto';
+  sheet(shHead('Catálogo')+(tt?`<p class="note" style="margin-top:8px">Escolhe o produto para ligar a «${esc(tt)}».</p>`:'')+`<div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar em ${S.cat?S.cat.length+' ':''}produtos" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl">${S.cat?catRows(''):'<p class="note" style="margin-top:14px">A carregar…</p>'}</div>`);
+  const sh=$('.sheet');if(sh){sh.style.overflowY='auto';sh.classList.add('full')}
   if(!S.cat){const c0=await catCacheGet();if(c0&&c0.rows&&c0.v===CATV){S.cat=c0.rows;S.catAt=c0.at;S.catFull=c0.full;const el=$('#catl');if(el)el.innerHTML=catRows($('#catq')?$('#catq').value:'')}}
   try{const C='id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em',out=[];
     // guardado no telemóvel: só pede o que mudou desde a última vez; tudo de novo uma vez por dia (para apanhar apagados)
