@@ -723,7 +723,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.8.0';
+const VERSION='4.8.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1011,15 +1011,16 @@ function catHist(r){const h=S.ph[r.id];if(!h){loadPH([r.id],()=>{if(S.catDI!=nul
   return `<div class="chist">${spark(pts,120,30)}<div><b>${st&&st.min?'No mínimo':st&&st.dear?'Acima do habitual':'Preço habitual'}</b><small>Habitual ${eur(st.med)} · mín. ${eur(st.mn)} · máx. ${eur(st.mx)}</small></div></div>`}
 function catDetClose(){const w=$('#cdx');S.catDI=null;S.catEd=null;S.catDel=null;S.catDQ=1;if(!w)return;w.classList.remove('on');setTimeout(()=>w.remove(),320)}
 function catPatch(i){const r=(S.cat||[])[i],el=document.querySelector(`.cad[data-ci="${i}"]`);if(r&&el)el.outerHTML=catBtn(r,i,true)}
+const CATV=2; // sobe quando mudam secao/subcat na base: obriga a descarregar o catálogo todo outra vez
 async function catCacheGet(){try{const c=await caches.open('cpl-cat'),r=await c.match('./__catalogo.json');return r?await r.json():null}catch(_){return null}}
-async function catCacheSet(){try{const c=await caches.open('cpl-cat');await c.put('./__catalogo.json',new Response(JSON.stringify({rows:S.cat,at:S.catAt,full:S.catFull}),{headers:{'Content-Type':'application/json'}}))}catch(_){}}
+async function catCacheSet(){try{const c=await caches.open('cpl-cat');await c.put('./__catalogo.json',new Response(JSON.stringify({rows:S.cat,at:S.catAt,full:S.catFull,v:CATV}),{headers:{'Content-Type':'application/json'}}))}catch(_){}}
 async function catSheet(target){
   S.catT=target||null;S.catV='';S.catSub='';S.catAnim='';S.catFl=new Set();S.catLim=40;S.catDel=null;S.catEd=null;S.catOpen=null;
   const I=k=>IC[k].replace('<svg','<svg class="ic"');
   const tt=S.catT?(S.catT.id?(S.items.get(S.catT.id)||{}).title:S.catT.t):'';
   sheet(shHead('Catálogo')+(tt?`<p class="note" style="margin-top:8px">Escolhe o produto para ligar a «${esc(tt)}».</p>`:'')+`<div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar em ${S.cat?S.cat.length+' ':''}produtos" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl">${S.cat?catRows(''):'<p class="note" style="margin-top:14px">A carregar…</p>'}</div>`).style.maxHeight='92vh';
   const sh=$('.sheet');if(sh)sh.style.overflowY='auto';
-  if(!S.cat){const c0=await catCacheGet();if(c0&&c0.rows){S.cat=c0.rows;S.catAt=c0.at;S.catFull=c0.full;const el=$('#catl');if(el)el.innerHTML=catRows($('#catq')?$('#catq').value:'')}}
+  if(!S.cat){const c0=await catCacheGet();if(c0&&c0.rows&&c0.v===CATV){S.cat=c0.rows;S.catAt=c0.at;S.catFull=c0.full;const el=$('#catl');if(el)el.innerHTML=catRows($('#catq')?$('#catq').value:'')}}
   try{const C='id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em',out=[];
     // guardado no telemóvel: só pede o que mudou desde a última vez; tudo de novo uma vez por dia (para apanhar apagados)
     const full=!S.cat||!S.catAt||!S.catFull||Date.now()-S.catFull>DAY,since=full?null:S.catAt;
@@ -1443,7 +1444,7 @@ function nextUp(now){
   for(const k of all('task'))if(!k.done_at&&k.at&&!k.all_day&&ms(k.at)>now)c.push({it:k,t:ms(k.at)});
   c.sort((a,b)=>a.t-b.t);return c[0]||null;
 }
-const inTxt=d=>{const m=Math.round(d/MIN);if(m<60)return `daqui a ${m} min`;const h=Math.floor(m/60),r=m%60;return h<24?`daqui a ${h} h${r?' '+pad(r):''}`:''};
+const inTxt=d=>{const m=Math.round(d/MIN);if(m<60)return `daqui a ${m} min`;const h=Math.floor(m/60),r=m%60;return h<24?`daqui a ${h}h${r?pad(r):''}`:''};
 function vHoje(){
   const now=Date.now(),t0=dayStart(now),t1=addDays(t0,1),t2=addDays(t0,2);
   const pr=pendingRem().filter(forMe).sort((a,b)=>ms(a.at)-ms(b.at)),od=overdueTasks().sort((a,b)=>ms(a.at)-ms(b.at));
