@@ -78,6 +78,20 @@ details.dn[open]>summary::before{transform:rotate(45deg)}
 .wch{display:block;overflow:visible;width:100%!important;height:auto!important;max-width:none}.wch line{stroke:var(--line);stroke-dasharray:2 3}.wch text{font-size:10px;fill:var(--mute)}.wch polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.wch .ar{fill:var(--ink);opacity:.06}.wch circle{fill:var(--ink)}.wch .mn{fill:#1f6a43}
 .wpg{border:1px solid var(--line);border-radius:12px;margin:6px 0;padding:0 12px}.wpg summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer}.wpg summary::-webkit-details-marker{display:none}.wpg summary b{flex:1;font-size:14px}.wpg summary span{color:#1f6a43;font-size:13px;font-weight:600}.wpg summary .ic{width:16px;height:16px;transition:transform .2s}.wpg[open] summary .ic{transform:rotate(90deg)}.wpg.hot{border-color:#e9b9a8;background:color-mix(in srgb,#f3dfd3 35%,transparent)}
 .mbars{display:flex;align-items:flex-end;gap:8px;height:100px;margin:6px 0 12px}.mbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}.mbars i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--ink);opacity:.8}.mbars div:last-child i{opacity:1;background:#c2410c}.mbars em{font-style:normal;font-size:10.5px;color:var(--mute)}.mbars span{font-size:11px;color:var(--mute)}
+.lojab{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 6px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer}.lojab>.ic:first-child{width:22px;height:22px;color:#b8492c}.lojab span{flex:1;display:flex;flex-direction:column}.lojab b{font-size:15px}.lojab small{color:var(--mute);font-size:12px}.lojab>.ic:last-child{width:16px;height:16px;color:var(--mute)}
+#loja{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);animation:lin .22s ease-out}#loja.out{animation:lout .22s ease-in forwards}@keyframes lin{from{transform:translateY(24px);opacity:0}}@keyframes lout{to{transform:translateY(24px);opacity:0}}
+.lhd{display:flex;align-items:center;gap:12px;padding:10px 16px 8px}.lhd>div{flex:1;display:flex;flex-direction:column}.lhd b{font-size:22px;letter-spacing:-.01em}.lhd small{color:var(--mute);font-size:12.5px}.lx{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;color:var(--ink)}.lx .ic{width:20px;height:20px}.lcnt{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.lprog{height:6px;margin:0 16px;border-radius:3px;background:var(--line);overflow:hidden}.lprog i{display:block;height:100%;background:#1f6a43;border-radius:3px;transition:width .3s}
+.lsum{display:flex;gap:10px;padding:10px 16px}.lsum div{flex:1;background:var(--card);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column}.lsum small{color:var(--mute);font-size:12px}.lsum b{font-size:19px;font-variant-numeric:tabular-nums}
+#loja .livebar{margin:0 16px 6px}
+.lbody{flex:1;overflow-y:auto;padding:0 16px 20px;-webkit-overflow-scrolling:touch}.lbody h3{display:flex;align-items:center;gap:8px;margin:16px 2px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.lbody h3 .ic{width:15px;height:15px}.lbody h3 span:last-child{margin-left:auto;font-weight:500}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 6px;padding:8px 14px 8px 10px;border-radius:16px;border:0;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;transition:opacity .2s,transform .12s}.lrow:active{transform:scale(.985)}
+.lck{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--mute);display:grid;place-items:center;color:transparent}.lck svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:3}
+.lrow img{flex:none;width:42px;height:42px;object-fit:contain;border-radius:8px;background:#fff}.lt{flex:1;min-width:0;display:flex;flex-direction:column}.lt b{font-size:18px;font-weight:600;line-height:1.25}.lt small{color:var(--mute);font-size:13.5px}.lp{flex:none;text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:flex-end}.lp i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#d4452e;border-radius:5px;padding:1px 5px;margin-top:2px}
+.lrow.on{opacity:.5}.lrow.on .lck{background:#1f6a43;border-color:#1f6a43;color:#fff}.lrow.on .lt b{text-decoration:line-through}
+.ldh{display:flex;align-items:center;gap:6px;margin:18px 2px 8px;border:0;background:none;color:var(--mute);font-size:14px;font-weight:600}.ldh .ic{width:15px;height:15px;transition:transform .2s}.ldh[aria-expanded=true] .ic{transform:rotate(90deg)}
+.ldone{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:40px 10px 10px}.ldone .ic{width:44px;height:44px;color:#1f6a43}.ldone b{font-size:19px}.ldone small{color:var(--mute)}
+.lft{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}.lft .btn{width:100%;min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.lft .ic{width:20px;height:20px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .chips.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.chips.one::-webkit-scrollbar{display:none}.chips.one .chip{flex:none}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
@@ -1276,6 +1290,7 @@ function render(keepSheet){
   if(aid){const el=document.getElementById(aid);if(el&&el!==ae){el.focus();if(val!=null&&'value' in el){el.value=val;try{el.setSelectionRange(sel,sel)}catch(e){}}}}
   window.scrollTo(0,scroll);
   badges();
+  if(S.loja)drawLoja();
 }
 function badges(){
   const l=pendingRem().filter(forMe).length,t=overdueTasks().filter(forMe).length+all('task').filter(x=>!x.done_at&&x.at&&forMe(x)&&dayStart(ms(x.at))===dayStart(Date.now())).length,c=all('shop').filter(x=>!x.done_at).length;
@@ -1412,6 +1427,30 @@ function vTar(){
 
 const SECC={'Frutas e legumes':'#4e9a5b','Talho e peixaria':'#c0504d','Laticínios e ovos':'#3b6fb6','Charcutaria':'#b5651d','Padaria':'#c8932b','Mercearia':'#b8492c','Congelados':'#4aa3c0','Bebidas':'#7a52a8','Bebé':'#d77fa1','Limpeza':'#2f8f8a','Higiene':'#6c7bd1','Outros':'#8a8178'};
 const sortLoc=()=>lget('sort')==='loc';
+function clearCart(){const d=all('shop').filter(x=>x.done_at);if(!d.length)return;const olds=d.map(snap);const tid=rid();saveTrip(olds,tid);d.forEach(x=>{addHist(x);S.items.delete(x.id);OB[x.id]={op:'del',g:++G}});persist();flushSoon();render();toast(`Compra guardada · ${d.length} ${d.length>1?'artigos':'artigo'}`,()=>{olds.forEach(o=>{S.items.set(o.id,o);OB[o.id]={op:'up',g:++G}});persist();flushSoon();render();sb.from('trips').delete().eq('id',tid).then(()=>{},()=>{})})}
+/* ---------- modo loja: ecrã inteiro, por corredor, ecrã sempre ligado ---------- */
+let wakeL=null;
+async function wake(on){try{if(on&&!wakeL&&navigator.wakeLock){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}else if(!on&&wakeL){await wakeL.release();wakeL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(S.loja&&document.visibilityState==='visible')wake(true)});
+function closeLoja(){S.loja=false;S.lojaDone=false;const e=$('#loja');if(e){e.classList.add('out');setTimeout(()=>e.remove(),220)}document.body.style.overflow='';wake(false);render()}
+function drawLoja(){
+  let el=$('#loja');const first=!el;if(first){el=document.createElement('div');el.id='loja';el.setAttribute('role','dialog');el.setAttribute('aria-label','Modo loja');document.body.appendChild(el);document.body.style.overflow='hidden';wake(true)}
+  const I=k=>IC[k].replace('<svg','<svg class="ic"'),items=all('shop'),open=items.filter(x=>!x.done_at),done=items.filter(x=>x.done_at).sort((a,b)=>ms(b.done_at)-ms(a.done_at));
+  const n=items.length,pc=n?done.length/n:0,cart=done.reduce((a,x)=>a+(lineP(x)||0),0),left=open.reduce((a,x)=>a+(lineP(x)||0),0),cs=curStore(),sl=cs==='continente'?'Continente':storeLabel(cs);
+  const o=otherM(),rec=o?done.filter(x=>x.done_by===o.user_id&&Date.now()-ms(x.done_at)<20*MIN):[];
+  const row=x=>{const c=x.extra&&x.extra.cnt,q=x.qty&&qn(x.qty)!==1||x.qty&&!/^\d/.test(x.qty)?x.qty:'',lp_=lineP(x);
+    return `<button class="lrow${x.done_at?' on':''}" data-act="done" data-id="${esc(x.id)}" aria-pressed="${!!x.done_at}"><span class="lck">${IC.chk}</span>${c&&c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span class="lt"><b>${esc(x.title)}</b>${q||c&&c.size?`<small>${esc([q,c&&c.size].filter(Boolean).join(' · '))}</small>`:''}</span>${lp_!=null?`<span class="lp">${eur(lp_)}${c.old?`<i>−${c.promo||Math.round((1-c.price/c.old)*100)}%</i>`:''}</span>`:''}</button>`};
+  let h=`<div class="lhd"><button class="lx" data-act="lojax" aria-label="Sair do modo loja">${I('back')}</button><div><b>Na loja</b><small>${esc(sl)}${wakeL?' · ecrã sempre ligado':''}</small></div><span class="lcnt">${done.length}/${n}</span></div>
+  <div class="lprog"><i style="width:${(pc*100).toFixed(1)}%"></i></div>
+  <div class="lsum"><div><small>No carrinho</small><b>${eur(cart)||'0,00 €'}</b></div><div><small>Falta</small><b>${open.length?(left?eur(left):'—'):'nada'}</b></div></div>`;
+  if(rec.length)h+=`<div class="livebar">${avH(o,24)}<span><b>${esc(o.name)} também está nas compras</b> · riscou ${rec.length}</span></div>`;
+  h+='<div class="lbody">';
+  if(!open.length)h+=`<div class="ldone">${I('chk')}<b>Está tudo no carrinho</b><small>Toca em Terminar para guardar esta compra.</small></div>`;
+  for(const g of groupShop(open))h+=`<h3>${g.pin?I('pin'):`<span class="sdot" style="background:${g.color}"></span>`}${esc(g.label)}<span>${g.items.length}</span></h3>${g.items.map(row).join('')}`;
+  if(done.length)h+=`<button class="ldh" data-act="lojadone" aria-expanded="${!!S.lojaDone}">No carrinho · ${done.length}${I('chevr')}</button>${S.lojaDone?done.map(row).join(''):''}`;
+  h+=`</div><div class="lft"><button class="btn y" data-act="lojafim">${I('chk')}${done.length?'Terminar compra':'Sair'}</button></div>`;
+  const sc=el.querySelector('.lbody'),top=sc?sc.scrollTop:0;el.innerHTML=h;const s2=el.querySelector('.lbody');if(s2)s2.scrollTop=top;
+}
 function groupShop(open){
   if(sortLoc()){const by={};for(const x of open){const k=locOf(x)||'';(by[k]=by[k]||[]).push(x)}
     const ks=Object.keys(by).sort((a,b)=>(a===''?1:0)-(b===''?1:0)||a.localeCompare(b,'pt',{numeric:true}));
@@ -1430,6 +1469,7 @@ function vCompras(){
   if(open.length){const wp=open.filter(x=>lineP(x)!=null),tot=wp.reduce((a,x)=>a+lineP(x),0),sav=wp.reduce((a,x)=>{const c=x.extra.cnt;return a+(c.old?(c.old-c.price)*qn(x.qty):0)},0),np=open.length-wp.length,cs=curStore();
     const sl=cs==='continente'?'Continente':storeLabel(cs).replace(/^Continente\s+/,'');
     h+=`<div class="sumcard"><div class="sumline"><b>${wp.length?eur(tot):'—'}</b>${sav>0.004?`<em class="sv">${IC.tag}${eur(sav)}</em>`:''}<span class="sr">${np?`<span class="np" title="Sem preço" aria-label="${np} sem preço">${IC.help}${np}</span>`:''}<button class="stb" data-act="stores" aria-label="Mudar de loja: ${esc(storeLabel(cs))}">${IC.pin}${esc(sl)}</button></span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done.length}"><i style="width:${Math.round(done.length/items.length*100)}%"></i></div><div class="progr"><span class="progt">${done.length} de ${items.length} no carrinho</span><span class="seg sgm" role="group" aria-label="Ordenar"><button data-act="sortm" data-m="sec" aria-pressed="${!sortLoc()}" aria-label="Ordenar por secção" title="Por secção">${IC.cat.replace('<svg','<svg class="ic"')}</button><button data-act="sortm" data-m="loc" aria-pressed="${sortLoc()}" aria-label="Ordenar por corredor" title="Por corredor">${IC.pin.replace('<svg','<svg class="ic"')}</button></span></div>${watchLine()}</div>`}
+  if(open.length)h+=`<button class="lojab" data-act="loja">${IC.cart.replace('<svg','<svg class="ic"')}<span><b>Modo loja</b><small>Lista por corredor, letras grandes, ecrã sempre ligado</small></span>${IC.chevr.replace('<svg','<svg class="ic"')}</button>`;
   for(const g of groupShop(open))h+=`<h2>${g.pin?IC.pin.replace('<svg','<svg class="ic" style="width:15px;height:15px;color:var(--mute)"'):`<span class="sdot" style="background:${g.color}"></span>`}${esc(g.label)} <span class="n">${g.items.length}</span></h2><div class="list">${g.items.map(rowShop).join('')}</div>`;
   if(done.length)h+=`<h2 style="justify-content:space-between"><span>No carrinho <span class="n">${done.length}</span></span><button class="link" data-act="clr">Limpar</button></h2><div class="list">${done.map(rowShop).join('')}</div>`;
   if(!items.length)h+=`<div class="empty"><b>A lista está vazia</b>Escreve o que falta em casa. A secção do supermercado é escolhida sozinha, e a lista aparece logo no telemóvel do outro.</div>`;
@@ -2018,7 +2058,11 @@ document.addEventListener('click',async e=>{
   if(a==='agmode'){S.agMode=b.dataset.m;S.agSel=null;if(S.agMode==='m'){const p=lp(S.agW||Date.now());S.agM={y:p.y,m:p.m}}return render()}
   if(a==='agm'){const d=+b.dataset.d;if(!d){const p=lp(Date.now());S.agM={y:p.y,m:p.m}}else{let{y,m}=S.agM;m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}S.agM={y,m}}S.agSel=null;return render()}
   if(a==='agd'){S.agSel=b.dataset.k&&S.agSel!==b.dataset.k?b.dataset.k:null;if(S.agSel){const p=lp(fromYmd(S.agSel));S.agM={y:p.y,m:p.m}}return render()}
-  if(a==='clr'){const d=all('shop').filter(x=>x.done_at);const olds=d.map(snap);const tid=rid();saveTrip(olds,tid);d.forEach(x=>{addHist(x);S.items.delete(x.id);OB[x.id]={op:'del',g:++G}});persist();flushSoon();render();return toast(`${d.length} ${d.length>1?'artigos retirados':'artigo retirado'} da lista`,()=>{olds.forEach(o=>{S.items.set(o.id,o);OB[o.id]={op:'up',g:++G}});persist();flushSoon();render();sb.from('trips').delete().eq('id',tid).then(()=>{},()=>{})})}
+  if(a==='clr')return clearCart();
+  if(a==='loja'){S.loja=true;return drawLoja()}
+  if(a==='lojax'){return closeLoja()}
+  if(a==='lojafim'){const n=all('shop').filter(x=>x.done_at).length;if(!n){closeLoja();return}clearCart();return closeLoja()}
+  if(a==='lojadone'){const n=all('shop').filter(x=>x.done_at).length;S.lojaDone=!S.lojaDone;return drawLoja()}
   if(a==='sug'){addShop(b.dataset.t);const i=$('#shopin');if(i){i.value='';i.focus()}return}
   if(a==='mode'){const k=b.dataset.k;try{k==='auto'?localStorage.removeItem('cpl.mode'):localStorage.setItem('cpl.mode',k)}catch(e){}if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k;return render()}
   if(a==='logout'){if(pending()&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Há alterações por enviar. Sair mesmo?';return}return logout()}
