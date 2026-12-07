@@ -377,7 +377,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.9.1';
+const VERSION='4.9.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1764,7 +1764,7 @@ document.addEventListener('click',async e=>{
   if(a==='wk'){S.agSel=b.dataset.k;const p=lp(fromYmd(S.agSel));S.agM={y:p.y,m:p.m};location.hash='#agenda';return}
   if(a==='tpls')return tplSheet();
   if(a==='stores')return storeSheet();
-  if(a==='habm')return habSheet();
+  if(a==='habm'){S.catTab='fav';return catSheet()}
   if(a==='habadd'){const sh=b.closest('.sheet'),card=sh&&!sh.querySelector('#habf');habAdd(b.dataset.t);if(card)closeSheet(true);return}
   if(a==='habdel'){const k=($('.sheet')||{}).scrollTop;S.habDel=null;habSave(habPinned().filter((_,i)=>i!==+b.dataset.i));return habSheet(k)}
   if(a==='habpin'){const x=habAuto(30).find(y=>habKey(y.t)===habKey(b.dataset.t));const k=($('.sheet')||{}).scrollTop;if(x)habPin(x.t,'',x.s,x.c);return habSheet(k)}
@@ -1781,7 +1781,7 @@ document.addEventListener('click',async e=>{
   if(a==='nudge'){const it=S.items.get(b.dataset.id);if(!it)return;const n=snap(it);const t=new Date().toISOString();n.extra={...(n.extra||{}),ping:t,nudge:t};put(n,true);const o=mem(it.assignee);return toast('Aviso enviado'+(o?' à '+o.name:''))}
   if(a==='cmenu'){const I=k=>(IC[k]||'').replace('<svg','<svg class="ic"');const st=storeLabel(curStore());return sheet(shHead('Compras')+`<div class="mlist">
     ${all('shop').some(x=>!x.done_at)?`<button data-act="loja">${I('cart')}<span><b>Modo loja</b><small>Lista por corredor, letras grandes, ecrã sempre ligado</small></span></button>`:''}
-    <button data-act="habm">${I('star')}<span><b>Habituais e favoritos</b><small>Os que compram sempre</small></span></button>
+    <button data-act="habm">${I('star')}<span><b>Favoritos</b><small>Os que compram sempre, no Catálogo</small></span></button>
     <button data-act="tpls">${I('list')}<span><b>Listas modelo</b><small>Churrasco, compras do mês…</small></span></button>
     <button data-act="stores">${I('pin')}<span><b>Loja</b><small>${esc(st)} · corredores</small></span></button>
     <button data-act="pdf">${I('share')}<span><b>Exportar ou partilhar</b><small>PDF ou texto, para o WhatsApp</small></span></button>
