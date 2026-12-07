@@ -182,6 +182,8 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .clab{margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:center}.clab span{font-size:12px}
 .fvw{position:relative;width:62px;height:62px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--con)}.fvw img{width:100%;height:100%;object-fit:contain;border-radius:16px}.fvw b{position:absolute;right:-4px;top:-4px;min-width:19px;height:19px;border-radius:10px;background:var(--acc);color:var(--onacc);font-size:12px;display:grid;place-items:center;padding:0 4px}
 .fvi{width:62px}.fvi small{margin-top:5px}
+.cir{position:relative}.cir.ed .cirw{animation:cwig .5s ease-in-out infinite alternate}@keyframes cwig{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}.cped{position:absolute;top:0;right:calc(50% - 46px);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-style:normal}.cped .ic{width:14px;height:14px}
+.covp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}.covp button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:#fff;padding:6px;cursor:pointer}.covp img{width:100%;height:100%;object-fit:contain}
 .cirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin-top:6px}.cirs.strip{display:flex;gap:12px;overflow-x:auto;margin:10px -16px 4px;padding:4px 16px 8px;scrollbar-width:none}.cirs.strip::-webkit-scrollbar{display:none}.cirs.strip .cir{flex:none;width:78px}
 .cir{border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;animation:crise .42s cubic-bezier(.2,.8,.2,1) both}.cir:active .cirw{transform:scale(.94)}
 .cirw{width:84px;height:84px;border-radius:50%;background:color-mix(in srgb,var(--c) 12%,#fff);display:grid;place-items:center;overflow:hidden;transition:transform .15s,box-shadow .2s;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent)}.cirw img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply}.cirw i{font-style:normal;font-size:38px}
@@ -373,7 +375,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.7.1';
+const VERSION='4.8.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -593,7 +595,10 @@ function repImg(rows,keys){const w=rows.filter(x=>x.r.imagem);if(!w.length)retur
   const m={};for(const x of w){const k=norm(x.r.nome).split(' ')[0];m[k]=(m[k]||0)+1}return w.slice().sort((a,b)=>(m[norm(b.r.nome).split(' ')[0]]||0)-(m[norm(a.r.nome).split(' ')[0]]||0)||a.r.nome.localeCompare(b.r.nome,'pt'))[0].r.imagem}
 const SUBI=[['fruta','🍎'],['legume','🥦'],['seco','🥜'],['azeitona','🫒'],['tremo','🫒'],['aromatic','🌿'],['cogumelo','🍄'],['salada','🥗'],['batata','🥔'],['biologic','🌱'],['bovin','🥩'],['vaca','🥩'],['porco','🥓'],['frango','🍗'],['aves','🍗'],['peixe','🐟'],['marisco','🦐'],['bacalhau','🐟'],['leite','🥛'],['queijo','🧀'],['iogurte','🥣'],['ovo','🥚'],['manteiga','🧈'],['fiambre','🥓'],['enchido','🌭'],['presunto','🥓'],['pao','🥖'],['bolo','🍰'],['pastelaria','🥐'],['bolacha','🍪'],['cereai','🥣'],['arroz','🍚'],['massa','🍝'],['azeite','🫒'],['conserva','🥫'],['molho','🥫'],['doce','🍯'],['chocolate','🍫'],['snack','🍿'],['cafe','☕'],['cha','🍵'],['agua','💧'],['sumo','🧃'],['refrigerante','🥤'],['cerveja','🍺'],['vinho','🍷'],['gelado','🍦'],['pizza','🍕'],['fralda','🍼'],['papa','🍼'],['detergente','🧴'],['limpeza','🧽'],['champo','🧴'],['sabonete','🧼'],['dent','🪥'],['papel','🧻']];
 const subIc=(k,sec)=>{const n=norm(k);const f=SUBI.find(([w])=>n.includes(w));return f?f[1]:SECI[sec]||'📦'};
-const cirB=(img,ic,lbl,sub,attrs,on,c)=>`<button class="cir${on?' on':''}" ${attrs} style="--c:${c||'#888'}"><span class="cirw">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<i>${ic}</i>`}</span><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+const covAll=()=>lget('cov')||{};
+const cirB=(img,ic,lbl,sub,attrs,on,c,key)=>{const cv=key&&covAll()[key]||{};if(cv.i)img=cv.i;if(cv.e){ic=cv.e;if(!cv.i)img=''}
+  if(key&&S.covEd)attrs=`data-act="covpick" data-k="${esc(key)}" data-l="${esc(lbl)}"`;
+  return `<button class="cir${on?' on':''}${key&&S.covEd?' ed':''}" ${attrs} style="--c:${c||'#888'}"><span class="cirw">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<i>${ic}</i>`}</span><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:''}${key&&S.covEd?`<em class="cped">${IC.edit.replace('<svg','<svg class="ic"')}</em>`:''}</button>`};
 function catBtn(r,i,grow){const I=k=>IC[k].replace('<svg','<svg class="ic"'),it=catItem(r),q=it?qn(it.qty):0;
   if(S.catT)return `<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`;
   return `<span class="cad${q?' on':''}${grow?' grow':''}" data-ci="${i}">${q?`<button data-act="catdec" data-i="${i}" aria-label="Menos">${I('minus')}</button><b class="${grow?'pop':''}">${q}</b>`:''}<button data-act="catinc" data-i="${i}" aria-label="${q?'Mais':'Juntar à lista'}">${I('plus')}</button></span>`}
@@ -610,8 +615,8 @@ function catRows(q){
     const favs=habPinned().filter(x=>x.c).slice(0,16);
     const strip=favs.length?`<div class="hg clab">Favoritos<button class="lnk" data-act="catfl" data-s="fav">ver todos</button></div><div class="fvs">${favs.map(x=>{const it=all('shop').find(y=>!y.done_at&&habKey(y.title)===habKey(x.t)),qq=it?qn(it.qty):0;return `<button class="fvi" data-act="catfav1" data-t="${esc(x.t)}"><span class="fvw">${x.c.img?`<img src="${esc(x.c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:I('store')}${qq?`<b>${qq}</b>`:''}</span><small>${esc(x.t)}</small></button>`}).join('')}</div>`:'';
     const cards=SECS.filter(k=>all0.some(x=>x.sec===k)).map(k=>{const rs=all0.filter(x=>x.sec===k),g=rs.length;
-      return cirB('',SECI[k]||'📦',k,g+(g>1?' produtos':' produto'),`data-act="catv" data-s="${esc(k)}"`,false,SECC[k])}).join('');
-    return `<div class="cview">${chips}${strip}<div class="hg clab">Corredores<span>${cat.length} produtos</span></div><div class="cirs">${cards}</div></div>`;
+      return cirB('',SECI[k]||'📦',k,g+(g>1?' produtos':' produto'),`data-act="catv" data-s="${esc(k)}"`,false,SECC[k],k)}).join('');
+    return `<div class="cview">${chips}${strip}<div class="hg clab">Corredores<button class="lnk" data-act="covtog">${S.covEd?'Concluir':'Personalizar'}</button></div><div class="cirs">${cards}</div></div>`;
   }
   const so=S.catS||lget('catsort')||'az';
   const vOn=v&&(!n||S.catOnly);
@@ -632,7 +637,7 @@ function catRows(q){
   const lets=so==='az'?[...new Set(rows.map(L))]:[];
   const secN=n&&!vOn?SECS.map(k=>[k,rows.filter(x=>x.sec===k).length]).filter(z=>z[1]):[];
   const chips=`<div class="hchips">${secN.length>1?secN.map(([k,c])=>`<button class="hc" data-act="catsec1" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)} · ${c}</button>`).join(''):''}${n&&v?`<button class="hc${vOn?' on':''}" data-act="catonly">Só em ${esc(v)}</button>`:''}${subs.length>1&&vOn?'':''}${v||n?cp('promo','Promo','tag'):''}${!v?cp('fav','Favoritos','star'):''}${!v&&!n?cp('lista','Na lista','cart'):''}</div>`;
-  return `<div class="cview${S.catAnim?' '+S.catAnim:''}${lets.length>4?' rl':''}"><div class="chd"><button class="ib2" data-act="catback" aria-label="Voltar">${I('chev').replace('<svg class="ic"','<svg class="ic" style="transform:rotate(90deg)"')}</button><h3>${esc(title)}</h3><span class="seg"><button class="${so==='az'?'on':''}" data-act="cats" data-s="az">A–Z</button><button class="${so==='preco'?'on':''}" data-act="cats" data-s="preco">Preço</button><button class="${so==='rec'?'on':''}" data-act="cats" data-s="rec">Novos</button></span></div>${chips}${subs.length>1&&vOn?`<div class="cirs strip">${cirB('',SECI[v]||'📦','Tudo',subAll.length+' produtos','data-act="catsub" data-s=""',!sub,SECC[v])}${subs.map(k=>{const rs=subAll.filter(x=>x.r.subcat===k);return cirB('',subIc(k,v),k,rs.length+(rs.length>1?' produtos':' produto'),`data-act="catsub" data-s="${esc(k)}"`,sub===k,SECC[v])}).join('')}</div>`:''}<div class="hg clab" style="margin-top:10px">${rows.length} ${rows.length===1?'produto':'produtos'}</div>${body||'<p class="note" style="margin-top:14px">Nada com estes filtros.</p>'}${rows.length>lim?`<button class="sbtn catmore" data-act="catmore">Mostrar mais (${rows.length-lim})</button>`:''}${lets.length>4?`<nav class="crail">${lets.map(l=>`<button data-act="catjump" data-s="${l}">${l}</button>`).join('')}</nav>`:''}</div>`;
+  return `<div class="cview${S.catAnim?' '+S.catAnim:''}${lets.length>4?' rl':''}"><div class="chd"><button class="ib2" data-act="catback" aria-label="Voltar">${I('chev').replace('<svg class="ic"','<svg class="ic" style="transform:rotate(90deg)"')}</button><h3>${esc(title)}</h3><span class="seg"><button class="${so==='az'?'on':''}" data-act="cats" data-s="az">A–Z</button><button class="${so==='preco'?'on':''}" data-act="cats" data-s="preco">Preço</button><button class="${so==='rec'?'on':''}" data-act="cats" data-s="rec">Novos</button></span></div>${chips}${subs.length>1&&vOn?`<div class="cirs strip">${cirB('',SECI[v]||'📦','Tudo',subAll.length+' produtos','data-act="catsub" data-s=""',!sub,SECC[v],v)}${subs.map(k=>{const rs=subAll.filter(x=>x.r.subcat===k);return cirB('',subIc(k,v),k,rs.length+(rs.length>1?' produtos':' produto'),`data-act="catsub" data-s="${esc(k)}"`,sub===k,SECC[v],v+'|'+k)}).join('')}</div>`:''}<div class="hg clab" style="margin-top:10px">${rows.length} ${rows.length===1?'produto':'produtos'}${subs.length>1&&vOn?`<button class="lnk" data-act="covtog">${S.covEd?'Concluir':'Personalizar'}</button>`:''}</div>${body||'<p class="note" style="margin-top:14px">Nada com estes filtros.</p>'}${rows.length>lim?`<button class="sbtn catmore" data-act="catmore">Mostrar mais (${rows.length-lim})</button>`:''}${lets.length>4?`<nav class="crail">${lets.map(l=>`<button data-act="catjump" data-s="${l}">${l}</button>`).join('')}</nav>`:''}</div>`;
 }
 function catDetail(i){
   const r=(S.cat||[])[i];if(!r)return catDetClose();const I=k=>IC[k].replace('<svg','<svg class="ic"'),sec=catSec(r),fav=catFav(r),it=catItem(r);
@@ -907,6 +912,18 @@ function gsRun(q){const el=$('#gsr');if(!el)return;const n=norm(q).trim(),I=k=>I
 // destaca as palavras encontradas (sem acentos)
 function hl(t,ws){const s=String(t||''),ns=norm(s);const mk=new Array(s.length).fill(0);for(const w of ws){let i=ns.indexOf(w);while(w&&i>=0){for(let k=i;k<i+w.length;k++)mk[k]=1;i=ns.indexOf(w,i+w.length)}}
   let o='',on=0;for(let i=0;i<s.length;i++){if(mk[i]&&!on){o+='<mark>';on=1}if(!mk[i]&&on){o+='</mark>';on=0}o+=esc(s[i])}return o+(on?'</mark>':'')}
+/* ---------- capas dos corredores e subcategorias (guardadas neste telemóvel) ---------- */
+async function covBack(){const v=S.catV,sub=S.catSub,ed=S.covEd;await catSheet(null);S.catV=v;S.catSub=sub;S.covEd=ed;const r=$('#catl');if(r)r.innerHTML=catRows($('#catq')?$('#catq').value:'')}
+function covSet(key,val){const c=covAll();if(val)c[key]=val;else delete c[key];lset('cov',c)}
+function covSheet(key,lbl){S.covK=key;const cv=covAll()[key]||{},sec=key.split('|')[0],sub=key.split('|')[1];
+  const rs=(S.cat||[]).filter(r=>catSec(r)===sec&&(!sub||r.subcat===sub)&&r.imagem).slice(0,24);
+  const cur=cv.i?`<img src="${esc(cv.i)}" alt="" referrerpolicy="no-referrer">`:`<i>${esc(cv.e||(sub?subIc(sub,sec):SECI[sec]||'📦'))}</i>`;
+  sheet(shHead('Imagem de «'+lbl+'»')+`<div class="cir" style="--c:${SECC[sec]||'#888'};margin:6px auto 10px"><span class="cirw">${cur}</span></div>
+  <label class="btn" style="display:grid;place-items:center;cursor:pointer;margin:0 0 10px">Escolher foto do telemóvel<input type="file" id="cov_file" accept="image/*" hidden></label>
+  <label class="f" for="cov_e">Ou um emoji</label><div class="addbar" style="margin:0 0 8px"><input id="cov_e" maxlength="8" placeholder="Ex.: 🍎" value="${esc(cv.e||'')}"><button class="btn y" data-act="covemo">Usar</button></div>
+  ${rs.length?`<label class="f">Ou a foto de um produto</label><div class="covp">${rs.map((r,i)=>`<button data-act="covprod" data-u="${esc(r.imagem)}" aria-label="${esc(r.nome)}"><img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>`:''}
+  <p class="err" id="cov_err" role="alert"></p>${cv.i||cv.e?`<div class="actions"><button class="btn" data-act="covrst">Repor o original</button></div>`:''}<p class="note">As imagens ficam guardadas neste telemóvel.</p>`)}
+document.addEventListener('change',async e=>{if(e.target.id!=='cov_file')return;const f=e.target.files&&e.target.files[0];if(!f)return;try{covSet(S.covK,{i:await shrinkPhoto(f,128,22000)});await covBack();toast('Imagem guardada')}catch(err){const el=$('#cov_err');if(el)el.textContent=err.message}});
 /* ---------- estatísticas ---------- */
 async function statsSheet(){const I=k=>IC[k].replace('<svg','<svg class="ic"'),now=Date.now(),D30=now-30*DAY,D7=now-7*DAY,mm=S.members;
   const done=[];for(const it of S.items.values()){if(it.kind!=='task'&&it.kind!=='reminder')continue;if(it.private&&it.created_by!==S.uid)continue;
@@ -1877,6 +1894,10 @@ document.addEventListener('click',async e=>{
   if(a==='stacc'){const c=b.dataset.c||($('#stcode')||{}).value||'';if(!c.trim()){$('#sterr').textContent='Escreve o código do convite.';return}b.disabled=true;await startHouse('acc',c.trim());b.disabled=false;return}
   if(a==='stnew'){b.disabled=true;await startHouse('new');b.disabled=false;return}
   if(a==='invite')return invite();
+  if(a==='covtog'){S.covEd=!S.covEd;const r=$('#catl');if(r)r.innerHTML=catRows($('#catq')?$('#catq').value:'');return}
+  if(a==='covpick')return covSheet(b.dataset.k,b.dataset.l);
+  if(a==='covprod'||a==='covemo'||a==='covrst'){let v=null;if(a==='covprod')v={i:b.dataset.u};if(a==='covemo'){const t=($('#cov_e').value||'').trim();if(!t){$('#cov_err').textContent='Escreve ou cola um emoji.';return}let g=t;try{g=[...new Intl.Segmenter().segment(t)][0].segment}catch(_){g=Array.from(t)[0]}v={e:g}}
+    covSet(S.covK,v);await covBack();return toast(v?'Imagem guardada':'Imagem original reposta')}
   if(a==='srch')return srchSheet();
   if(a==='gscat'){const q=b.dataset.q;await catSheet(null);const i=$('#catq');if(i){i.value=q;catRedraw()}return}
   if(a==='gsadd'){closeSheet(true);pickNew();setTimeout(()=>{const i=$('#qa');if(i){i.focus();i.value=b.dataset.q;i.dispatchEvent(new Event('input',{bubbles:true}))}},200);return}
@@ -1964,12 +1985,12 @@ function drawProf(name){const m={...(mem(PF.uid)||{}),photo:PF.photo,color:PF.co
   <label class="f" for="p_name">Nome</label><input id="p_name" value="${esc(name)}" maxlength="40"><label class="f">Cor (aparece quando não há foto)</label><div class="colors">${COLORS.map(c=>`<button data-act="col" data-c="${c}" style="background:${c}" aria-label="Cor" aria-pressed="${c===PF.color}"></button>`).join('')}</div><div class="actions"><button class="btn y" data-act="psave">Guardar</button></div>`;
   if(s&&s.dataset.pf)s.innerHTML=html;else{const sh=sheet(html,()=>{PF=null});sh.dataset.pf='1'}}
 // reduz a foto a 192x192 (recorte central) para guardar no perfil
-async function shrinkPhoto(file){
+async function shrinkPhoto(file,sz0,max){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Não consegui ler esta imagem'));i.src=url});
-    const sz=192,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
+    const sz=sz0||192,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
     const s=Math.min(img.naturalWidth,img.naturalHeight);x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,sz,sz);
-    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>60000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}
+    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>(max||60000)&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}
   finally{URL.revokeObjectURL(url)}
 }
 
