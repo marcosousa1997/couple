@@ -110,6 +110,7 @@ body.nohouse nav.tabs,body.nohouse #fab{display:none!important}
 .prow{display:flex;align-items:center;gap:10px;padding:8px 10px}.pim{flex:none;width:38px;height:38px;border-radius:8px;object-fit:contain;background:#fff;display:grid;place-items:center;font-size:20px}span.pim{background:var(--plane)}.pmain{flex:1;min-width:0;border:0;background:none;text-align:left;color:var(--ink);padding:0;display:flex;flex-direction:column}.pmain b{font-size:15px;font-weight:600}.pmain small{color:var(--mute);font-size:12.5px}.prow.soon .pmain small{color:#b42318}
 .pacb{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}.pacb .ic{width:15px;height:15px;color:#b8492c}
 .gsr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.gsr>span:last-child{flex:1;min-width:0;display:flex;flex-direction:column}.gsr b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gsr small{color:var(--mute);font-size:12.5px}.gsr.dn b{color:var(--mute);text-decoration:line-through}.gsi{flex:none;width:34px;height:34px;border-radius:10px;background:var(--plane);display:grid;place-items:center}.gsi .ic{width:18px;height:18px}.gsr img{flex:none;width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff}.gsr mark{background:color-mix(in srgb,#f2c94c 45%,transparent);color:inherit;border-radius:3px}
+.pncat{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--plane)}.pncat img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff}.pncat span{flex:1;min-width:0;display:flex;flex-direction:column}.pncat small{color:var(--mute);font-size:12.5px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .chips.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.chips.one::-webkit-scrollbar{display:none}.chips.one .chip{flex:none}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
@@ -714,7 +715,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.6.0';
+const VERSION='4.6.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1550,7 +1551,8 @@ function vDesp(){const I=k=>IC[k].replace('<svg','<svg class="ic"'),ps=all('pant
   h+=`<p class="note" style="text-align:center;margin-top:16px">${ps.length} ${ps.length>1?'artigos':'artigo'} em casa · <button class="link" data-act="panoff">${lget('panOff')?'':'Não encher com as compras'}</button></p>`;
   return h}
 function panSheet(id){const x=S.items.get(id);if(!x)return;const I=k=>IC[k].replace('<svg','<svg class="ic"');
-  sheet(shHead('Na despensa')+`<p class="big2">${esc(x.title)}</p><label class="f" for="pnq">Quantidade</label><input id="pnq" value="${esc(x.qty||'')}" placeholder="Ex.: 2 pacotes">
+  const c=x.extra&&x.extra.cnt;
+  sheet(shHead('Na despensa')+`<p class="big2">${esc(x.title)}</p>${c?`<div class="pncat">${c.img?`<img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer">`:''}<span><b>${esc(c.name||x.title)}</b><small>${esc([c.size,c.price!=null?eur(c.price):''].filter(Boolean).join(' · '))}</small></span><button class="link" data-act="cat" data-id="${esc(id)}">Trocar</button></div>`:`<button class="obrow" data-act="cat" data-id="${esc(id)}" style="margin-top:10px">${I('book')}<span><b>Escolher no catálogo</b><small>Liga ao produto do Continente: foto e preço</small></span>${I('chevr')}</button>`}<label class="f" for="pnq">Quantidade</label><input id="pnq" value="${esc(x.qty||'')}" placeholder="Ex.: 2 pacotes">
   <label class="f" for="pnd">Validade</label><div class="chips one">${[['Sem validade',''],['3 dias',ymd(Date.now()+3*DAY)],['1 semana',ymd(Date.now()+7*DAY)],['1 mês',ymd(Date.now()+30*DAY)]].map(([l,d])=>`<button class="chip" data-act="pnd" data-d="${d}" aria-pressed="${(x.at?ymd(ms(x.at)):'')===d}">${l}</button>`).join('')}</div><input type="date" id="pnd" value="${x.at?ymd(ms(x.at)):''}" style="margin-top:8px">
   <div class="sfoot" style="margin-top:16px"><button data-act="pnsave" data-id="${esc(id)}">${I('chk')}<span>Guardar</span></button><button data-act="panout" data-id="${esc(id)}">${I('cart')}<span>Acabou</span></button><button data-act="pndel" data-id="${esc(id)}">${I('trash')}<span>Tirar</span></button></div>`)}
 function panOut(id){const x=S.items.get(id);if(!x)return;const old=snap(x),c=x.extra&&x.extra.cnt,ex=findShop(x.title,c,false);
@@ -2141,7 +2143,7 @@ document.addEventListener('click',async e=>{
     if(error||!data||!data.length){const l=$('#catl');if(l)l.innerHTML=catRows($('#catq')?$('#catq').value:'');return toast('Não consegui apagar. Falta uma permissão no Supabase (ver o SQL do catálogo).')}
     S.cat.splice(i,1);catCacheSet();catDetClose();catRedraw();return toast('Apagado do catálogo')}
   if(a==='catlink'){const r=(S.cat||[])[+b.dataset.i],t=S.catT;if(!r||!t)return;catDetClose();const c=cntOf(r);
-    if(t.id){const it=S.items.get(t.id);if(!it)return;const n=snap(it);n.extra={...(n.extra||{}),cnt:c};delete n.extra.seek;put(n,true);render(true);toast('Produto ligado');return shopSheet(t.id)}
+    if(t.id){const it=S.items.get(t.id);if(!it)return;const n=snap(it);n.extra={...(n.extra||{}),cnt:c};delete n.extra.seek;put(n,true);render(true);toast('Produto ligado');return it.kind==='pantry'?panSheet(t.id):shopSheet(t.id)}
     const k=habKey(t.t);if(habPinned().some(y=>habKey(y.t)===k))habSave(habPinned().map(y=>habKey(y.t)===k?{...y,c}:y));else habPin(t.t,'',guessSec(t.t),c);
     const it=all('shop').find(y=>!y.done_at&&habKey(y.title)===k);if(it){const n=snap(it);n.extra={...(n.extra||{}),cnt:c};put(n,true)}render(true);toast('Produto ligado a «'+t.t+'»');return habCard(t.t)}
   if(a==='catfav'){const r=(S.cat||[])[+b.dataset.i];if(!r)return;const c=cntOf(r),k=habKey(r.nome);if(habPinned().some(y=>habKey(y.t)===k)){habSave(habPinned().map(y=>habKey(y.t)===k?{...y,c}:y));return toast('Já está nos favoritos')}habPin(r.nome,'',guessSec(r.nome),c);return toast('«'+r.nome+'» nos favoritos')}
@@ -2235,7 +2237,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='tplf'){e.preventDefault();saveTpl();return}
   if(e.target.id==='habf'){e.preventDefault();const v=$('#habn').value.trim();if(!v)return;const{title,qty}=parseShop(v);if(!title)return;const e0=hist()[habKey(title)];S.habF='';toast(habPin(title,qty,(e0&&e0.s)||'',e0&&e0.c)?'«'+title+'» nos favoritos':'Já está nos favoritos');return habSheet()}
   if(e.target.id==='stf'){e.preventDefault();const n=$('#stn').value.trim().slice(0,40);if(!n)return;const id='continente:'+n,l=lget('stores')||[];if(!l.includes(id))lset('stores',[...l,id]);lset('store',id);closeSheet();toast('Loja: '+storeLabel(id));return}
-  if(e.target.id==='panf'){e.preventDefault();const i=$('#panin'),v=i.value.trim();if(v){const its=v.split(/\s*(?:,|;|\be\b)\s*/).filter(Boolean);for(const t of its){const m=t.match(/^(\d+)\s+(.+)$/);const ti=cap(m?m[2]:t);if(!all('pantry').some(p=>habKey(p.title)===habKey(ti)))put({id:rid(),kind:'pantry',title:ti,qty:m?m[1]:'',section:guessSec(ti),alerts:[],extra:{bought:toIso(Date.now())}},true)}S.pq='';render();toast(its.length>1?its.length+' artigos na despensa':'Na despensa');const n=$('#panin');if(n)n.focus()}return}
+  if(e.target.id==='panf'){e.preventDefault();const i=$('#panin'),v=i.value.trim();if(v){const its=v.split(/\s*(?:,|;|\be\b)\s*/).filter(Boolean);for(const t of its){const m=t.match(/^(\d+)\s+(.+)$/);const ti=cap(m?m[2]:t);if(!all('pantry').some(p=>habKey(p.title)===habKey(ti)))put({id:rid(),kind:'pantry',title:ti,qty:m?m[1]:'',section:guessSec(ti),alerts:[],extra:{bought:toIso(Date.now())}},true)}S.pq='';render();toast(its.length>1?its.length+' artigos na despensa':'Na despensa');const n=$('#panin');if(n){n.value='';n.focus()}}return}
   if(e.target.id==='shopf'){e.preventDefault();const i=$('#shopin');if(i.value.trim()){addShop(i.value);const n=$('#shopin');n.value='';n.focus()}}});
 document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target.value);if(e.target.id==='qa')qaPreview()});
 document.addEventListener('keydown',e=>{if(e.target.id==='qa'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();qaAdd(false)}});
