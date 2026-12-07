@@ -377,7 +377,7 @@ button:active,.btn:active,.sbtn:active,.chip:active{transform:scale(.97)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.9.5';
+const VERSION='4.9.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -603,6 +603,7 @@ const cirB=(img,ic,lbl,sub,attrs,on,c,key)=>{const cv=key&&covAll()[key]||{};if(
   return `<button class="cir${on?' on':''}${key&&S.covEd?' ed':''}" ${attrs} style="--c:${c||'#888'}"><span class="cirw">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<i${[...ic].length>1&&ic.length<6?' class="two"':''}>${ic}</i>`}</span><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:''}${key&&S.covEd?`<em class="cped">${IC.edit.replace('<svg','<svg class="ic"')}</em>`:''}</button>`};
 function catBtn(r,i,grow){const I=k=>IC[k].replace('<svg','<svg class="ic"'),it=catItem(r),q=it?qn(it.qty):0;
   if(S.catT)return `<button class="hp" data-act="catlink" data-i="${i}" aria-label="Ligar a este produto">${I('link')}</button>`;
+  if(S.catP){const has=catPanItem(r);return `<button class="hp${has?' on':''}" data-act="catpan" data-i="${i}" aria-label="${has?'Já está na despensa':'Juntar à despensa'}">${I(has?'chk':'plus')}</button>`}
   return `<span class="cad${q?' on':''}${grow?' grow':''}" data-ci="${i}">${q?`<button data-act="catdec" data-i="${i}" aria-label="Menos">${I('minus')}</button><b class="${grow?'pop':''}">${q}</b>`:''}<button data-act="catinc" data-i="${i}" aria-label="${q?'Mais':'Juntar à lista'}">${I('plus')}</button></span>`}
 function catRows(q){
   const n=norm(q||'').trim(),I=k=>IC[k].replace('<svg','<svg class="ic"'),v=S.catV||'',fl=S.catFl||(S.catFl=new Set()),sub=S.catSub||'';
@@ -656,8 +657,8 @@ function catDetail(i){
   ${catHist(r)}
   <div class="ckv"><div>Embalagem<b>${esc(r.emb||'—')}</b></div><div>Corredor<b>${esc(r.subcat||sec)}</b></div><div>Visto<b>${r.lido_em?ageD(r.lido_em):'—'}</b></div></div>
   ${r.valido_ate?`<p class="note" style="margin:0 0 8px">Promoção válida até ${esc(r.valido_ate)}</p>`:''}
-  ${S.catT?`<div class="ccta"><button class="cgo" data-act="catlink" data-i="${i}">${I('link')}Ligar a este produto</button></div>`:`<div class="ccta"><div class="cstp"><button data-act="catdq" data-d="-1" aria-label="Menos">${I('minus')}</button><b>${q}</b><button data-act="catdq" data-d="1" aria-label="Mais">${I('plus')}</button></div><button class="cgo" data-act="catgo" data-i="${i}">${I('cart')}${it?'Juntar mais':'Juntar à lista'}</button></div>${it?`<p class="note" style="text-align:center;margin:8px 0 0">Já tens ${qn(it.qty)} na lista</p>`:''}`}
-  ${S.catT?'':`<div class="cpan"><button data-act="catpan" data-i="${i}">${I('chk')}${catPanItem(r)?'Já está na despensa':'Juntar à despensa'}</button></div>`}
+  ${S.catP?`<div class="ccta"><button class="cgo" data-act="catpan" data-i="${i}">${I('chk')}${catPanItem(r)?'Já está na despensa':'Juntar à despensa'}</button></div>`:S.catT?`<div class="ccta"><button class="cgo" data-act="catlink" data-i="${i}">${I('link')}Ligar a este produto</button></div>`:`<div class="ccta"><div class="cstp"><button data-act="catdq" data-d="-1" aria-label="Menos">${I('minus')}</button><b>${q}</b><button data-act="catdq" data-d="1" aria-label="Mais">${I('plus')}</button></div><button class="cgo" data-act="catgo" data-i="${i}">${I('cart')}${it?'Juntar mais':'Juntar à lista'}</button></div>${it?`<p class="note" style="text-align:center;margin:8px 0 0">Já tens ${qn(it.qty)} na lista</p>`:''}`}
+  ${S.catT||S.catP?'':`<div class="cpan"><button data-act="catpan" data-i="${i}">${I('chk')}${catPanItem(r)?'Já está na despensa':'Juntar à despensa'}</button></div>`}
   <div class="cmin">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${I('link')}Continente</a>`:''}<button data-act="catsecm" data-i="${i}">${I('cat')}Categoria</button><button data-act="catask" data-i="${i}">${I('trash')}Apagar</button></div>
   ${S.catEd===i?`<div class="hchips" style="margin:6px 0 0">${SECS.map(k=>`<button class="hc${k===sec?' on':''}" data-act="catsec" data-i="${i}" data-s="${esc(k)}"><i style="background:${SECC[k]||'#999'}"></i>${esc(k)}</button>`).join('')}</div>`:''}
   ${S.catDel===i?`<div class="cfm"><span>Apagar do catálogo?</span><span class="acts"><button class="sbtn" data-act="catcx">Cancelar</button><button class="sbtn y" data-act="catdel" data-i="${i}">Apagar</button></span></div>`:''}`;
@@ -670,15 +671,15 @@ function catHist(r){const h=S.ph[r.id];if(!h){loadPH([r.id],()=>{if(S.catDI!=nul
   return `<div class="chist">${spark(pts,120,30)}<div><b>${st&&st.min?'No mínimo':st&&st.dear?'Acima do habitual':'Preço habitual'}</b><small>Habitual ${eur(st.med)} · mín. ${eur(st.mn)} · máx. ${eur(st.mx)}</small></div></div>`}
 const catPanItem=r=>{const c=cntOf(r);return all('pantry').find(p=>(c&&p.extra&&p.extra.cnt&&p.extra.cnt.pid===c.pid)||habKey(p.title)===habKey(r.nome))};
 function catDetClose(){const w=$('#cdx');S.catDI=null;S.catEd=null;S.catDel=null;S.catDQ=1;if(!w)return;w.classList.remove('on');setTimeout(()=>w.remove(),320)}
-function catPatch(i){const r=(S.cat||[])[i],el=document.querySelector(`.cad[data-ci="${i}"]`);if(r&&el)el.outerHTML=catBtn(r,i,true)}
+function catPatch(i){const r=(S.cat||[])[i],el=document.querySelector(`.cad[data-ci="${i}"],.hp[data-act="catpan"][data-i="${i}"]`);if(r&&el)el.outerHTML=catBtn(r,i,true)}
 const CATV=2; // sobe quando mudam secao/subcat na base: obriga a descarregar o catálogo todo outra vez
 async function catCacheGet(){try{const c=await caches.open('cpl-cat'),r=await c.match('./__catalogo.json');return r?await r.json():null}catch(_){return null}}
 async function catCacheSet(){try{const c=await caches.open('cpl-cat');await c.put('./__catalogo.json',new Response(JSON.stringify({rows:S.cat,at:S.catAt,full:S.catFull,v:CATV}),{headers:{'Content-Type':'application/json'}}))}catch(_){}}
-async function catSheet(target){
-  S.catT=target||null;S.catV='';S.catSub='';S.catAnim='';S.catFl=new Set();S.catLim=40;S.catDel=null;S.catEd=null;S.catOpen=null;
+async function catSheet(target,pan){
+  S.catP=!!pan;S.catT=target||null;S.catV='';S.catSub='';S.catAnim='';S.catFl=new Set();S.catLim=40;S.catDel=null;S.catEd=null;S.catOpen=null;
   const I=k=>IC[k].replace('<svg','<svg class="ic"');
   const tt=S.catT?(S.catT.id?(S.items.get(S.catT.id)||{}).title:S.catT.t):'';
-  sheet(shHead('Catálogo')+(tt?`<p class="note" style="margin-top:8px">Escolhe o produto para ligar a «${esc(tt)}».</p>`:'')+`<div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar em ${S.cat?S.cat.length+' ':''}produtos" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl">${S.cat?catRows(''):'<p class="note" style="margin-top:14px">A carregar…</p>'}</div>`);
+  sheet(shHead('Catálogo')+(tt?`<p class="note" style="margin-top:8px">Escolhe o produto para ligar a «${esc(tt)}».</p>`:S.catP?`<p class="note" style="margin-top:8px">Toca em + para juntar à despensa.</p>`:'')+`<div class="habsr"><span class="stin">${I('search')}<input id="catq" placeholder="Procurar em ${S.cat?S.cat.length+' ':''}produtos" maxlength="60" aria-label="Procurar produto"></span></div><div id="catl">${S.cat?catRows(''):'<p class="note" style="margin-top:14px">A carregar…</p>'}</div>`);
   const sh=$('.sheet');if(sh){sh.style.overflowY='auto';sh.classList.add('full')}
   if(!S.cat){const c0=await catCacheGet();if(c0&&c0.rows&&c0.v===CATV){S.cat=c0.rows;S.catAt=c0.at;S.catFull=c0.full;const el=$('#catl');if(el)el.innerHTML=catRows($('#catq')?$('#catq').value:'')}}
   try{const C='id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em',out=[];
@@ -1233,7 +1234,7 @@ function toPantry(d){if(lget('panOff'))return;const now=toIso(Date.now());
     if(ex){ex.extra={...(ex.extra||{}),bought:now,...(c?{cnt:c}:{})};ex.qty=x.qty||'';put(ex,true)}
     else put({id:rid(),kind:'pantry',title:x.title,qty:x.qty||'',section:x.section||guessSec(x.title),alerts:[],extra:{bought:now,...(c?{cnt:c}:{})}},true)}}
 function vDesp(){const I=k=>IC[k].replace('<svg','<svg class="ic"'),ps=all('pantry'),q=norm(S.pq||'').trim();
-  let h=`<form class="addbar" id="panf" autocomplete="off"><input id="panin" placeholder="Juntar à despensa: azeite, arroz…" aria-label="Juntar à despensa" enterkeyhint="done" value="${esc(S.pq||'')}"><button class="btn y" type="submit" aria-label="Juntar">${I('plus')}</button></form>`;
+  let h=`<form class="addbar" id="panf" autocomplete="off"><input id="panin" placeholder="Juntar à despensa: azeite, arroz…" aria-label="Juntar à despensa" enterkeyhint="done" value="${esc(S.pq||'')}"><button class="btn" type="button" data-act="catpanb" aria-label="Escolher do catálogo">${I('cat')}</button><button class="btn y" type="submit" aria-label="Juntar">${I('plus')}</button></form>`;
   if(!ps.length)return h+`<div class="empty"><b>A despensa está vazia</b>O que compram passa para aqui quando terminam uma compra. Quando alguma coisa acabar, toca em <b>Acabou</b> e volta para a lista.${lget('panOff')?'<br><br><button class="btn" data-act="panon">Voltar a encher a despensa com as compras</button>':''}</div>`;
   const row=x=>{const c=x.extra&&x.extra.cnt,b=x.extra&&x.extra.bought,soon=panSoon(x),exp=x.at&&ms(x.at)<Date.now();
     return `<div class="it prow${soon?' soon':''}">${c&&c.img?`<img class="pim" src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="pim">${SECI[secShow(x)]||'📦'}</span>`}<button class="pmain" data-act="panopen" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${[x.qty,x.at?(exp?'fora do prazo':'validade '+relDay(ms(x.at)).toLowerCase()):'',b?'comprado '+ageD(b):''].filter(Boolean).map(esc).join(' · ')}</small></button><button class="pacb" data-act="panout" data-id="${esc(x.id)}">${I('cart')}<span>Acabou</span></button></div>`};
@@ -1813,7 +1814,8 @@ document.addEventListener('click',async e=>{
   if(a==='catpan'){const i=+b.dataset.i,r=(S.cat||[])[i];if(!r)return;const ex=catPanItem(r);
     if(ex){const n=snap(ex);n.extra={...(n.extra||{}),bought:toIso(Date.now())};put(n,true);toast('Já estava na despensa')}
     else{put({id:rid(),kind:'pantry',title:r.nome,qty:'',section:catSec(r),alerts:[],extra:{bought:toIso(Date.now()),cnt:cntOf(r)}},true);toast('«'+r.nome+'» na despensa')}
-    render(true);return catDetClose()}
+    render(true);if($('#cdx'))catDetClose();return catPatch(i)}
+  if(a==='catpanb'){return catSheet(null,true)}
   if(a==='catstar'){const i=+b.dataset.i,r=(S.cat||[])[i];if(!r)return;const k=habKey(r.nome);
     if(catFav(r)){habSave(habPinned().filter(y=>!(habKey(y.t)===k||(y.c&&(y.c.pid===r.id||y.c.id===r.ext_id)))));toast('Tirado dos favoritos')}else{habPin(r.nome,'',catSec(r),cntOf(r));toast('«'+r.nome+'» nos favoritos')}
     if($('#cdx'))catDetail(i);return catRedraw()}
