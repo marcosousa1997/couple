@@ -300,6 +300,7 @@ nav.tabs a[aria-current] span.p{background:var(--navon);color:var(--navonfg)}
 nav.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs .bdg{position:absolute;top:0;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:var(--onacc);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px var(--nav);animation:pop2 .35s cubic-bezier(.3,1.6,.5,1)}
 .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(env(safe-area-inset-bottom) + 98px);width:58px;height:58px;border-radius:20px;background:var(--acc);color:var(--onacc);border:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px var(--glow);z-index:6;transition:transform .15s}
+.fab{transition:transform .25s ease,opacity .2s,width .2s,height .2s}.fab.away{transform:translateY(90px) scale(.8);opacity:0;pointer-events:none}.fab.mini{width:48px;height:48px;border-radius:16px}.fab.mini svg{width:22px;height:22px}
 .fab:active{transform:scale(.92)}
 .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .syncw{background:var(--badbg);color:var(--bad);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:10px}
@@ -715,7 +716,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.6.1';
+const VERSION='4.6.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2243,6 +2244,7 @@ document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target
 document.addEventListener('keydown',e=>{if(e.target.id==='qa'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();qaAdd(false)}});
 document.addEventListener('change',e=>{if(e.target.id==='sumat'){const m=meM();savePrefs({...(m.prefs||{}),sum:true,sumAt:e.target.value})}if(e.target.id==='bkfile'&&e.target.files[0])restoreBk(e.target.files[0])});
 document.addEventListener('change',async e=>{if(e.target.id!=='p_file'||!PF)return;const f=e.target.files&&e.target.files[0];if(!f)return;try{PF.photo=await shrinkPhoto(f);drawProf($('#p_name').value)}catch(err){$('#p_err').textContent=err.message}});
+{let ly=window.scrollY,tk=0;addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=window.scrollY,f=$('#fab');if(!f)return;const d=y-ly;if(Math.abs(d)>6){f.classList.toggle('away',d>0&&y>60);ly=y}f.classList.toggle('mini',y>20)})},{passive:true})}
 $('#fab').addEventListener('click',()=>{const v=S.view;if(v==='agenda'&&S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});pickNew()});
 let PF=null;
 async function savePrefs(pr){const m=mem(S.uid);if(!m)return;const{error}=await sb.from('members').update({prefs:pr}).eq('user_id',S.uid);if(error)return toast('Não consegui guardar ('+error.message+')');m.prefs=pr;persist();render()}
