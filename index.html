@@ -111,6 +111,7 @@ body.nohouse nav.tabs,body.nohouse #fab{display:none!important}
 .pacb{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}.pacb .ic{width:15px;height:15px;color:#b8492c}
 .gsr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.gsr>span:last-child{flex:1;min-width:0;display:flex;flex-direction:column}.gsr b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gsr small{color:var(--mute);font-size:12.5px}.gsr.dn b{color:var(--mute);text-decoration:line-through}.gsi{flex:none;width:34px;height:34px;border-radius:10px;background:var(--plane);display:grid;place-items:center}.gsi .ic{width:18px;height:18px}.gsr img{flex:none;width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff}.gsr mark{background:color-mix(in srgb,#f2c94c 45%,transparent);color:inherit;border-radius:3px}
 .pncat{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--plane)}.pncat img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff}.pncat span{flex:1;min-width:0;display:flex;flex-direction:column}.pncat small{color:var(--mute);font-size:12.5px}
+.hjb{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.05)}.ib.add{background:var(--acc);color:var(--onacc)}.ib.add svg{stroke:currentColor}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .chips.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.chips.one::-webkit-scrollbar{display:none}.chips.one .chip{flex:none}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
@@ -716,7 +717,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='4.6.2';
+const VERSION='4.6.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1386,10 +1387,10 @@ function render(keepSheet){
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+S.view));
   const v=S.view;
   $('#ttl').textContent=syncState==='semcasa'?'Couple':v==='hoje'?'Olá, '+(meM().name||''):VIEWS[v];
-  $('#topr').innerHTML=v==='hoje'?`<div style="display:flex;gap:8px"><button class="ib" data-act="srch" aria-label="Pesquisar">${IC.search}</button><a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a></div>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:v==='compras'?`<div style="display:flex;gap:8px"><button class="catb" data-act="cat">${IC.book.replace('<svg','<svg class="ic"')}Catálogo</button><button class="ib" data-act="cmenu" aria-label="Mais: loja, modelos, exportar">${IC.dots}</button></div>`:'';
-  document.querySelector('.top').style.alignItems=v==='compras'?'center':'';$('#tsub').style.display=v==='compras'?'none':'';
+  $('#topr').innerHTML=v==='hoje'?`<div style="display:flex;gap:8px"><button class="ib" data-act="srch" aria-label="Pesquisar">${IC.search}</button><a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a></div>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:v==='agenda'?`<div style="display:flex;gap:8px;align-items:center"><button class="hjb" data-act="agtoday">Hoje</button><button class="ib add" data-act="agnew" aria-label="Adicionar">${IC.plus}</button></div>`:v==='compras'?`<div style="display:flex;gap:8px"><button class="catb" data-act="cat">${IC.book.replace('<svg','<svg class="ic"')}Catálogo</button><button class="ib" data-act="cmenu" aria-label="Mais: loja, modelos, exportar">${IC.dots}</button></div>`:'';
+  document.querySelector('.top').style.alignItems=v==='compras'||v==='agenda'?'center':'';$('#tsub').style.display=v==='compras'?'none':'';
   $('#tsub').textContent=v==='hoje'?cap(DS[lp(Date.now()).wd])+', '+lp(Date.now()).d+' de '+MES[lp(Date.now()).m-1]:v==='ajustes'?syncText():'';
-  $('#fab').hidden=v==='ajustes'||v==='compras';
+  $('#fab').hidden=v==='ajustes'||v==='compras'||v==='agenda';
   document.body.classList.toggle('nohouse',syncState==='semcasa');
   const scroll=window.scrollY,ae=document.activeElement,aid=ae&&ae.id,val=ae&&ae.value,sel=ae&&ae.selectionStart;
   $('#main').innerHTML=(syncState==='erro'&&pending()?`<div class="syncw">${pending()} alteraç${pending()>1?'ões ainda não chegaram':'ão ainda não chegou'} ao servidor. Ficam guardadas neste telemóvel e são enviadas quando houver ligação.</div>`:'')+(syncState==='semcasa'?vStart():'')+(syncState==='semcasa'?()=>'':{hoje:vHoje,agenda:vAgenda,lembretes:vLem,tarefas:vTar,compras:vCompras,ajustes:vAjustes}[v])();
@@ -2189,6 +2190,8 @@ document.addEventListener('click',async e=>{
   if(a==='tf'){S.tf=b.dataset.k;return render()}
   if(a==='lf'){S.lf=b.dataset.k;return render()}
   if(a==='sd'){S.showDone=!b.parentElement.open;return}
+  if(a==='agtoday'){S.agW=null;S.agSel=null;const p=lp(Date.now());S.agM={y:p.y,m:p.m};window.scrollTo(0,0);return render()}
+  if(a==='agnew'){if(S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});return pickNew()}
   if(a==='agw'){const d=+b.dataset.d;S.agW=d?addDays(S.agW||dayStart(Date.now()),d):null;S.agSel=null;return render()}
   if(a==='agmode'){S.agMode=b.dataset.m;S.agSel=null;if(S.agMode==='m'){const p=lp(S.agW||Date.now());S.agM={y:p.y,m:p.m}}return render()}
   if(a==='agm'){const d=+b.dataset.d;if(!d){const p=lp(Date.now());S.agM={y:p.y,m:p.m}}else{let{y,m}=S.agM;m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}S.agM={y,m}}S.agSel=null;return render()}
