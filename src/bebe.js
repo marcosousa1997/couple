@@ -122,6 +122,7 @@ function bbProfSheet(){const p=BB();
   sheet(shHead(p?'Bebé':'Ativar o separador Bebé')+`${p?'':'<p class="note" style="margin-top:8px">Mamadas, fraldas, sono, febre e medicamentos, partilhados entre os dois e a tempo real.</p>'}
   <label class="f" for="bbpn">Nome</label><input id="bbpn" value="${esc(p?p.title:'')}" placeholder="Nome do bebé" maxlength="40" autocomplete="off">
   <label class="f" for="bbpd">Data de nascimento</label><input id="bbpd" type="date" value="${p&&p.at?ymd(ms(p.at)):ymd(Date.now())}">
+  <label class="f">Menina ou menino</label><div class="seg bbseg" id="bbpsx">${[['f','Menina'],['m','Menino']].map(([k,l])=>`<button data-act="bbpsx" data-k="${k}" aria-pressed="${!!(p&&p.extra&&p.extra.sex===k)}">${l}</button>`).join('')}</div><p class="note" style="margin-top:6px">Só para as curvas de crescimento da OMS.</p>
   <p class="err" id="bbperr" role="alert"></p>
   <div class="actions"><button class="btn y" data-act="bbpsave">${p?'Guardar':'Ativar'}</button></div>
   ${p?`<div class="acd" style="margin-top:18px"><button class="arow" data-act="bbmeds0">${'<span class="aic" style="background:var(--bbB);color:var(--bb)">'+bbI('list')+'</span>'}<span class="atx"><b>Medicamentos</b><small>Doses e intervalos</small></span><span class="av2">${bbI('chevr')}</span></button><button class="arow" data-act="bbstock">${'<span class="aic" style="background:var(--tShB);color:var(--tSh)">'+bbI('cart')+'</span>'}<span class="atx"><b>Stock</b><small>Fraldas, leite e o que se gasta</small></span><span class="av2">${bbI('chevr')}</span></button></div>
@@ -174,8 +175,11 @@ function bbRow(x){const e=x.extra||{},a=ms(x.at),b=x.end_at?ms(x.end_at):null;
   const m=mem(x.created_by);
   return `<div class="it bbit"><span class="tm">${hm(a)}</span><button class="bd" data-act="bbedit" data-id="${esc(x.id)}"><b>${esc(bbLabel(x))}</b>${sub||x.notes?`<small>${esc([sub,x.notes].filter(Boolean).join(' · '))}</small>`:''}</button>${m?avH(m,20):''}</div>`}
 function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ainda sem bebé</p><span class="note">Ativa o separador para registar mamadas, fraldas e sono.</span><div class="actions"><button class="btn y" data-act="bbprof">Ativar</button></div></div>`;
+  const tab=S.bbTab!=null?S.bbTab:(S.bbTab=lget('bbtab')||'');
+  const tabs=`<div class="seg bbtabs" role="tablist">${[['','Registos'],['saude','Saúde'],['diario','Diário'],['papeis','Papéis']].map(([k,l])=>`<button role="tab" data-act="bbtab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+  if(tab==='saude')return tabs+vBbSaude();if(tab==='diario')return tabs+vBbDiario();if(tab==='papeis')return tabs+vBbPapeis();
   const now=Date.now(),rf=bbRunning('feed'),rs=bbRunning('sleep'),nx=bbNextSide(),T=bbToday();
-  let h='';
+  let h=tabs;
   if(rf){const d=bbSegDur(rf),cur=bbFeedSide(rf),o=cur==='E'?'D':'E';
     h+=`<div class="bblive"><div class="bblh"><span>🤱 Mamada · ${SIDE[cur].toLowerCase()}</span><b data-since="${ms(rf.at)}">${bbClk(now-ms(rf.at))}</b></div>${d.E&&d.D||bbSides(rf).length>1?`<small>Esq. ${bbDur(d.E)} · dir. ${bbDur(d.D)}</small>`:''}<div class="bbla"><button class="btn" data-act="bbmama" data-s="${o}">Passar à ${SIDEs[o]}</button><button class="btn y" data-act="bbfend">Terminar</button></div>${now-ms(rf.at)>2*3600000?'<p class="note" style="margin:8px 0 0">Esqueceram-se de terminar? Toca em Terminar e acerta a hora no registo.</p>':''}</div>`}
   if(rs)h+=`<div class="bblive sl"><div class="bblh"><span>😴 A dormir desde as ${hm(ms(rs.at))}</span><b data-since="${ms(rs.at)}">${bbClk(now-ms(rs.at))}</b></div><div class="bbla"><button class="btn y" data-act="bbsleep">Acordou</button></div></div>`;
@@ -188,8 +192,9 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
   const st=((p.extra&&p.extra.stock)||[]).map(s=>({s,i:bbStockInfo(s)})).filter(x=>x.i.low);
   for(const {s} of st){const inl=findShop(s.t,null,true);h+=`<div class="bbal"><span>📦</span><span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
   for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.when)h+=`<button class="bbal" data-act="bbmedx"><span>💊</span><span class="t"><b>${esc(m.n)}</b><small>Última às ${hm(ms(i.last.at))} · próxima a partir das ${hm(i.when)}</small></span>${bbI('chevr')}</button>`}
+  for(const u of bbUpcoming())h+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='📄'?'papeis':'saude'}"><span>${u.ic}</span><span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
   h+=`<h2>Hoje</h2><div class="bbsum"><span><b>${T.fe}</b>mamadas${T.ml?' · '+T.ml+' ml':''}</span><span><b>${T.di}</b>fraldas${T.co?' · '+T.co+' com cocó':''}</span><span><b>${T.sl?bbDur(T.sl):'0'}</b>de sono</span></div>`;
-  const days=S.bbAll?7:1,L=BL().filter(x=>ms(x.at)>=now-days*DAY);
+  const days=S.bbAll?7:1,L=BL().filter(x=>BBLOG.has(bbt(x))&&ms(x.at)>=now-days*DAY);
   let tl='',lastD=null;for(const x of L.slice(0,S.bbAll?400:40)){const d=dayStart(ms(x.at));if(S.bbAll&&d!==lastD){if(tl)tl+='</div>';tl+=`<h3 class="bbdh">${relDay(d,true)}</h3><div class="list">`;lastD=d}tl+=bbRow(x)}if(S.bbAll&&tl)tl+='</div>';
   h+=`<h2 style="justify-content:space-between"><span>${S.bbAll?'Últimos 7 dias':'Últimas 24 horas'}</span><button class="link" data-act="bball" style="padding:0 6px;min-height:0">${S.bbAll?'Menos':'Ver 7 dias'}</button></h2>`+(L.length?(S.bbAll?tl:`<div class="list">${tl}</div>`):'<p class="note" style="margin:0 6px">Ainda sem registos. Toca num botão acima: fica registado com a hora de agora.</p>');
   h+=`<div class="sumg"><button class="sumc" data-act="bbstock"><small>Stock</small><b>${((p.extra&&p.extra.stock)||[]).length?esc(((p.extra.stock)||[]).map(s=>bbStockInfo(s).left+' '+s.t.split(' ')[0].toLowerCase()).slice(0,2).join(' · ')):'Configurar'}</b><span>fraldas e leite</span></button><button class="sumc" data-act="bbmedx"><small>Medicamentos</small><b>${((p.extra&&p.extra.meds)||[]).length||'Juntar'}</b><span>doses e intervalos</span></button></div>`;
@@ -208,7 +213,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbintrox':lset('bbintro',1);return render();
     case 'bbhide':lset('bbhide',1);closeSheet(true);location.hash='#hoje';render();return toast('Separador escondido. Volta a ativá-lo em Ajustes → Bebé.');
     case 'bbpsave':{const n=$('#bbpn').value.trim(),dv=$('#bbpd').value;if(!n){$('#bbperr').textContent='Escreve o nome.';return}if(!dv){$('#bbperr').textContent='Escolhe a data de nascimento.';return}
-      const p=BB(),it=p?snap(p):{id:rid(),kind:'babyp',alerts:[],extra:{meds:[],stock:[]}};it.title=n;it.at=toIso(fromYmd(dv,'12:00'));it.all_day=true;bbSaveProf(it);lset('bbhide',null);lset('bbintro',1);closeSheet(true);
+      const p=BB(),it=p?snap(p):{id:rid(),kind:'babyp',alerts:[],extra:{meds:[],stock:[]}};it.title=n;it.at=toIso(fromYmd(dv,'12:00'));it.all_day=true;{const sx=document.querySelector('#bbpsx [aria-pressed=true]');if(sx)it.extra={...it.extra,sex:sx.dataset.k}}bbSaveProf(it);lset('bbhide',null);lset('bbintro',1);closeSheet(true);
       if(!p){location.hash='#bebe';toast('Separador Bebé ativado')}else{render();toast('Guardado')}return}
     case 'bbmama':return bbMama(d.s);
     case 'bbfend':return bbFeedEnd();
@@ -246,7 +251,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbsshop':{const inSheet=!!b.closest('.sheet');bbToShop(d.s);return inSheet?bbStockSheet():null}
     case 'bball':S.bbAll=!S.bbAll;return render();
     case 'bbedit':return bbEdit(d.id);
-    case 'bbes':case 'bbelk':case 'bbed':return press();
+    case 'bbes':case 'bbelk':case 'bbed':case 'bbpsx':return press();
     case 'bbesave':return bbEditSave(d.id);
     case 'bbedel':closeSheet(true);return delItem(d.id);
   }
