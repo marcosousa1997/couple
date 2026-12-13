@@ -367,6 +367,11 @@ nav.tabs.six{grid-template-columns:repeat(6,minmax(0,1fr))}nav.tabs.six a{font-s
 .bbtemp{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 10px}.bbtemp button{width:56px;height:56px;border-radius:50%;border:0;background:var(--plane);display:grid;place-items:center;cursor:pointer;color:var(--ink)}.bbtemp output{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;min-width:120px;text-align:right}.bbtemp output.hot{color:var(--bad)}.bbtemp>span{font-size:20px;color:var(--mute);margin-left:-10px}
 .bbmr{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.bbmt{display:flex;flex-direction:column}.bbmt b{font-weight:600}.bbmt small{font-size:13px;color:var(--mute)}.bbmt .bbwait{color:var(--bb);font-weight:600}.bbma{display:flex;gap:8px;justify-content:flex-end}.bbma .sbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px}.bbma .sbtn .ic{width:16px;height:16px}.bbma .sbtn.y{background:var(--acc);color:var(--onacc)}.bbma .sbtn:disabled{opacity:.6}.bblow{font-style:normal;font-size:12px;background:var(--badbg);color:var(--bad);border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:600}
 button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
+.bbq.bbkf{background:var(--bbB)}.bbq.bbkd{background:var(--tReB)}.bbq.bbks{background:var(--tEvB)}.bbq.bbkh{background:var(--tShB)}.bbq.bbkf small,.bbq.bbkd small,.bbq.bbks small,.bbq.bbkh small{color:var(--ink);opacity:.75}.bbq.sug{box-shadow:inset 0 0 0 2.5px var(--bb)}
+.bbtabs{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.bbst b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bbst{min-height:84px}
+.bbinfo{margin:12px 0 0;font-size:15px;line-height:1.5}.bbsrc{display:inline-flex;align-items:center;gap:6px;margin-top:10px;text-decoration:none;color:var(--ink);min-height:40px}.bbsrc .ic{width:16px;height:16px}
+.bbcr .bd small:not(.st){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bbtabs{margin-bottom:12px}.bbtabs button{min-height:40px;font-size:14px}
 .bbcl{padding:0 12px}.bbcr{display:flex;align-items:center;gap:10px;min-height:60px;border-bottom:1px solid var(--line);padding:6px 0}.bbcl>.bbcr:last-child{border-bottom:0}.bbcr .bd{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink)}.bbcr .bd b{font-weight:500;font-size:15.5px}.bbcr .bd small{font-size:12.5px;color:var(--mute)}.bbcr .st{font-weight:600}.bbcr.ok .bd b{color:var(--mute)}.bbcr.ok .st{color:var(--good);font-weight:500}.bbcr.soon .st{color:var(--bb)}.bbcr.late .st{color:var(--bad)}.bbcr .sb2 .ic{width:16px;height:16px}
 .bbgr button{border:0;cursor:pointer;text-align:left;font:inherit;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:1px;color:var(--mute)}.bbgr button small{font-size:12px}.bbgr button b{font-size:16px!important;color:var(--ink);font-family:'Plus Jakarta Sans',Inter,sans-serif;white-space:nowrap}.bbgr button span{font-size:12px;line-height:1.3}.bbgr button.on{box-shadow:inset 0 0 0 2px var(--bb)}.bbg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bbg3 label.f{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -751,7 +756,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.2.0';
+const VERSION='5.2.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2141,7 +2146,7 @@ const BB=()=>all('babyp').sort((a,b)=>String(a.created_at||'').localeCompare(Str
 const bbOn=()=>!!BB()&&!lget('bbhide');
 const bbt=x=>(x.extra||{}).t;
 const BL=()=>all('baby').filter(x=>x.at).sort((a,b)=>ms(b.at)-ms(a.at));
-const bbAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/MIN));return m<1?'agora mesmo':m<60?`há ${m} min`:`há ${Math.floor(m/60)}h${pad(m%60)}`};
+const bbAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/MIN));return m<1?'agora':m<60?`há ${m} min`:`há ${Math.floor(m/60)}h${pad(m%60)}`};
 const bbDur=d=>{const m=Math.max(0,Math.round(d/MIN));return m<60?`${m} min`:`${Math.floor(m/60)}h${pad(m%60)}`};
 const bbClk=d=>{const s=Math.max(0,Math.floor(d/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60)};
 const SIDE={E:'Esquerda',D:'Direita'},SIDEs={E:'esq.',D:'dir.'};
@@ -2176,9 +2181,9 @@ function bbMama(side){
   const it=bbLog({t:'feed',how:'mama',seg:[{s:side,a:toIso(Date.now())}]},'Mama');
   bbUndoNew(it,'Mamada a começar · '+SIDE[side].toLowerCase()+(sl?' · sono terminado':''));
 }
-function bbFeedEnd(){const n=bbStop('feed');if(!n)return;render();const d=bbSegDur(n);toast('Mamada de '+bbDur(ms(n.end_at)-ms(n.at))+(d.E&&d.D?` (esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)})`:''));bbStockCheck()}
+function bbFeedEnd(){const n=bbStop('feed');if(!n)return;render();const d=bbSegDur(n);toast('Mamada de '+bbDur(ms(n.end_at)-ms(n.at))+(d.E&&d.D?` (esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)})`:''))}
 function bbSleep(){if(bbRunning('sleep')){const n=bbStop('sleep');render();if(n)toast('Dormiu '+bbDur(ms(n.end_at)-ms(n.at)));return}const it=bbLog({t:'sleep'},'Sono');bbUndoNew(it,'A dormir')}
-function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda');bbUndoNew(it,DIAP[d][1]+' registado');bbStockCheck()}
+function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda'),a=bbStockCheck(true);bbUndoNew(it,DIAP[d][1]+' registado'+bbShopTxt(a))}
 
 /* --- folhas --- */
 function bbBottleSheet(){const lk=lget('bblk')||'form',last=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'),dm=last&&last.extra.ml;
@@ -2230,7 +2235,8 @@ function bbToShop(sid,quiet){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(
   const np=snap(p);np.extra={...np.extra,stock:np.extra.stock.map(x=>x.id===sid?{...x,added:toIso(Date.now())}:x)};bbSaveProf(np);
   if(!quiet){render(true);toast('«'+s.t+'» juntado às compras')}return true}
 // junta sozinho às compras quando falta pouco (se o artigo tiver essa opção), no máximo uma vez a cada 2 dias
-function bbStockCheck(){const p=BB();if(!p)return;for(const s of (p.extra&&p.extra.stock)||[]){if(!s.auto)continue;const i=bbStockInfo(s);if(i.low&&!(s.added&&Date.now()-ms(s.added)<2*DAY)&&bbToShop(s.id,true))toast('Falta pouco: «'+s.t+'» juntado às compras')}}
+function bbStockCheck(silent){const p=BB(),out=[];if(!p)return out;for(const s of (p.extra&&p.extra.stock)||[]){if(!s.auto)continue;const i=bbStockInfo(s);if(i.low&&!(s.added&&Date.now()-ms(s.added)<2*DAY)&&bbToShop(s.id,true))out.push(s.t)}if(out.length&&!silent)toast('Falta pouco: «'+out[0]+'» juntado às compras');return out}
+const bbShopTxt=a=>a.length?' · «'+a[0]+'» juntado às compras':'';
 function bbStockSheet(){const p=BB(),ss=(p.extra&&p.extra.stock)||[];
   sheet(shHead('📦 Stock do bebé')+(ss.length?ss.map(s=>{const i=bbStockInfo(s),inl=findShop(s.t,null,true);return `<div class="bbmr"><div class="bbmt"><b>${esc(s.t)}${i.low?' <em class="bblow">a acabar</em>':''}</b><small>${esc(bbStockLine(s))}</small><small>${s.use==='fralda'?'Desconta cada fralda registada':s.use==='bib'?'Desconta cada biberão de fórmula':'Gasta '+String(s.per||0).replace('.',',')+' por dia'}${s.auto?' · junta sozinho às compras':''}</small></div>
     <div class="bbma"><button class="sbtn" data-act="bbsed" data-s="${esc(s.id)}" aria-label="Editar">${bbI('edit')}</button><button class="sbtn" data-act="bbsshop" data-s="${esc(s.id)}" ${inl?'disabled':''}>${bbI('cart')}${inl?'Na lista':'Comprar'}</button><button class="sbtn y" data-act="bbsadd" data-s="${esc(s.id)}">Chegou</button></div></div>`}).join(''):'<p class="note" style="margin:14px 0">Diz quantas fraldas (ou biberões de leite) têm em casa. A app desconta o que registam e avisa quando estiver a acabar.</p>')+
@@ -2313,11 +2319,13 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
     h+=`<div class="bblive"><div class="bblh"><span>🤱 Mamada · ${SIDE[cur].toLowerCase()}</span><b data-since="${ms(rf.at)}">${bbClk(now-ms(rf.at))}</b></div>${d.E&&d.D||bbSides(rf).length>1?`<small>Esq. ${bbDur(d.E)} · dir. ${bbDur(d.D)}</small>`:''}<div class="bbla"><button class="btn" data-act="bbmama" data-s="${o}">Passar à ${SIDEs[o]}</button><button class="btn y" data-act="bbfend">Terminar</button></div>${now-ms(rf.at)>2*3600000?'<p class="note" style="margin:8px 0 0">Esqueceram-se de terminar? Toca em Terminar e acerta a hora no registo.</p>':''}</div>`}
   if(rs)h+=`<div class="bblive sl"><div class="bblh"><span>😴 A dormir desde as ${hm(ms(rs.at))}</span><b data-since="${ms(rs.at)}">${bbClk(now-ms(rs.at))}</b></div><div class="bbla"><button class="btn y" data-act="bbsleep">Acordou</button></div></div>`;
   if(bbPre())h+=`<div class="bblive bbpre"><div class="bblh"><span>👶 ${esc(p.title)} ainda não nasceu</span></div><small>Data prevista: ${esc(relDay(ms(p.at),true).toLowerCase())}. Vacinas, consultas e prazos estão calculados a partir desta data. Quando nascer, confirma o dia e tudo é recalculado.</small><div class="bbla"><button class="btn y" data-act="bbborn">Nasceu! 🎉</button></div></div>`;
+  if(bbPre())return h+`<p class="note" style="margin:14px 6px 0;text-align:center">Os botões de mamadas, fraldas e sono aparecem quando ela nascer.<br>Entretanto, Saúde e Papéis já mostram as datas previstas.</p>`;
   h+=bbStat();
   const Q=(act,big,lbl,extra,cls)=>`<button class="bbq${cls?' '+cls:''}" data-act="${act}"${extra||''}><span>${big}</span><small>${lbl}</small></button>`;
-  h+=`<div class="bbqs">${Q('bbmama','E','Mama esq.',' data-s="E"',(rf&&bbFeedSide(rf)==='E'?'on':!rf&&nx==='E'?'sug':'')+' side')}${Q('bbmama','D','Mama dir.',' data-s="D"',(rf&&bbFeedSide(rf)==='D'?'on':!rf&&nx==='D'?'sug':'')+' side')}${Q('bbbib','🍼','Biberão')}
-  ${Q('bbdia','💧','Xixi',' data-k="xixi"')}${Q('bbdia','💩','Cocó',' data-k="coco"')}${Q('bbdia','💧💩','Os dois',' data-k="ambos"')}
-  ${Q('bbsleep','😴',rs?'Acordou':'Dormiu','',rs?'on':'')}${Q('bbtemp','🌡️','Temperatura')}${Q('bbmedx','💊','Medicamento')}</div>`;
+  const QF=' bbkf',QD=' bbkd',QS=' bbks',QH=' bbkh';
+  h+=`<div class="bbqs">${Q('bbmama','E','Mama esq.',' data-s="E"',(rf&&bbFeedSide(rf)==='E'?'on':!rf&&nx==='E'?'sug':'')+' side'+QF)}${Q('bbmama','D','Mama dir.',' data-s="D"',(rf&&bbFeedSide(rf)==='D'?'on':!rf&&nx==='D'?'sug':'')+' side'+QF)}${Q('bbbib','🍼','Biberão','',QF)}
+  ${Q('bbdia','💧','Xixi',' data-k="xixi"',QD)}${Q('bbdia','💩','Cocó',' data-k="coco"',QD)}${Q('bbdia','💧💩','Os dois',' data-k="ambos"',QD)}
+  ${Q('bbsleep','😴',rs?'Acordou':'Dormiu','',(rs?'on':'')+QS)}${Q('bbtemp','🌡️','Temperatura','',QH)}${Q('bbmedx','💊','Medicamento','',QH)}</div>`;
   // avisos: stock a acabar e medicamento com próxima toma
   const st=((p.extra&&p.extra.stock)||[]).map(s=>({s,i:bbStockInfo(s)})).filter(x=>x.i.low);
   for(const {s} of st){const inl=findShop(s.t,null,true);h+=`<div class="bbal"><span>📦</span><span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
@@ -2351,7 +2359,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbsleep':return bbSleep();
     case 'bbdia':return bbDiaper(d.k);
     case 'bbbib':{if(!d.v&&!$('#bbmli'))return bbBottleSheet();const v=+(d.v||$('#bbmli').value);if(!(v>=5&&v<=400)){toast('Quantidade entre 5 e 400 ml');return}
-      const lk=lget('bblk')||'form';const sl=bbStop('sleep');const it=bbLog({t:'feed',how:'bib',ml:v,lk},'Biberão');closeSheet(true);bbUndoNew(it,'Biberão de '+v+' ml registado'+(sl?' · sono terminado':''));bbStockCheck();return}
+      const lk=lget('bblk')||'form';const sl=bbStop('sleep');const it=bbLog({t:'feed',how:'bib',ml:v,lk},'Biberão'),sa=bbStockCheck(true);closeSheet(true);bbUndoNew(it,'Biberão de '+v+' ml registado'+(sl?' · sono terminado':'')+bbShopTxt(sa));return}
     case 'bblk':lset('bblk',d.k);return press();
     case 'bbtemp':return bbTempSheet();
     case 'bbtd':{const o=$('#bbtv');let v=parseFloat(o.textContent.replace(',','.'))+parseFloat(d.d);v=Math.min(42.5,Math.max(34,Math.round(v*10)/10));o.textContent=v.toFixed(1).replace('.',',');return bbTempNote()}
@@ -2418,8 +2426,9 @@ function bbState(x,b){const c=bbChk(x.k),due=x.due!==undefined?x.due:b!=null?bbD
   return {due,dd,cls:dd<0?'late':dd<=14?'soon':'',txt:dd<0?(x.dl?'O prazo era '+bbDay(due):'Data prevista: '+bbDay(due)):dd===0?'Hoje':dd<=14?(x.dl?'Prazo ':'Por volta de ')+(dd===1?'amanhã':'daqui a '+dd+' dias')+' · '+bbDay(due):(x.dl?'Prazo: ':'Por volta de ')+bbDay(due)}}
 function bbChkRow(x,b,kind){const st=bbState(x,b);
   return `<div class="bbcr ${st.cls}"><button class="ck${st.c?' on':''}" data-act="bbchk" data-k="${esc(x.k)}" data-t="${esc(x.t)}" aria-label="${st.c?'Desmarcar':'Marcar como feito'}">${IC.chk}</button><button class="bd" data-act="bbchkd" data-k="${esc(x.k)}" data-t="${esc(x.t)}"><b>${esc(x.t)}</b><small>${esc(x.s||'')}</small><small class="st">${esc(st.txt)}${st.c&&st.c.notes?' · '+esc(st.c.notes):''}</small></button>${kind==='c'&&!st.c&&st.due?`<button class="sb2" data-act="bbcal" data-k="${esc(x.k)}" aria-label="Pôr na agenda" title="Pôr na agenda">${bbI('cal')}</button>`:kind==='p'&&x.url?`<a class="sb2" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(x.src||'site oficial')}" title="${esc(x.src||'Site oficial')}">${bbI('link')}</a>`:''}${kind==='p'&&!st.c?`<button class="sb2" data-act="bbtask" data-k="${esc(x.k)}" aria-label="Criar tarefa" title="Criar tarefa">${bbI('task')}</button>`:''}</div>`}
-function bbChkSheet(k,t){const c=bbChk(k);
-  sheet(shHead(esc(t))+`<label class="f" for="bbcd">Feito no dia</label><input id="bbcd" type="date" value="${ymd(c?ms(c.at):Date.now())}">
+function bbChkSheet(k,t){const c=bbChk(k),x=[...BBC,...bbVacs(),...bbPapers()].find(y=>y.k===k)||{},st=bbState(x,bbBirth());
+  sheet(shHead(esc(t))+`${x.l||x.s?`<p class="bbinfo">${esc(x.l||x.s)}</p>`:''}${!c&&st.txt?`<p class="note" style="margin:6px 0 0;font-weight:600">${esc(st.txt)}</p>`:''}${x.url?`<a class="sbtn bbsrc" href="${esc(x.url)}" target="_blank" rel="noopener">${bbI('link')}Abrir ${esc(x.src||'site oficial')}</a>`:''}
+  <label class="f" for="bbcd">Feito no dia</label><input id="bbcd" type="date" value="${ymd(c?ms(c.at):Date.now())}">
   <label class="f" for="bbcn">Notas</label><input id="bbcn" value="${esc(c?c.notes:'')}" maxlength="200" placeholder="Opcional (ex.: onde, quem, lote)">
   <div class="actions">${c?`<button class="btn r" data-act="bbchkx" data-k="${esc(k)}">Desmarcar</button>`:''}<button class="btn y" data-act="bbchks" data-k="${esc(k)}" data-t="${esc(t)}">Guardar</button></div>`)}
 function bbChkSet(k,t,day,note){const c=bbChk(k),at=toIso(fromYmd(day||ymd(Date.now()),'12:00'));if(c){const n=snap(c);n.at=at;if(note!=null)n.notes=note;put(n,true)}else{const it={id:rid(),kind:'baby',title:t,at,alerts:[],extra:{t:'chk',k}};if(note)it.notes=note;put(it,true)}}
@@ -2427,18 +2436,18 @@ function bbChkSet(k,t,day,note){const c=bbChk(k),at=toIso(fromYmd(day||ymd(Date.
 /* --- papéis (prazos confirmados em gov.pt) --- */
 function bbPapers(){const b=bbBirth(),nx=b?bbAddMo(b,1):null,p1=nx?lt(lp(nx).y,lp(nx).m,1,12):null,y1=b?lp(b).y+1:null,D=n=>b?addDays(b,n)+12*3600000:null;
   return [
-  {k:'p_reg',t:'Registo de nascimento',s:'Na maternidade (Nascer Cidadão), online ou numa conservatória. Gratuito',due:D(20),dl:1,url:'https://www.gov.pt/servicos/registar-um-nascimento',src:'gov.pt'},
-  {k:'p_cc',t:'Cartão de Cidadão da bebé',s:'Pode ser pedido no registo. Gratuito até ao 1.º aniversário',due:D(20),dl:1,url:'https://www.gov.pt/servicos/pedir-o-cartao-de-cidadao',src:'gov.pt'},
-  {k:'p_emp',t:'Comunicar a licença aos empregadores',s:'Por escrito, com os períodos de cada um (declaração conjunta se partilharem), até 7 dias após o parto',due:D(7),dl:1,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
+  {k:'p_reg',t:'Registo de nascimento',s:'Na maternidade, online ou numa conservatória',l:'Na maternidade (balcão Nascer Cidadão, se existir), online em gov.pt ou numa conservatória. É gratuito e deve ser feito nos 20 dias a seguir ao nascimento.',due:D(20),dl:1,url:'https://www.gov.pt/servicos/registar-um-nascimento',src:'gov.pt'},
+  {k:'p_cc',t:'Cartão de Cidadão da bebé',s:'Pode ser pedido no próprio registo',l:'Pode ser pedido no próprio registo de nascimento. É gratuito até ao 1.º aniversário.',due:D(20),dl:1,url:'https://www.gov.pt/servicos/pedir-o-cartao-de-cidadao',src:'gov.pt'},
+  {k:'p_emp',t:'Comunicar a licença aos empregadores',s:'Por escrito, até 7 dias após o parto',l:'Por escrito, a cada empregador, com os períodos de licença de cada um. Se partilharem a licença, entregam uma declaração conjunta. Até 7 dias após o parto.',due:D(7),dl:1,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
   {k:'p_pai7',t:'Licença do pai: 7 dias seguidos',s:'Obrigatórios, logo a seguir ao nascimento',due:D(7),dl:1,url:'https://www.gov.pt/guias/licencas-de-parentalidade',src:'gov.pt'},
-  {k:'p_pai28',t:'Licença do pai: restantes 21 dias',s:'Obrigatórios, em períodos de pelo menos 7 dias, nas 6 semanas a seguir ao nascimento',due:D(42),dl:1,url:'https://www.gov.pt/guias/licencas-de-parentalidade',src:'gov.pt'},
-  {k:'p_sns',t:'Número de utente e médico de família',s:'Automático com o Nascer Cidadão. Se não, no centro de saúde',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/saude-das-criancas-e-jovens',src:'gov.pt'},
-  {k:'p_sub',t:'Pedir o subsídio parental',s:'À Segurança Social, até 6 meses depois do nascimento',due:b?bbAddMo(b,6):null,dl:1,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
-  {k:'p_abo',t:'Abono de família (e pré-natal)',s:'Depois do Cartão de Cidadão chega em geral uma proposta na Segurança Social Direta para confirmar em 30 dias. Se não chegar, pedir até 6 meses a contar do 1.º dia do mês seguinte ao nascimento. O pré-natal, se não foi pedido na gravidez, pede-se junto',due:p1?bbAddMo(p1,6):null,dl:1,url:'https://www.seg-social.pt/abono-de-familia-para-criancas-e-jovens',src:'Segurança Social'},
-  {k:'p_irs',t:'Juntar a bebé ao agregado nas Finanças',s:'Conta a situação a 31 de dezembro. Comunicar no Portal das Finanças em fevereiro do ano seguinte (prazo habitual 15 fev.; em 2026 foi 2 de março)',due:y1?lt(y1,2,15,12):null,dl:1,url:'https://www.portaldasfinancas.gov.pt',src:'Portal das Finanças'},
+  {k:'p_pai28',t:'Licença do pai: restantes 21 dias',s:'Nas 6 semanas a seguir ao nascimento',l:'Obrigatórios, seguidos ou em períodos de pelo menos 7 dias, nas 6 semanas (42 dias) a seguir ao nascimento.',due:D(42),dl:1,url:'https://www.gov.pt/guias/licencas-de-parentalidade',src:'gov.pt'},
+  {k:'p_sns',t:'Número de utente e médico de família',s:'Automático com o Nascer Cidadão',l:'É automático quando o registo é feito no Nascer Cidadão. Se não, trata-se no centro de saúde.',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/saude-das-criancas-e-jovens',src:'gov.pt'},
+  {k:'p_sub',t:'Pedir o subsídio parental',s:'Na Segurança Social, até 6 meses',l:'Pede-se à Segurança Social até 6 meses depois do nascimento. A licença pode começar antes de o subsídio ser pedido.',due:b?bbAddMo(b,6):null,dl:1,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
+  {k:'p_abo',t:'Abono de família (e pré-natal)',s:'Confirmar a proposta na Segurança Social Direta',l:'Depois do Cartão de Cidadão chega em geral uma proposta na Segurança Social Direta para confirmar em 30 dias. Se não chegar, pede-se até 6 meses a contar do 1.º dia do mês seguinte ao nascimento. O abono pré-natal, se não foi pedido na gravidez, pede-se junto.',due:p1?bbAddMo(p1,6):null,dl:1,url:'https://www.seg-social.pt/abono-de-familia-para-criancas-e-jovens',src:'Segurança Social'},
+  {k:'p_irs',t:'Juntar a bebé ao agregado nas Finanças',s:'Portal das Finanças, em fevereiro do ano seguinte',l:'Conta a situação a 31 de dezembro. A alteração do agregado comunica-se no Portal das Finanças em fevereiro do ano seguinte (prazo habitual 15 de fevereiro; em 2026 foi 2 de março).',due:y1?lt(y1,2,15,12):null,dl:1,url:'https://www.portaldasfinancas.gov.pt',src:'Portal das Finanças'},
   {k:'p_bol',t:'e-Boletim de Saúde Infantil',s:'Na área do cidadão do SNS',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/saude-das-criancas-e-jovens',src:'gov.pt'},
   {k:'p_seg',t:'Seguro de saúde ou subsistema',s:'Juntar a bebé, se tiverem',due:null},
-  {k:'p_cre',t:'Vaga na creche (Creche Feliz)',s:'Gratuita até aos 3 anos na rede aderente. Pedido online na Segurança Social Direta',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/educacao-das-criancas-e-jovens',src:'gov.pt'}]}
+  {k:'p_cre',t:'Vaga na creche (Creche Feliz)',s:'Pedido online na Segurança Social Direta',l:'A creche é gratuita até aos 3 anos na rede aderente (Creche Feliz). O pedido de vaga faz-se online na Segurança Social Direta.',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/educacao-das-criancas-e-jovens',src:'gov.pt'}]}
 
 /* --- crescimento (OMS) --- */
 const bbPhi=z=>{const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z/2);return .5*(1+(z<0?-y:y))};

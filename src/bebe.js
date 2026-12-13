@@ -14,7 +14,7 @@ const BB=()=>all('babyp').sort((a,b)=>String(a.created_at||'').localeCompare(Str
 const bbOn=()=>!!BB()&&!lget('bbhide');
 const bbt=x=>(x.extra||{}).t;
 const BL=()=>all('baby').filter(x=>x.at).sort((a,b)=>ms(b.at)-ms(a.at));
-const bbAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/MIN));return m<1?'agora mesmo':m<60?`há ${m} min`:`há ${Math.floor(m/60)}h${pad(m%60)}`};
+const bbAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/MIN));return m<1?'agora':m<60?`há ${m} min`:`há ${Math.floor(m/60)}h${pad(m%60)}`};
 const bbDur=d=>{const m=Math.max(0,Math.round(d/MIN));return m<60?`${m} min`:`${Math.floor(m/60)}h${pad(m%60)}`};
 const bbClk=d=>{const s=Math.max(0,Math.floor(d/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60)};
 const SIDE={E:'Esquerda',D:'Direita'},SIDEs={E:'esq.',D:'dir.'};
@@ -49,9 +49,9 @@ function bbMama(side){
   const it=bbLog({t:'feed',how:'mama',seg:[{s:side,a:toIso(Date.now())}]},'Mama');
   bbUndoNew(it,'Mamada a começar · '+SIDE[side].toLowerCase()+(sl?' · sono terminado':''));
 }
-function bbFeedEnd(){const n=bbStop('feed');if(!n)return;render();const d=bbSegDur(n);toast('Mamada de '+bbDur(ms(n.end_at)-ms(n.at))+(d.E&&d.D?` (esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)})`:''));bbStockCheck()}
+function bbFeedEnd(){const n=bbStop('feed');if(!n)return;render();const d=bbSegDur(n);toast('Mamada de '+bbDur(ms(n.end_at)-ms(n.at))+(d.E&&d.D?` (esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)})`:''))}
 function bbSleep(){if(bbRunning('sleep')){const n=bbStop('sleep');render();if(n)toast('Dormiu '+bbDur(ms(n.end_at)-ms(n.at)));return}const it=bbLog({t:'sleep'},'Sono');bbUndoNew(it,'A dormir')}
-function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda');bbUndoNew(it,DIAP[d][1]+' registado');bbStockCheck()}
+function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda'),a=bbStockCheck(true);bbUndoNew(it,DIAP[d][1]+' registado'+bbShopTxt(a))}
 
 /* --- folhas --- */
 function bbBottleSheet(){const lk=lget('bblk')||'form',last=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'),dm=last&&last.extra.ml;
@@ -103,7 +103,8 @@ function bbToShop(sid,quiet){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(
   const np=snap(p);np.extra={...np.extra,stock:np.extra.stock.map(x=>x.id===sid?{...x,added:toIso(Date.now())}:x)};bbSaveProf(np);
   if(!quiet){render(true);toast('«'+s.t+'» juntado às compras')}return true}
 // junta sozinho às compras quando falta pouco (se o artigo tiver essa opção), no máximo uma vez a cada 2 dias
-function bbStockCheck(){const p=BB();if(!p)return;for(const s of (p.extra&&p.extra.stock)||[]){if(!s.auto)continue;const i=bbStockInfo(s);if(i.low&&!(s.added&&Date.now()-ms(s.added)<2*DAY)&&bbToShop(s.id,true))toast('Falta pouco: «'+s.t+'» juntado às compras')}}
+function bbStockCheck(silent){const p=BB(),out=[];if(!p)return out;for(const s of (p.extra&&p.extra.stock)||[]){if(!s.auto)continue;const i=bbStockInfo(s);if(i.low&&!(s.added&&Date.now()-ms(s.added)<2*DAY)&&bbToShop(s.id,true))out.push(s.t)}if(out.length&&!silent)toast('Falta pouco: «'+out[0]+'» juntado às compras');return out}
+const bbShopTxt=a=>a.length?' · «'+a[0]+'» juntado às compras':'';
 function bbStockSheet(){const p=BB(),ss=(p.extra&&p.extra.stock)||[];
   sheet(shHead('📦 Stock do bebé')+(ss.length?ss.map(s=>{const i=bbStockInfo(s),inl=findShop(s.t,null,true);return `<div class="bbmr"><div class="bbmt"><b>${esc(s.t)}${i.low?' <em class="bblow">a acabar</em>':''}</b><small>${esc(bbStockLine(s))}</small><small>${s.use==='fralda'?'Desconta cada fralda registada':s.use==='bib'?'Desconta cada biberão de fórmula':'Gasta '+String(s.per||0).replace('.',',')+' por dia'}${s.auto?' · junta sozinho às compras':''}</small></div>
     <div class="bbma"><button class="sbtn" data-act="bbsed" data-s="${esc(s.id)}" aria-label="Editar">${bbI('edit')}</button><button class="sbtn" data-act="bbsshop" data-s="${esc(s.id)}" ${inl?'disabled':''}>${bbI('cart')}${inl?'Na lista':'Comprar'}</button><button class="sbtn y" data-act="bbsadd" data-s="${esc(s.id)}">Chegou</button></div></div>`}).join(''):'<p class="note" style="margin:14px 0">Diz quantas fraldas (ou biberões de leite) têm em casa. A app desconta o que registam e avisa quando estiver a acabar.</p>')+
@@ -186,11 +187,13 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
     h+=`<div class="bblive"><div class="bblh"><span>🤱 Mamada · ${SIDE[cur].toLowerCase()}</span><b data-since="${ms(rf.at)}">${bbClk(now-ms(rf.at))}</b></div>${d.E&&d.D||bbSides(rf).length>1?`<small>Esq. ${bbDur(d.E)} · dir. ${bbDur(d.D)}</small>`:''}<div class="bbla"><button class="btn" data-act="bbmama" data-s="${o}">Passar à ${SIDEs[o]}</button><button class="btn y" data-act="bbfend">Terminar</button></div>${now-ms(rf.at)>2*3600000?'<p class="note" style="margin:8px 0 0">Esqueceram-se de terminar? Toca em Terminar e acerta a hora no registo.</p>':''}</div>`}
   if(rs)h+=`<div class="bblive sl"><div class="bblh"><span>😴 A dormir desde as ${hm(ms(rs.at))}</span><b data-since="${ms(rs.at)}">${bbClk(now-ms(rs.at))}</b></div><div class="bbla"><button class="btn y" data-act="bbsleep">Acordou</button></div></div>`;
   if(bbPre())h+=`<div class="bblive bbpre"><div class="bblh"><span>👶 ${esc(p.title)} ainda não nasceu</span></div><small>Data prevista: ${esc(relDay(ms(p.at),true).toLowerCase())}. Vacinas, consultas e prazos estão calculados a partir desta data. Quando nascer, confirma o dia e tudo é recalculado.</small><div class="bbla"><button class="btn y" data-act="bbborn">Nasceu! 🎉</button></div></div>`;
+  if(bbPre())return h+`<p class="note" style="margin:14px 6px 0;text-align:center">Os botões de mamadas, fraldas e sono aparecem quando ela nascer.<br>Entretanto, Saúde e Papéis já mostram as datas previstas.</p>`;
   h+=bbStat();
   const Q=(act,big,lbl,extra,cls)=>`<button class="bbq${cls?' '+cls:''}" data-act="${act}"${extra||''}><span>${big}</span><small>${lbl}</small></button>`;
-  h+=`<div class="bbqs">${Q('bbmama','E','Mama esq.',' data-s="E"',(rf&&bbFeedSide(rf)==='E'?'on':!rf&&nx==='E'?'sug':'')+' side')}${Q('bbmama','D','Mama dir.',' data-s="D"',(rf&&bbFeedSide(rf)==='D'?'on':!rf&&nx==='D'?'sug':'')+' side')}${Q('bbbib','🍼','Biberão')}
-  ${Q('bbdia','💧','Xixi',' data-k="xixi"')}${Q('bbdia','💩','Cocó',' data-k="coco"')}${Q('bbdia','💧💩','Os dois',' data-k="ambos"')}
-  ${Q('bbsleep','😴',rs?'Acordou':'Dormiu','',rs?'on':'')}${Q('bbtemp','🌡️','Temperatura')}${Q('bbmedx','💊','Medicamento')}</div>`;
+  const QF=' bbkf',QD=' bbkd',QS=' bbks',QH=' bbkh';
+  h+=`<div class="bbqs">${Q('bbmama','E','Mama esq.',' data-s="E"',(rf&&bbFeedSide(rf)==='E'?'on':!rf&&nx==='E'?'sug':'')+' side'+QF)}${Q('bbmama','D','Mama dir.',' data-s="D"',(rf&&bbFeedSide(rf)==='D'?'on':!rf&&nx==='D'?'sug':'')+' side'+QF)}${Q('bbbib','🍼','Biberão','',QF)}
+  ${Q('bbdia','💧','Xixi',' data-k="xixi"',QD)}${Q('bbdia','💩','Cocó',' data-k="coco"',QD)}${Q('bbdia','💧💩','Os dois',' data-k="ambos"',QD)}
+  ${Q('bbsleep','😴',rs?'Acordou':'Dormiu','',(rs?'on':'')+QS)}${Q('bbtemp','🌡️','Temperatura','',QH)}${Q('bbmedx','💊','Medicamento','',QH)}</div>`;
   // avisos: stock a acabar e medicamento com próxima toma
   const st=((p.extra&&p.extra.stock)||[]).map(s=>({s,i:bbStockInfo(s)})).filter(x=>x.i.low);
   for(const {s} of st){const inl=findShop(s.t,null,true);h+=`<div class="bbal"><span>📦</span><span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
@@ -224,7 +227,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbsleep':return bbSleep();
     case 'bbdia':return bbDiaper(d.k);
     case 'bbbib':{if(!d.v&&!$('#bbmli'))return bbBottleSheet();const v=+(d.v||$('#bbmli').value);if(!(v>=5&&v<=400)){toast('Quantidade entre 5 e 400 ml');return}
-      const lk=lget('bblk')||'form';const sl=bbStop('sleep');const it=bbLog({t:'feed',how:'bib',ml:v,lk},'Biberão');closeSheet(true);bbUndoNew(it,'Biberão de '+v+' ml registado'+(sl?' · sono terminado':''));bbStockCheck();return}
+      const lk=lget('bblk')||'form';const sl=bbStop('sleep');const it=bbLog({t:'feed',how:'bib',ml:v,lk},'Biberão'),sa=bbStockCheck(true);closeSheet(true);bbUndoNew(it,'Biberão de '+v+' ml registado'+(sl?' · sono terminado':'')+bbShopTxt(sa));return}
     case 'bblk':lset('bblk',d.k);return press();
     case 'bbtemp':return bbTempSheet();
     case 'bbtd':{const o=$('#bbtv');let v=parseFloat(o.textContent.replace(',','.'))+parseFloat(d.d);v=Math.min(42.5,Math.max(34,Math.round(v*10)/10));o.textContent=v.toFixed(1).replace('.',',');return bbTempNote()}
