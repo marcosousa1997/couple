@@ -20,7 +20,8 @@ const bbClk=d=>{const s=Math.max(0,Math.floor(d/1000)),h=Math.floor(s/3600),m=Ma
 const SIDE={E:'Esquerda',D:'Direita'},SIDEs={E:'esq.',D:'dir.'};
 const DIAP={xixi:['💧','Xixi'],coco:['💩','Cocó'],ambos:['💧💩','Xixi e cocó']};
 const bbI=k=>IC[k].replace('<svg','<svg class="ic"');
-function bbAge(p){if(!p||!p.at)return '';const d=Math.floor((dayStart(Date.now())-dayStart(ms(p.at)))/DAY);if(d<0)return 'ainda não nasceu';if(d===0)return 'nasceu hoje';if(d<14)return d+(d===1?' dia':' dias');if(d<60)return Math.floor(d/7)+' semanas'+(d%7?' e '+d%7+(d%7===1?' dia':' dias'):'');
+const bbPre=()=>{const p=BB();return !!(p&&p.extra&&p.extra.born===false)};
+function bbAge(p){if(!p||!p.at)return '';if(p.extra&&p.extra.born===false){const d=Math.round((dayStart(ms(p.at))-dayStart(Date.now()))/DAY);return d>1?'nasce daqui a cerca de '+d+' dias':d===1?'data prevista: amanhã':d===0?'data prevista: hoje':'a data prevista foi há '+(-d)+(d===-1?' dia':' dias')}const d=Math.floor((dayStart(Date.now())-dayStart(ms(p.at)))/DAY);if(d<0)return 'ainda não nasceu';if(d===0)return 'nasceu hoje';if(d<14)return d+(d===1?' dia':' dias');if(d<60)return Math.floor(d/7)+' semanas'+(d%7?' e '+d%7+(d%7===1?' dia':' dias'):'');
   const a=lp(ms(p.at)),n=lp(Date.now());let mo=(n.y-a.y)*12+n.m-a.m;if(n.d<a.d)mo--;return mo<24?mo+' meses':Math.floor(mo/12)+' anos'}
 const bbFeedSide=x=>{const s=(x.extra&&x.extra.seg)||[];return s.length?s[s.length-1].s:null};
 const bbSides=x=>[...new Set(((x.extra&&x.extra.seg)||[]).map(y=>y.s))];
@@ -121,7 +122,8 @@ function bbStockArrive(id){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=
 function bbProfSheet(){const p=BB();
   sheet(shHead(p?'Bebé':'Ativar o separador Bebé')+`${p?'':'<p class="note" style="margin-top:8px">Mamadas, fraldas, sono, febre e medicamentos, partilhados entre os dois e a tempo real.</p>'}
   <label class="f" for="bbpn">Nome</label><input id="bbpn" value="${esc(p?p.title:'')}" placeholder="Nome do bebé" maxlength="40" autocomplete="off">
-  <label class="f" for="bbpd">Data de nascimento</label><input id="bbpd" type="date" value="${p&&p.at?ymd(ms(p.at)):ymd(Date.now())}">
+  <label class="f">Já nasceu?</label><div class="seg bbseg" id="bbpbn">${[['0','Ainda não'],['1','Já nasceu']].map(([k,l])=>`<button data-act="bbpbn" data-k="${k}" aria-pressed="${(p&&p.extra&&p.extra.born===false?'0':'1')===k}">${l}</button>`).join('')}</div>
+  <label class="f" for="bbpd" id="bbpdl">${p&&p.extra&&p.extra.born===false?'Data prevista do parto':'Data de nascimento'}</label><input id="bbpd" type="date" value="${p&&p.at?ymd(ms(p.at)):ymd(Date.now())}">
   <label class="f">Menina ou menino</label><div class="seg bbseg" id="bbpsx">${[['f','Menina'],['m','Menino']].map(([k,l])=>`<button data-act="bbpsx" data-k="${k}" aria-pressed="${!!(p&&p.extra&&p.extra.sex===k)}">${l}</button>`).join('')}</div><p class="note" style="margin-top:6px">Só para as curvas de crescimento da OMS.</p>
   <p class="err" id="bbperr" role="alert"></p>
   <div class="actions"><button class="btn y" data-act="bbpsave">${p?'Guardar':'Ativar'}</button></div>
@@ -183,6 +185,7 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
   if(rf){const d=bbSegDur(rf),cur=bbFeedSide(rf),o=cur==='E'?'D':'E';
     h+=`<div class="bblive"><div class="bblh"><span>🤱 Mamada · ${SIDE[cur].toLowerCase()}</span><b data-since="${ms(rf.at)}">${bbClk(now-ms(rf.at))}</b></div>${d.E&&d.D||bbSides(rf).length>1?`<small>Esq. ${bbDur(d.E)} · dir. ${bbDur(d.D)}</small>`:''}<div class="bbla"><button class="btn" data-act="bbmama" data-s="${o}">Passar à ${SIDEs[o]}</button><button class="btn y" data-act="bbfend">Terminar</button></div>${now-ms(rf.at)>2*3600000?'<p class="note" style="margin:8px 0 0">Esqueceram-se de terminar? Toca em Terminar e acerta a hora no registo.</p>':''}</div>`}
   if(rs)h+=`<div class="bblive sl"><div class="bblh"><span>😴 A dormir desde as ${hm(ms(rs.at))}</span><b data-since="${ms(rs.at)}">${bbClk(now-ms(rs.at))}</b></div><div class="bbla"><button class="btn y" data-act="bbsleep">Acordou</button></div></div>`;
+  if(bbPre())h+=`<div class="bblive bbpre"><div class="bblh"><span>👶 ${esc(p.title)} ainda não nasceu</span></div><small>Data prevista: ${esc(relDay(ms(p.at),true).toLowerCase())}. Vacinas, consultas e prazos estão calculados a partir desta data. Quando nascer, confirma o dia e tudo é recalculado.</small><div class="bbla"><button class="btn y" data-act="bbborn">Nasceu! 🎉</button></div></div>`;
   h+=bbStat();
   const Q=(act,big,lbl,extra,cls)=>`<button class="bbq${cls?' '+cls:''}" data-act="${act}"${extra||''}><span>${big}</span><small>${lbl}</small></button>`;
   h+=`<div class="bbqs">${Q('bbmama','E','Mama esq.',' data-s="E"',(rf&&bbFeedSide(rf)==='E'?'on':!rf&&nx==='E'?'sug':'')+' side')}${Q('bbmama','D','Mama dir.',' data-s="D"',(rf&&bbFeedSide(rf)==='D'?'on':!rf&&nx==='D'?'sug':'')+' side')}${Q('bbbib','🍼','Biberão')}
@@ -192,7 +195,7 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
   const st=((p.extra&&p.extra.stock)||[]).map(s=>({s,i:bbStockInfo(s)})).filter(x=>x.i.low);
   for(const {s} of st){const inl=findShop(s.t,null,true);h+=`<div class="bbal"><span>📦</span><span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
   for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.when)h+=`<button class="bbal" data-act="bbmedx"><span>💊</span><span class="t"><b>${esc(m.n)}</b><small>Última às ${hm(ms(i.last.at))} · próxima a partir das ${hm(i.when)}</small></span>${bbI('chevr')}</button>`}
-  for(const u of bbUpcoming())h+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='📄'?'papeis':'saude'}"><span>${u.ic}</span><span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
+  if(!bbPre())for(const u of bbUpcoming())h+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='📄'?'papeis':'saude'}"><span>${u.ic}</span><span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
   h+=`<h2>Hoje</h2><div class="bbsum"><span><b>${T.fe}</b>mamadas${T.ml?' · '+T.ml+' ml':''}</span><span><b>${T.di}</b>fraldas${T.co?' · '+T.co+' com cocó':''}</span><span><b>${T.sl?bbDur(T.sl):'0'}</b>de sono</span></div>`;
   const days=S.bbAll?7:1,L=BL().filter(x=>BBLOG.has(bbt(x))&&ms(x.at)>=now-days*DAY);
   let tl='',lastD=null;for(const x of L.slice(0,S.bbAll?400:40)){const d=dayStart(ms(x.at));if(S.bbAll&&d!==lastD){if(tl)tl+='</div>';tl+=`<h3 class="bbdh">${relDay(d,true)}</h3><div class="list">`;lastD=d}tl+=bbRow(x)}if(S.bbAll&&tl)tl+='</div>';
@@ -203,6 +206,7 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
 function bbHoje(){if(!bbOn()){return BB()||lget('bbintro')?'':`<div class="bbal"><span>👶</span><span class="t"><b>Novo: separador Bebé</b><small>Mamadas, fraldas, sono e medicamentos, a dois</small></span><button class="sbtn y" data-act="bbprof">Ativar</button><button class="sbtn" data-act="bbintrox" aria-label="Agora não">${bbI('x')}</button></div>`}
   const lf=bbLast('feed'),ld=bbLast('diaper'),rf=bbRunning('feed'),rs=bbRunning('sleep'),p=BB(),low=((p.extra&&p.extra.stock)||[]).filter(s=>bbStockInfo(s).low&&!findShop(s.t,null,true));
   const bits=[rf?'a mamar há '+bbDur(Date.now()-ms(rf.at)):lf?'mamou '+bbAgo(ms(lf.at)):'',rs?'a dormir há '+bbDur(Date.now()-ms(rs.at)):'',ld?'fralda '+bbAgo(ms(ld.at)):''].filter(Boolean);
+  if(bbPre())return `<a class="bbal bbhj" href="#bebe"><span>👶</span><span class="t"><b>${esc(p.title)}</b><small>${esc(cap(bbAge(p)))}</small></span>${bbI('chevr')}</a>`;
   return `<a class="bbal bbhj" href="#bebe"><span>👶</span><span class="t"><b>${esc(p.title)}${p.at?' · '+esc(bbAge(p)):''}</b><small>${esc(bits.join(' · ')||'Sem registos hoje')}${low.length?' · <i>'+esc(low[0].t)+' a acabar</i>':''}</small></span>${bbI('chevr')}</a>`}
 
 /* --- cliques --- */
@@ -213,7 +217,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbintrox':lset('bbintro',1);return render();
     case 'bbhide':lset('bbhide',1);closeSheet(true);location.hash='#hoje';render();return toast('Separador escondido. Volta a ativá-lo em Ajustes → Bebé.');
     case 'bbpsave':{const n=$('#bbpn').value.trim(),dv=$('#bbpd').value;if(!n){$('#bbperr').textContent='Escreve o nome.';return}if(!dv){$('#bbperr').textContent='Escolhe a data de nascimento.';return}
-      const p=BB(),it=p?snap(p):{id:rid(),kind:'babyp',alerts:[],extra:{meds:[],stock:[]}};it.title=n;it.at=toIso(fromYmd(dv,'12:00'));it.all_day=true;{const sx=document.querySelector('#bbpsx [aria-pressed=true]');if(sx)it.extra={...it.extra,sex:sx.dataset.k}}bbSaveProf(it);lset('bbhide',null);lset('bbintro',1);closeSheet(true);
+      const p=BB(),it=p?snap(p):{id:rid(),kind:'babyp',alerts:[],extra:{meds:[],stock:[]}};it.title=n;it.at=toIso(fromYmd(dv,'12:00'));it.all_day=true;{const sx=document.querySelector('#bbpsx [aria-pressed=true]');if(sx)it.extra={...it.extra,sex:sx.dataset.k}}{const bn=document.querySelector('#bbpbn [aria-pressed=true]');if(bn)it.extra={...it.extra,born:bn.dataset.k==='1'}}bbSaveProf(it);lset('bbhide',null);lset('bbintro',1);closeSheet(true);
       if(!p){location.hash='#bebe';toast('Separador Bebé ativado')}else{render();toast('Guardado')}return}
     case 'bbmama':return bbMama(d.s);
     case 'bbfend':return bbFeedEnd();
@@ -252,6 +256,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bball':S.bbAll=!S.bbAll;return render();
     case 'bbedit':return bbEdit(d.id);
     case 'bbes':case 'bbelk':case 'bbed':case 'bbpsx':return press();
+    case 'bbpbn':{press();const l=$('#bbpdl');if(l)l.textContent=d.k==='1'?'Data de nascimento':'Data prevista do parto';return}
     case 'bbesave':return bbEditSave(d.id);
     case 'bbedel':closeSheet(true);return delItem(d.id);
   }

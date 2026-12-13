@@ -14,11 +14,12 @@ const bbChk=k=>all('baby').find(x=>bbt(x)==='chk'&&x.extra.k===k);
 const bbDay=t=>{const p=lp(t);return p.d+' '+MC[p.m-1]+(p.y!==lp(Date.now()).y?' '+p.y:'')};
 const BBC=[{k:'c0',d:3,t:'Teste do pezinho',s:'Entre o 3.º e o 6.º dia de vida'},{k:'c1s',d:7,t:'Consulta da 1.ª semana'},{k:'c1',m:1,t:'Consulta de 1 mês'},{k:'c2',m:2,t:'Consulta dos 2 meses'},{k:'c4',m:4,t:'Consulta dos 4 meses'},{k:'c6',m:6,t:'Consulta dos 6 meses'},{k:'c9',m:9,t:'Consulta dos 9 meses'},{k:'c12',m:12,t:'Consulta dos 12 meses'},{k:'c15',m:15,t:'Consulta dos 15 meses'},{k:'c18',m:18,t:'Consulta dos 18 meses'},{k:'c24',m:24,t:'Consulta dos 2 anos'},{k:'c36',m:36,t:'Consulta dos 3 anos'},{k:'c48',m:48,t:'Consulta dos 4 anos'},{k:'c60',m:60,t:'Consulta dos 5 anos'}];
 const BBV=[{k:'v0',d:0,t:'Vacina do nascimento',s:'Hepatite B (VHB)'},{k:'v2',m:2,t:'Vacinas dos 2 meses',s:'Hexavalente · Pn20 · MenB'},{k:'v4',m:4,t:'Vacinas dos 4 meses',s:'Pentavalente · Pn20 · MenB'},{k:'v6',m:6,t:'Vacina dos 6 meses',s:'Hexavalente'},{k:'v12',m:12,t:'Vacinas dos 12 meses',s:'Pn20 · MenB · MenACWY · VASPR'},{k:'v18',m:18,t:'Vacina dos 18 meses',s:'Pentavalente'},{k:'v60',m:60,t:'Vacinas dos 5 anos',s:'Tetravalente · VASPR (2.ª dose)'}];
-function bbVacs(){const b=bbBirth(),v=[...BBV];if(b&&b>=lt(2026,4,1)&&b<lt(2027,4,1))v.splice(1,0,{k:'vsr26',d:0,t:'VSR · época 2026/27',s:'Nirsevimab. Nascidos desde 16 set. 2026: na maternidade'});return v}
+function bbVacs(){const b=bbBirth(),v=[...BBV];if(b&&b>=lt(2026,4,1)&&b<lt(2027,4,1))v.splice(1,0,{k:'vsr26',d:0,t:'VSR · época 2026/27',s:b>=lt(2026,9,16)?'Nirsevimab, na maternidade. Em geral não é preciso se a mãe tomou a vacina do VSR na gravidez':'Nirsevimab (campanha 2026/27)'});return v}
 // estado de uma consulta, vacina ou papel
 function bbState(x,b){const c=bbChk(x.k),due=x.due!==undefined?x.due:b!=null?bbDue(b,x):null,t0=dayStart(Date.now());
   if(c)return {c,due,cls:'ok',txt:'Feito a '+bbDay(ms(c.at))};if(due==null)return {due,cls:'',txt:x.s0||''};
   const dd=Math.round((dayStart(due)-t0)/DAY);
+  if(bbPre())return {due,dd:null,cls:'',txt:(x.dl?'Prazo previsto: ':'Previsto: ')+bbDay(due)};
   return {due,dd,cls:dd<0?'late':dd<=14?'soon':'',txt:dd<0?(x.dl?'O prazo era '+bbDay(due):'Data prevista: '+bbDay(due)):dd===0?'Hoje':dd<=14?(x.dl?'Prazo ':'Por volta de ')+(dd===1?'amanhã':'daqui a '+dd+' dias')+' · '+bbDay(due):(x.dl?'Prazo: ':'Por volta de ')+bbDay(due)}}
 function bbChkRow(x,b,kind){const st=bbState(x,b);
   return `<div class="bbcr ${st.cls}"><button class="ck${st.c?' on':''}" data-act="bbchk" data-k="${esc(x.k)}" data-t="${esc(x.t)}" aria-label="${st.c?'Desmarcar':'Marcar como feito'}">${IC.chk}</button><button class="bd" data-act="bbchkd" data-k="${esc(x.k)}" data-t="${esc(x.t)}"><b>${esc(x.t)}</b><small>${esc(x.s||'')}</small><small class="st">${esc(st.txt)}${st.c&&st.c.notes?' · '+esc(st.c.notes):''}</small></button>${kind==='c'&&!st.c&&st.due?`<button class="sb2" data-act="bbcal" data-k="${esc(x.k)}" aria-label="Pôr na agenda" title="Pôr na agenda">${bbI('cal')}</button>`:kind==='p'&&x.url?`<a class="sb2" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(x.src||'site oficial')}" title="${esc(x.src||'Site oficial')}">${bbI('link')}</a>`:''}${kind==='p'&&!st.c?`<button class="sb2" data-act="bbtask" data-k="${esc(x.k)}" aria-label="Criar tarefa" title="Criar tarefa">${bbI('task')}</button>`:''}</div>`}
@@ -29,18 +30,20 @@ function bbChkSheet(k,t){const c=bbChk(k);
 function bbChkSet(k,t,day,note){const c=bbChk(k),at=toIso(fromYmd(day||ymd(Date.now()),'12:00'));if(c){const n=snap(c);n.at=at;if(note!=null)n.notes=note;put(n,true)}else{const it={id:rid(),kind:'baby',title:t,at,alerts:[],extra:{t:'chk',k}};if(note)it.notes=note;put(it,true)}}
 
 /* --- papéis (prazos confirmados em gov.pt) --- */
-function bbPapers(){const b=bbBirth(),nx=b?bbAddMo(b,1):null;const p1=nx?lt(lp(nx).y,lp(nx).m,1,12):null;
+function bbPapers(){const b=bbBirth(),nx=b?bbAddMo(b,1):null,p1=nx?lt(lp(nx).y,lp(nx).m,1,12):null,y1=b?lp(b).y+1:null,D=n=>b?addDays(b,n)+12*3600000:null;
   return [
-  {k:'p_reg',t:'Registo de nascimento',s:'Na maternidade (Nascer Cidadão), online ou numa conservatória',due:b?addDays(b,20)+12*3600000:null,dl:1,url:'https://www.gov.pt/servicos/registar-um-nascimento',src:'gov.pt'},
-  {k:'p_cc',t:'Cartão de Cidadão do bebé',s:'Pode ser pedido no registo. Gratuito até ao 1.º aniversário',due:b?addDays(b,20)+12*3600000:null,dl:1,url:'https://www.gov.pt/servicos/pedir-o-cartao-de-cidadao',src:'gov.pt'},
+  {k:'p_reg',t:'Registo de nascimento',s:'Na maternidade (Nascer Cidadão), online ou numa conservatória. Gratuito',due:D(20),dl:1,url:'https://www.gov.pt/servicos/registar-um-nascimento',src:'gov.pt'},
+  {k:'p_cc',t:'Cartão de Cidadão da bebé',s:'Pode ser pedido no registo. Gratuito até ao 1.º aniversário',due:D(20),dl:1,url:'https://www.gov.pt/servicos/pedir-o-cartao-de-cidadao',src:'gov.pt'},
+  {k:'p_emp',t:'Comunicar a licença aos empregadores',s:'Por escrito, com os períodos de cada um (declaração conjunta se partilharem), até 7 dias após o parto',due:D(7),dl:1,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
+  {k:'p_pai7',t:'Licença do pai: 7 dias seguidos',s:'Obrigatórios, logo a seguir ao nascimento',due:D(7),dl:1,url:'https://www.gov.pt/guias/licencas-de-parentalidade',src:'gov.pt'},
+  {k:'p_pai28',t:'Licença do pai: restantes 21 dias',s:'Obrigatórios, em períodos de pelo menos 7 dias, nas 6 semanas a seguir ao nascimento',due:D(42),dl:1,url:'https://www.gov.pt/guias/licencas-de-parentalidade',src:'gov.pt'},
   {k:'p_sns',t:'Número de utente e médico de família',s:'Automático com o Nascer Cidadão. Se não, no centro de saúde',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/saude-das-criancas-e-jovens',src:'gov.pt'},
-  {k:'p_lic',t:'Combinar as datas da licença no trabalho',s:'Licença parental inicial: 120 ou 150 dias, partilhável',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
-  {k:'p_sub',t:'Pedir o subsídio parental',s:'À Segurança Social, até 6 meses depois do nascimento',due:b?bbAddMo(b,6):null,dl:1,url:'https://www.gov.pt/pt/servicos/requerer-o-subsidio-inicial',src:'gov.pt'},
-  {k:'p_abo',t:'Abono de família',s:'Pode chegar uma proposta na Segurança Social Direta para confirmar. Se não, pedir',due:p1?bbAddMo(p1,6):null,dl:1,url:'https://www.gov.pt/servicos/requerer-o-abono-de-familia-para-criancas-e-jovens',src:'gov.pt'},
-  {k:'p_irs',t:'Juntar o bebé ao agregado nas Finanças',s:'Conta como dependente no IRS do ano em que nasceu',due:null,url:'https://www.portaldasfinancas.gov.pt',src:'Portal das Finanças'},
+  {k:'p_sub',t:'Pedir o subsídio parental',s:'À Segurança Social, até 6 meses depois do nascimento',due:b?bbAddMo(b,6):null,dl:1,url:'https://www.gov.pt/guias/ter-uma-crianca/licenca-parental',src:'gov.pt'},
+  {k:'p_abo',t:'Abono de família (e pré-natal)',s:'Depois do Cartão de Cidadão chega em geral uma proposta na Segurança Social Direta para confirmar em 30 dias. Se não chegar, pedir até 6 meses a contar do 1.º dia do mês seguinte ao nascimento. O pré-natal, se não foi pedido na gravidez, pede-se junto',due:p1?bbAddMo(p1,6):null,dl:1,url:'https://www.seg-social.pt/abono-de-familia-para-criancas-e-jovens',src:'Segurança Social'},
+  {k:'p_irs',t:'Juntar a bebé ao agregado nas Finanças',s:'Conta a situação a 31 de dezembro. Comunicar no Portal das Finanças em fevereiro do ano seguinte (prazo habitual 15 fev.; em 2026 foi 2 de março)',due:y1?lt(y1,2,15,12):null,dl:1,url:'https://www.portaldasfinancas.gov.pt',src:'Portal das Finanças'},
   {k:'p_bol',t:'e-Boletim de Saúde Infantil',s:'Na área do cidadão do SNS',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/saude-das-criancas-e-jovens',src:'gov.pt'},
-  {k:'p_seg',t:'Seguro de saúde ou subsistema',s:'Juntar o bebé, se tiverem',due:null},
-  {k:'p_cre',t:'Vaga na creche (Creche Feliz)',s:'Pedido online na Segurança Social Direta',due:null}]}
+  {k:'p_seg',t:'Seguro de saúde ou subsistema',s:'Juntar a bebé, se tiverem',due:null},
+  {k:'p_cre',t:'Vaga na creche (Creche Feliz)',s:'Gratuita até aos 3 anos na rede aderente. Pedido online na Segurança Social Direta',due:null,url:'https://www.gov.pt/guias/ter-uma-crianca/educacao-das-criancas-e-jovens',src:'gov.pt'}]}
 
 /* --- crescimento (OMS) --- */
 const bbPhi=z=>{const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z/2);return .5*(1+(z<0?-y:y))};
@@ -71,7 +74,7 @@ function bbGrowSave(id){const num=s=>{const v=parseFloat(String(s||'').replace('
   const x=id&&S.items.get(id),n=x?snap(x):{id:rid(),kind:'baby',title:'Medição',alerts:[]};n.at=toIso(fromYmd(d,'12:00'));n.extra={t:'grow',w,l,hc};put(n,true);closeSheet();toast('Medição guardada')}
 
 /* --- diário e fotos (Storage privado: <casa>/<id>-<n>.jpg) --- */
-const BBMK=[['sorriso','😊','Primeiro sorriso'],['riso','😂','Primeira gargalhada'],['cabeca','💪','Segura a cabeça'],['rebola','🔄','Rebola'],['banho','🛁','Primeiro banho'],['passeio','🌳','Primeiro passeio'],['dente','🦷','Primeiro dente'],['senta','🪑','Senta-se sem apoio'],['papa','🥣','Primeira papa'],['gatinha','🐾','Gatinha'],['pe','🧍','Põe-se de pé'],['passos','👣','Primeiros passos'],['palavra','💬','Primeira palavra'],['noite','🌙','Dorme a noite toda'],['viagem','✈️','Primeira viagem']];
+const BBMK=[['nasceu','🎉','Nascimento'],['sorriso','😊','Primeiro sorriso'],['riso','😂','Primeira gargalhada'],['cabeca','💪','Segura a cabeça'],['rebola','🔄','Rebola'],['banho','🛁','Primeiro banho'],['passeio','🌳','Primeiro passeio'],['dente','🦷','Primeiro dente'],['senta','🪑','Senta-se sem apoio'],['papa','🥣','Primeira papa'],['gatinha','🐾','Gatinha'],['pe','🧍','Põe-se de pé'],['passos','👣','Primeiros passos'],['palavra','💬','Primeira palavra'],['noite','🌙','Dorme a noite toda'],['viagem','✈️','Primeira viagem']];
 const bbDiary=()=>BL().filter(x=>bbt(x)==='diary');
 const bbMk=k=>bbDiary().find(x=>x.extra.mk===k);
 const bbMon=n=>bbDiary().find(x=>x.extra.mon===n);
@@ -124,6 +127,7 @@ function vBbSaude(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows
   const cut=a=>{const i=a.findIndex(x=>!x.st.c);const from=Math.max(0,i<0?a.length-2:i-1);return S.bbAllC?a:a.slice(from,from+4)};
   h+=`<h2 style="justify-content:space-between"><span>Vacinas <span class="n">${vs.filter(x=>x.st.c).length}/${vs.length}</span></span><button class="link" data-act="bballc" style="padding:0 6px;min-height:0">${S.bbAllC?'Menos':'Ver todas'}</button></h2><div class="list bbcl">${cut(vs).map(x=>bbChkRow(x,b,'v')).join('')}</div>`;
   h+=`<h2>Consultas de saúde infantil <span class="n">${cs.filter(x=>x.st.c).length}/${cs.length}</span></h2><div class="list bbcl">${cut(cs).map(x=>bbChkRow(x,b,'c')).join('')}</div>`;
+  if(bbPre())h=`<div class="bbal"><span>📅</span><span class="t"><b>Datas previstas</b><small>Contadas a partir da data prevista do parto. Quando ela nascer, carrega em "Nasceu!" nos Registos.</small></span></div>`+h;
   h+=`<p class="note" style="margin:10px 6px 0">Datas aproximadas, contadas a partir do nascimento, segundo o Programa Nacional de Vacinação e o Programa de Saúde Infantil da DGS. Vale sempre o que o centro de saúde marcar.</p>`;
   return h}
 function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
@@ -137,7 +141,7 @@ function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
   h+=`<h2>Diário</h2>`+(tl.length?tl.map(x=>{const mk=x.extra.mk&&BBMK.find(m=>m[0]===x.extra.mk),m=mem(x.created_by),ph=x.extra.ph||[];return `<div class="card bbde"><div class="bbdh2"><b>${mk?mk[1]+' '+esc(mk[2]):x.extra.mon!=null?'📷 '+esc(x.title):'📝 '+relDay(ms(x.at),true)}</b><span>${mk||x.extra.mon!=null?esc(bbDay(ms(x.at))):''}${m?avH(m,18):''}</span><button class="sb2" data-act="bbdedit" data-id="${esc(x.id)}" aria-label="Editar">${bbI('edit')}</button></div>${x.extra.txt?`<p>${esc(x.extra.txt)}</p>`:''}${ph.length?`<div class="bbdp n${Math.min(ph.length,4)}">${ph.map(p=>`<button data-act="bbphv" data-p="${esc(p)}">${bbImg(p)}</button>`).join('')}</div>`:''}</div>`}).join(''):'<p class="note" style="margin:0 6px">Ainda vazio. Junta uma nota, uma foto ou marca um marco.</p>');
   return h}
 function vBbPapeis(){const ps=bbPapers(),b=bbBirth(),done=ps.filter(x=>bbChk(x.k)).length;
-  return `<div class="hero" style="margin-bottom:12px"><p class="big">${done}/${ps.length} tratados</p><span class="note">Prazos contados a partir do nascimento, confirmados em gov.pt. Marca o que já está feito: fica visto para os dois.</span><div class="pbar"><i style="width:${Math.round(done/ps.length*100)}%"></i></div></div>
+  return `<div class="hero" style="margin-bottom:12px"><p class="big">${done}/${ps.length} tratados</p><span class="note">${bbPre()?'Prazos previstos a partir da data prevista do parto; ficam certos quando marcarem o nascimento. ':'Prazos contados a partir do nascimento. '}Confirmados em gov.pt, Segurança Social e Portal das Finanças. Marca o que já está feito: fica visto para os dois.</span><div class="pbar"><i style="width:${Math.round(done/ps.length*100)}%"></i></div></div>
   <div class="list bbcl">${ps.map(x=>bbChkRow(x,b,'p')).join('')}</div>`}
 // avisos que aparecem nos registos: consultas, vacinas e prazos nos próximos 7 dias
 function bbUpcoming(){const b=bbBirth();if(b==null)return [];const out=[];
@@ -146,6 +150,11 @@ function bbUpcoming(){const b=bbBirth();if(b==null)return [];const out=[];
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.act.startsWith('bb'))return;const a=b.dataset.act,d=b.dataset;
   switch(a){
+    case 'bbborn':{const p=BB();return sheet(shHead('🎉 '+esc(p.title)+' nasceu!')+`<div class="row2"><div><label class="f" for="bbbd">Dia</label><input id="bbbd" type="date" value="${ymd(Date.now())}"></div><div><label class="f" for="bbbt">Hora (opcional)</label><input id="bbbt" type="time"></div></div><p class="note" style="margin-top:10px">Vacinas, consultas e prazos passam a ser contados a partir deste dia.</p><p class="err" id="bbberr" role="alert"></p><div class="actions"><button class="btn y" data-act="bbbornok">Confirmar</button></div>`)}
+    case 'bbbornok':{const dv=$('#bbbd').value,tv=$('#bbbt').value;if(!dv)return $('#bbberr').textContent='Escolhe o dia.';const t=fromYmd(dv,'12:00');if(t>Date.now()+DAY)return $('#bbberr').textContent='O dia não pode ser no futuro.';
+      const p=snap(BB());p.at=toIso(t);p.all_day=true;p.extra={...p.extra,born:true,...(tv?{bt:tv}:{})};put(p,true);
+      if(!bbMk('nasceu'))put({id:rid(),kind:'baby',title:'Nascimento',at:toIso(t),alerts:[],extra:{t:'diary',mk:'nasceu',txt:tv?'Nasceu às '+tv+'.':'',ph:[]}},true);
+      closeSheet();toast('Parabéns! 🎉 Datas recalculadas a partir de '+bbDay(t));return}
     case 'bbtab':S.bbTab=d.k;lset('bbtab',d.k);window.scrollTo(0,0);return render();
     case 'bbsex':{const p=snap(BB());p.extra={...p.extra,sex:d.k};put(p,true);return render()}
     case 'bbgk':S.bbG=d.k;return render();
