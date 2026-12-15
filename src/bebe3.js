@@ -133,6 +133,8 @@ async function bbReport(days){closeSheet(true);toast('A gerar o PDF…');
   bars('Horas de sono por dia',per((a,z)=>BL().filter(x=>bbt(x)==='sleep').reduce((s,x)=>s+Math.max(0,Math.min(x.end_at?ms(x.end_at):now,z)-Math.max(ms(x.at),a)),0)/3600000),v=>f1(v));
   // fraldas
   H('Fraldas');const co=di.filter(x=>x.extra.d!=='xixi').length,xx=di.filter(x=>x.extra.d!=='coco').length;KV([['Fraldas',di.length],['Por dia',f1(di.length/nd)],['Molhadas',xx],['Com cocó',co]]);
+  {const cc={};di.forEach(x=>{if(x.extra.cor)cc[x.extra.cor]=(cc[x.extra.cor]||0)+1});const ks=Object.keys(cc);if(ks.length)P('Cor do cocó: '+BBCOR.filter(c=>cc[c[0]]).map(c=>c[1].toLowerCase()+' '+cc[c[0]]).join(', ')+'.');
+   const al=di.filter(x=>bbCorAlert(x.extra.cor));for(const x of al)P(dh(ms(x.at))+' — cocó '+bbCorN(x.extra.cor)+(x.extra.tex?', '+x.extra.tex:'')+((x.extra.ph||[]).length?' (há foto)':''),true)}
   // medicamentos e temperatura
   if(me.length||te.length){H('Medicamentos e temperatura');const ev=[...me,...te].sort((a,b)=>ms(a.at)-ms(b.at));for(const x of ev)P(dh(ms(x.at))+' — '+(bbt(x)==='med'?(x.extra.n||'Medicamento')+(x.extra.dose?' '+x.extra.dose:''):'Temperatura '+String(x.extra.c).replace('.',',')+' °C')+(x.notes?' ('+x.notes+')':''));
     if(te.length)P('Temperatura máxima: '+String(Math.max(...te.map(x=>+x.extra.c))).replace('.',',')+' °C',true)}

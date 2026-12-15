@@ -31,7 +31,7 @@ function bbSegDur(x){const s=(x.extra&&x.extra.seg)||[],end=x.end_at?ms(x.end_at
 function bbNextSide(){const l=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='mama');const s=l&&bbFeedSide(l);return s==='E'?'D':s==='D'?'E':null}
 function bbLabel(x){const e=x.extra||{};switch(e.t){
   case 'feed':if(e.how==='bib')return `🍼 Biberão${e.ml?' · '+e.ml+' ml':''}${e.lk==='form'?' · fórmula':e.lk==='mat'?' · leite materno':''}`;{const sd=bbSides(x);return `🤱 Mama · ${sd.length>1?sd.map(s=>SIDEs[s]).join(' → '):SIDE[sd[0]]||''}`}
-  case 'diaper':{const d=DIAP[e.d]||DIAP.xixi;return d[0]+' '+d[1]}
+  case 'diaper':{const d=DIAP[e.d]||DIAP.xixi;return d[0]+' '+d[1]+(e.cor?' · '+bbCorN(e.cor):'')+(e.tex?' · '+e.tex:'')+((e.ph||[]).length?' · 📷':'')}
   case 'sleep':return '😴 Sono';
   case 'temp':return `🌡️ ${String(e.c).replace('.',',')} °C`;
   case 'med':return `💊 ${e.n||'Medicamento'}${e.dose?' · '+e.dose:''}`;
@@ -52,7 +52,7 @@ function bbMama(side){
 }
 function bbFeedEnd(){const n=bbStop('feed');if(!n)return;render();const d=bbSegDur(n);toast('Mamada de '+bbDur(ms(n.end_at)-ms(n.at))+(d.E&&d.D?` (esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)})`:''))}
 function bbSleep(){if(bbRunning('sleep')){const n=bbStop('sleep');render();if(n)toast('Dormiu '+bbDur(ms(n.end_at)-ms(n.at)));return}const it=bbLog({t:'sleep'},'Sono');bbUndoNew(it,'A dormir')}
-function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda'),a=bbStockCheck(true);bbUndoNew(it,DIAP[d][1]+' registado'+bbShopTxt(a))}
+function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda'),a=bbStockCheck(true);bbUndoNew(it,DIAP[d][1]+' registado'+bbShopTxt(a));if(d!=='xixi'&&lget('bbdask')!=='0')bbDiaDet(it.id)}
 
 /* --- folhas --- */
 function bbBottleSheet(){const lk=lget('bblk')||'form',last=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'),dm=last&&last.extra.ml;
@@ -138,7 +138,7 @@ function bbEdit(id){const x=S.items.get(id);if(!x)return;const e=x.extra||{},t=e
   const sideOpt=t==='feed'&&e.how==='mama'?`<label class="f">Lado</label><div class="seg bbseg" id="bbes">${[['E','Esq.'],['D','Dir.'],['ED','Esq. → dir.'],['DE','Dir. → esq.']].map(([k,l])=>`<button data-act="bbes" data-k="${k}" aria-pressed="${sd.join('')===k}">${l}</button>`).join('')}</div>`:'';
   const f=t==='feed'&&e.how==='bib'?`<div class="row2"><div><label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"></div><div><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${(e.lk||'form')===k}">${l}</button>`).join('')}</div></div></div>`
     :t==='pump'?`<label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"><label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbest" data-k="${k}" aria-pressed="${(e.st||'logo')===k}">${l}</button>`).join('')}</div>`
-    :t==='diaper'?`<label class="f">Tipo</label><div class="seg bbseg">${Object.entries(DIAP).map(([k,v])=>`<button data-act="bbed" data-k="${k}" aria-pressed="${e.d===k}">${v[1]}</button>`).join('')}</div>`
+    :t==='diaper'?`<label class="f">Tipo</label><div class="seg bbseg">${Object.entries(DIAP).map(([k,v])=>`<button data-act="bbed" data-k="${k}" aria-pressed="${e.d===k}">${v[1]}</button>`).join('')}</div><button class="sbtn bbsrc" data-act="bbddet" data-id="${esc(id)}">💩 Cor, textura e foto${e.cor?' · '+bbCorN(e.cor):''}${(e.ph||[]).length?' · 📷':''}</button>`
     :t==='temp'?`<label class="f" for="bbec">Temperatura (°C)</label><input id="bbec" type="number" inputmode="decimal" step="0.1" min="34" max="43" value="${e.c}">`
     :t==='med'?`<label class="f" for="bbedo">Dose</label><input id="bbedo" value="${esc(e.dose||'')}" maxlength="40">`:'';
   const hasEnd=t==='sleep'||(t==='feed'&&e.how==='mama');
@@ -194,7 +194,8 @@ function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ain
   if(rs)h+=`<div class="bblive sl"><div class="bblh"><span>😴 A dormir desde as ${hm(ms(rs.at))}</span><b data-since="${ms(rs.at)}">${bbClk(now-ms(rs.at))}</b></div><div class="bbla"><button class="btn y" data-act="bbsleep">Acordou</button></div></div>`;
   if(bbPre())h+=`<div class="bblive bbpre"><div class="bblh"><span>👶 ${esc(p.title)} ainda não nasceu</span></div><small>Data prevista: ${esc(relDay(ms(p.at),true).toLowerCase())}. Vacinas, consultas e prazos estão calculados a partir desta data. Quando nascer, confirma o dia e tudo é recalculado.</small><div class="bbla"><button class="btn y" data-act="bbborn">Nasceu! 🎉</button></div></div>`;
   if(bbPre())return h+`<p class="note" style="margin:14px 6px 0;text-align:center">Os botões de mamadas, fraldas e sono aparecem quando ela nascer.<br>Entretanto, Saúde e Papéis já mostram as datas previstas.</p>`;
-  const ring=rf?'':bbRing();h+=bbSndBar()+ring+bbNap();
+  setTimeout(bbPhotoGC,1500);
+  const ring=rf?'':bbRing();h+=bbSndBar()+bbDiaWarn()+ring+bbNap();
   h+=bbStat(!!ring);
   const Q=(act,big,lbl,extra,cls)=>`<button class="bbq${cls?' '+cls:''}" data-act="${act}"${extra||''}><span>${big}</span><small>${lbl}</small></button>`;
   const QF=' bbkf',QD=' bbkd',QS=' bbks',QH=' bbkh';
