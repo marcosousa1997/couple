@@ -37,6 +37,7 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 - **Atualização 5.1** (Saúde, Diário e Papéis do bebé): corre `supabase/008_bebe_fotos.sql` (cria o espaço privado para as fotos).
 - **Atualização 5.2** (bebé antes do nascimento, datas revistas): só a app; não há SQL.
 - **Atualização 5.4** (Bebé redesenhado: Agora · Dia · Semana · Mais, barra de registo, «Quando?», copo coletor e pausa na mamada, modo noite): só a app; não há SQL. Os registos antigos continuam iguais.
+- **Atualização 5.5** (widgets do iPhone com o Scriptable): correr `supabase/009_bebe_widget.sql`. O script copia-se na app em Bebé → Mais → Widgets do iPhone e usa o link secreto da Siri de quem o copia.
 
 ## Notas
 - Sem internet a app continua a funcionar; as alterações são enviadas quando a ligação voltar.

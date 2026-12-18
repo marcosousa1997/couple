@@ -193,7 +193,7 @@ function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=
 function vBbMais(){const T=(act,k,l,s,ic)=>`<button data-act="${act}"${k?` data-k="${k}"`:''}><span>${ic}</span><b>${l}</b><small>${s}</small></button>`;
   return `<div class="bbmore">${T('bbtab','saude','Saúde','Vacinas, consultas, crescimento','🩺')}${T('bbtab','diario','Diário','Marcos, foto do mês, notas','📔')}${T('bbtab','papeis','Papéis','Registo, licenças, abono','📄')}
   ${T('bbstock','','Stock','Fraldas e leite','📦')}${T('bbpumpx','','Extração e reserva','Leite tirado e guardado','🫙')}${T('bbmedx','','Medicamentos','Doses e intervalos','💊')}
-  ${T('bbsndx','','Sons calmantes','Ruído branco, chuva…','🎵')}${T('bbrepx','','Relatório PDF','Resumo para o médico','🧾')}${T('bbprof','','Perfil','Nome, nascimento','✏️')}</div><div class="bbpad"></div>`}
+  ${T('bbsndx','','Sons calmantes','Ruído branco, chuva…','🎵')}${T('bbrepx','','Relatório PDF','Resumo para o médico','🧾')}${T('bbwid','','Widgets do iPhone','Ecrã bloqueado e Atalhos','📱')}${T('bbprof','','Perfil','Nome, nascimento','✏️')}</div><div class="bbpad"></div>`}
 
 /* --- cliques --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;if(!a.startsWith('bb'))return;
@@ -276,4 +276,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='bbadj')return bbAdjSheet(b.dataset.id);
   if(a==='bbadjok')return bbAdjSave();
   if(a==='bbadjs'&&S.bbAdj){const i=+b.dataset.i,r=S.bbAdj.rows[i];r.t=Math.max(0,Math.min(240,r.t+(+b.dataset.v)));r.ch=true;const el=$('#bbadj'+i);if(el)el.value=r.t;bbAdjNote()}
+});
+
+/* --- widgets do iPhone (Scriptable): o script vai com o link secreto da Siri de quem o copia --- */
+const BBWID=/*BBWID*/'';
+function bbWidScript(){const m=meM();if(!m||!m.siri_token)return null;return BBWID.replace('__URL__',SB_URL).replace('__KEY__',SB_KEY).replace('__TOKEN__',m.siri_token)}
+function bbWidSheet(){const ok=!!bbWidScript(),P=[['','Estado da mamada; ao tocar abre o painel'],['mama','Começa a mamada, ou termina se já estiver a decorrer'],['lado','Muda de lado (ou começa pelo lado sugerido)'],['parar','Termina a mamada'],['xixi','Regista xixi'],['coco','Regista cocó'],['ambos','Regista xixi e cocó']];
+  sheet(shHead('Widgets do iPhone')+`<p class="note" style="margin:6px 0 2px">Mamadas e fraldas no ecrã bloqueado, com a app grátis Scriptable. Cada um copia o script no seu iPhone: os registos ficam com o nome de quem os fez.</p>
+  <ol class="bbsteps"><li><b>Instala o Scriptable</b><a class="sbtn bbsrc" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Abrir na App Store</a></li>
+  <li><b>Copia o script</b>${ok?`<button class="btn y" data-act="bbwidcp" style="margin-top:8px;width:100%">Copiar script</button>`:'<small>Falta o link secreto da Siri nesta conta. Abre Ajustes → Siri uma vez e volta aqui.</small>'}</li>
+  <li><b>Cola no Scriptable</b><small>Abre o Scriptable, carrega em <b>+</b> (em cima, à direita), cola e dá ao script o nome «Bebé».</small></li>
+  <li><b>Põe os widgets</b><small>Ecrã bloqueado: mantém o dedo no ecrã → Personalizar → Ecrã bloqueado → toca na zona dos widgets → Scriptable. Ecrã principal: o widget médio tem todos os botões. Depois toca no widget e escolhe Script «Bebé» e o Parameter:</small></li></ol>
+  <div class="bbwt">${P.map(([k,l])=>`<div><code>${k||'(vazio)'}</code><span>${l}</span></div>`).join('')}</div>
+  <p class="note">No ecrã bloqueado, ao tocar o iPhone pede o Face ID e abre o Scriptable: o registo fica feito e aparece um painel com as outras ações e «Desfazer». O tempo da mamada conta sozinho no widget; o resto atualiza-se a cada poucos minutos.</p>
+  <p class="note">Sem abrir apps: no app Atalhos cria um atalho com a ação do Scriptable «Run Script» (script «Bebé», parâmetro por exemplo <code>xixi</code>) e põe-no no Centro de Controlo ou no botão de ação.</p>
+  <p class="note">O script leva o teu link secreto da Siri: não o partilhes. Se gerares um link novo da Siri, copia o script outra vez.</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='bbwid')return bbWidSheet();
+  if(a==='bbwidcp'){const t=bbWidScript();if(!t)return;const done=()=>{b.textContent='Copiado ✓';toast('Script copiado. Agora cola-o no Scriptable.')};
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='width:100%;height:120px;margin-top:8px;font:12px ui-monospace,monospace';b.after(ta);ta.select();try{document.execCommand('copy');done()}catch(_){toast('Seleciona o texto e copia à mão')}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()}
 });

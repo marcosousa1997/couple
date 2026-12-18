@@ -395,6 +395,9 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .cfm.bbcfm{flex-direction:column;align-items:stretch;gap:10px}.cfm.bbcfm .acts{justify-content:flex-end}
 .bbadjv{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}.bbadjv input{width:60px;min-height:44px;text-align:center;font-size:18px;font-weight:700;padding:0 4px;margin:0}
 .bbadjl{display:block;font-size:12px;color:var(--bb);font-weight:600}
+.bbsteps{margin:12px 0 4px;padding-left:22px;display:grid;gap:12px}.bbsteps li{padding-left:2px}.bbsteps li>b{display:block;font-size:15px}.bbsteps small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
+.bbwt{background:var(--plane);border-radius:14px;padding:4px 12px;margin:10px 0}.bbwt>div{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;font-size:13.5px}.bbwt>div+div{border-top:1px solid var(--line)}
+.bbwt code,.sheet .note code{font:600 12.5px ui-monospace,Menlo,monospace;color:var(--bb)}
 /* bebé 6.0 */
 :root{--bbSl:var(--tEv);--bbSlB:var(--tEvB);--bbDi:var(--tRe);--bbDiB:var(--tReB)}
 :root.bbn.bbn{color-scheme:dark;--bg:#0e0b09;--card:#1a1411;--ink:#eadfd2;--mute:#a29587;--plane:#251d18;--con:#3a2f28;--line:#2c231d;--acc:#d77a5b;--acct:#e79a80;--onacc:#140f0c;--bb:#86c1cc;--bbB:#172a2e;--bbSl:#96b6e6;--bbSlB:#1b2537;--bbDi:#ddb064;--bbDiB:#2c2417;--tEv:#96b6e6;--tEvB:#1b2537;--tRe:#ddb064;--tReB:#2c2417;--tSh:#bfa2e3;--tShB:#272033;--nav:#070504;--navm:#8f8378;--navon:#d77a5b;--navonfg:#140f0c;--shadow:none;--glow:rgba(215,122,91,.25)}
@@ -539,7 +542,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.4.2';
+const VERSION='5.5.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
