@@ -48,11 +48,11 @@ function bbPapers(){const b=bbBirth(),nx=b?bbAddMo(b,1):null,p1=nx?lt(lp(nx).y,l
 
 /* --- crescimento (OMS) --- */
 const bbPhi=z=>{const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z/2);return .5*(1+(z<0?-y:y))};
-function bbLMS(ind,sex,day){const tb=WHO[ind+'_'+sex];if(!tb||day<0||day>728)return null;const i=day/7,a=Math.floor(i),f=i-a,r0=tb[a],r1=tb[Math.min(a+1,tb.length-1)];return r0.map((v,j)=>v+(r1[j]-v)*f)}
+function bbLMS(ind,sex,day){const td=WHO[ind+'_'+sex+'_d'],dl=td&&day<td.length-1,tb=dl?td:WHO[ind+'_'+sex];if(!tb||day<0||day>728)return null;const i=dl?day:day/7,a=Math.floor(i),f=i-a,r0=tb[a],r1=tb[Math.min(a+1,tb.length-1)];return r0.map((v,j)=>v+(r1[j]-v)*f)}
 function bbPct(ind,sex,day,x){const r=bbLMS(ind,sex,day);if(!r||!(x>0))return null;const [L,M,S]=r,z=L?(Math.pow(x/M,L)-1)/(L*S):Math.log(x/M)/S;return bbPhi(z)*100}
 const bbPctTxt=p=>p==null?'':p<1?'abaixo do P1':p>99?'acima do P99':'P'+Math.round(p);
 const bbAt=(ind,sex,day,z)=>{const r=bbLMS(ind,sex,day);if(!r)return null;const [L,M,S]=r;return L?M*Math.pow(1+L*S*z,1/L):M*Math.exp(S*z)};
-const GROW={w:{ind:'wfa',n:'Peso',u:'kg',f:v=>v.toFixed(v<10?2:1).replace('.',',')},l:{ind:'lhfa',n:'Comprimento',u:'cm',f:v=>v.toFixed(1).replace('.',',')},hc:{ind:'hcfa',n:'Perímetro cefálico',u:'cm',f:v=>v.toFixed(1).replace('.',',')}};
+const GROW={w:{ind:'wfa',n:'Peso',u:'kg',f:v=>(Math.round(v*1000)%10?v.toFixed(3):v.toFixed(v<10?2:1)).replace('.',',')},l:{ind:'lhfa',n:'Comprimento',u:'cm',f:v=>v.toFixed(1).replace('.',',')},hc:{ind:'hcfa',n:'Perímetro cefálico',u:'cm',f:v=>v.toFixed(1).replace('.',',')}};
 const bbGrows=()=>BL().filter(x=>bbt(x)==='grow');
 function bbChart(key){const p=BB(),sex=p&&p.extra&&p.extra.sex,b=bbBirth(),g=GROW[key],pts=bbGrows().filter(x=>x.extra[key]>0).map(x=>({d:Math.round((dayStart(ms(x.at))-b)/DAY),v:+x.extra[key]})).filter(x=>x.d>=0&&x.d<=728).sort((a,b)=>a.d-b.d);
   if(!sex||b==null)return '';const maxD=Math.min(728,Math.max(91,...pts.map(x=>x.d+35),Math.round((Date.now()-b)/DAY)+28));
