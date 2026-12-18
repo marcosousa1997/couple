@@ -36,6 +36,7 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 - **Atualização 5.0** (separador Bebé: mamadas, fraldas, sono, febre, medicamentos e stock): corre `supabase/007_bebe.sql` no SQL Editor. A função do servidor não muda. Ativa em Ajustes → Bebé.
 - **Atualização 5.1** (Saúde, Diário e Papéis do bebé): corre `supabase/008_bebe_fotos.sql` (cria o espaço privado para as fotos).
 - **Atualização 5.2** (bebé antes do nascimento, datas revistas): só a app; não há SQL.
+- **Atualização 5.4** (Bebé redesenhado: Agora · Dia · Semana · Mais, barra de registo, «Quando?», copo coletor e pausa na mamada, modo noite): só a app; não há SQL. Os registos antigos continuam iguais.
 
 ## Notas
 - Sem internet a app continua a funcionar; as alterações são enviadas quando a ligação voltar.
