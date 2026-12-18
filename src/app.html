@@ -393,6 +393,8 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbphs{display:flex;gap:8px;flex-wrap:wrap}.bbpt{position:relative;width:72px;height:72px}.bbpt img,.bbpt .bbph0{width:72px;height:72px;object-fit:cover;border-radius:12px;display:grid;place-items:center;background:var(--plane)}.bbpt button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:var(--card);display:grid;place-items:center;padding:0;cursor:pointer}.bbpt button .ic{width:14px;height:14px}.bbpadd{width:72px;height:72px;border-radius:12px;border:2px dashed var(--con);background:none;display:grid;place-items:center;color:var(--mute);cursor:pointer}
 .bbbig img,.bbbig .bbph0{width:100%;border-radius:14px;display:grid;place-items:center;min-height:200px;background:var(--plane);margin-top:10px}
 .cfm.bbcfm{flex-direction:column;align-items:stretch;gap:10px}.cfm.bbcfm .acts{justify-content:flex-end}
+.bbadjv{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}.bbadjv input{width:60px;min-height:44px;text-align:center;font-size:18px;font-weight:700;padding:0 4px;margin:0}
+.bbadjl{display:block;font-size:12px;color:var(--bb);font-weight:600}
 /* bebé 6.0 */
 :root{--bbSl:var(--tEv);--bbSlB:var(--tEvB);--bbDi:var(--tRe);--bbDiB:var(--tReB)}
 :root.bbn.bbn{color-scheme:dark;--bg:#0e0b09;--card:#1a1411;--ink:#eadfd2;--mute:#a29587;--plane:#251d18;--con:#3a2f28;--line:#2c231d;--acc:#d77a5b;--acct:#e79a80;--onacc:#140f0c;--bb:#86c1cc;--bbB:#172a2e;--bbSl:#96b6e6;--bbSlB:#1b2537;--bbDi:#ddb064;--bbDiB:#2c2417;--tEv:#96b6e6;--tEvB:#1b2537;--tRe:#ddb064;--tReB:#2c2417;--tSh:#bfa2e3;--tShB:#272033;--nav:#070504;--navm:#8f8378;--navon:#d77a5b;--navonfg:#140f0c;--shadow:none;--glow:rgba(215,122,91,.25)}
@@ -537,7 +539,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.4.1';
+const VERSION='5.4.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);

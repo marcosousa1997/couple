@@ -92,7 +92,7 @@ function bbLive(rf){const d=bbSegDur(rf),cur=bbFeedSide(rf),pz=bbPaused(rf),cup=
   <b class="bblvt" data-fd="T">${bbClk(d.E+d.D)}</b><div class="bblvs">${sb('E')}${sb('D')}</div>
   <div class="bbstp bbcup"><span>Copo coletor</span><div><button data-act="bbcup" data-v="-5" aria-label="Menos 5 ml">−</button><b>${cup} ml</b><button data-act="bbcup" data-v="5" aria-label="Mais 5 ml">+</button></div></div>
   <div class="bbla"><button class="btn" data-act="bbpause">${pz?'Continuar':'Pausa'}</button><button class="btn y" data-act="bbfend2">Terminar</button></div>
-  <button class="link bblvx" data-act="bbedit" data-id="${esc(rf.id)}">Acertar a hora de início</button></div>`}
+  <button class="link bblvx" data-act="bbadj" data-id="${esc(rf.id)}">Acertar tempos</button></div>`}
 function bbPause(){const r=bbRunning('feed');if(!r)return;const n=snap(r),pz=[...((n.extra&&n.extra.pz)||[])],now=toIso(Date.now());
   if(pz.length&&!pz[pz.length-1].b)pz[pz.length-1]={...pz[pz.length-1],b:now};else pz.push({a:now,b:null});n.extra={...n.extra,pz};put(n)}
 function bbCup(dv){const r=bbRunning('feed');if(!r)return;const n=snap(r);n.extra={...n.extra,cup:Math.max(0,Math.min(400,(n.extra.cup||0)+dv))};put(n)}
@@ -232,3 +232,48 @@ setInterval(()=>{if(document.hidden||S.view!=='bebe')return;const els=document.q
   els.forEach(el=>{const k=el.dataset.fd;el.textContent=bbClk(k==='T'?x.E+x.D:x[k])})},1000);
 // o modo noite liga e desliga sozinho às 21h e às 7h
 setInterval(()=>{if(S.view==='bebe'&&document.documentElement.classList.contains('bbn')!==bbNight())render(true)},60000);
+
+/* --- acertar o tempo de cada lado (mamada a decorrer ou já terminada) ---
+   A hora de início fica igual. Se um lado passa a ter menos tempo, o intervalo até ao lado seguinte fica como pausa.
+   Na mamada a decorrer, mudar o lado atual muda a hora em que se trocou de lado. */
+function bbAdjRows(x){const s=x.extra.seg||[],run=!x.end_at,end=run?Date.now():ms(x.end_at),pz=(x.extra.pz||[]).map(p=>[ms(p.a),p.b?ms(p.b):end]);
+  return s.map((y,i)=>{const a=ms(y.a),b=i+1<s.length?ms(s[i+1].a):end;let d=Math.max(0,b-a);for(const [p,q] of pz)d-=Math.max(0,Math.min(b,q)-Math.max(a,p));return {s:y.s,a,d:Math.max(0,d),live:run&&i===s.length-1}})}
+function bbAdjPlan(x){const R=S.bbAdj.rows,run=!x.end_at,P=x.extra.pz||[],open=run&&bbPaused(x)?ms(P[P.length-1].a):null,ref=open||Date.now(),dur=r=>r.ch?r.t*MIN:r.d;
+  let start=ms(x.at),cur=start,seg=[],pz=[];const k=run?R.length-1:R.length;
+  for(let i=0;i<k;i++){const r=R[i];if(i>0&&r.a>cur+20000){pz.push([cur,r.a]);cur=r.a}seg.push([r.s,cur]);cur+=dur(r)}
+  let end=null;
+  if(run){const r=R[k],ak=r.ch?ref-r.t*MIN:r.a;
+    // trocou de lado mais cedo ou mais tarde: o lado anterior acaba quando começou o atual
+    if(r.ch&&k>0&&!R[k-1].ch&&ak>seg[k-1][1]){if(pz.length&&pz[pz.length-1][1]===cur)pz.pop();cur=ak}
+    if(cur>ak){const sh=cur-ak;start-=sh;seg=seg.map(([s,a])=>[s,a-sh]);pz=pz.map(([a,b])=>[a-sh,b-sh])}else if(ak-cur>20000&&k>0)pz.push([cur,ak]);
+    if(!k)start=ak;seg.push([r.s,ak]);
+    for(const p of P){const a=ms(p.a);if(r.ch?(open&&a===open):a>=r.a)pz.push([a,p.b?ms(p.b):null])}}
+  else end=cur;
+  const now=Date.now(),z=run?now:end,ds=seg.map(([s,a],i)=>{const b=i+1<seg.length?seg[i+1][1]:z;let d=b-a;for(const [p,q] of pz)d-=Math.max(0,Math.min(b,q==null?now:q)-Math.max(a,p));return Math.max(0,d)});
+  return {start,seg,pz,end,run,ds}}
+function bbAdjTxt(x,pl){const now=Date.now(),z=pl.run?now:pl.end,ev=[];
+  pl.seg.forEach(([s,a],i)=>{const b=i+1<pl.seg.length?pl.seg[i+1][1]:z;let d=b-a;for(const [p,q] of pl.pz)d-=Math.max(0,Math.min(b,q==null?now:q)-Math.max(a,p));ev.push([a,pl.run&&i===pl.seg.length-1?SIDE[s]+' a decorrer':SIDE[s]+' '+bbDur(Math.max(0,d))])});
+  for(const [a,b] of pl.pz)if(b!=null&&b-a>=MIN)ev.push([a,'pausa '+bbDur(b-a)]);
+  ev.sort((p,q)=>p[0]-q[0]);
+  return 'Fica: início às '+hm(pl.start)+' · '+ev.map(e=>e[1]).join(' → ')+(pl.run?'':' · fim às '+hm(pl.end))}
+function bbAdjNote(){const A=S.bbAdj,x=A&&S.items.get(A.id),n=$('#bbadjn');if(!x||!n)return;const pl=bbAdjPlan(x);n.textContent=bbAdjTxt(x,pl);A.rows.forEach((r,i)=>{if(!r.ch&&!r.live){const el=$('#bbadj'+i);if(el)el.value=Math.round(pl.ds[i]/MIN)}})}
+function bbAdjSheet(id){const x=S.items.get(id);if(!x||!x.extra||x.extra.how!=='mama'||!(x.extra.seg||[]).length)return;
+  S.bbAdj={id,rows:bbAdjRows(x).map(r=>({...r,t:Math.round(r.d/MIN),ch:false}))};const cnt={};
+  sheet(shHead('Acertar tempos')+`<p class="note" style="margin:6px 0 6px">Parou o cronómetro tarde ou trocou de lado depois? Põe os minutos certos de cada lado. A hora de início não muda.</p>
+  ${S.bbAdj.rows.map((r,i)=>{cnt[r.s]=(cnt[r.s]||0)+1;return `<div class="bbstp"><span>${SIDE[r.s]}${cnt[r.s]>1?' (de novo)':''}${r.live?'<small class="bbadjl">a decorrer</small>':''}</span><div><button data-act="bbadjs" data-i="${i}" data-v="-1" aria-label="Menos 1 minuto">−</button><label class="bbadjv"><input id="bbadj${i}" type="number" inputmode="numeric" min="0" max="240" value="${r.t}" data-i="${i}" aria-label="Minutos na ${SIDE[r.s].toLowerCase()}">min</label><button data-act="bbadjs" data-i="${i}" data-v="1" aria-label="Mais 1 minuto">+</button></div></div>`}).join('')}
+  <div class="bbwn" id="bbadjn"></div><p class="err" id="bbadjerr" role="alert"></p>
+  <div class="actions"><button class="btn" data-act="bbedit" data-id="${esc(id)}">Hora e lados</button><button class="btn y" data-act="bbadjok" style="flex:1">Guardar</button></div>`);bbAdjNote()}
+function bbAdjSave(){const A=S.bbAdj,x=A&&S.items.get(A.id);if(!x)return;const pl=bbAdjPlan(x),err=$('#bbadjerr');
+  if(pl.start>Date.now()+MIN){err.textContent='Assim a mamada começaria no futuro. Confirma os minutos.';return}
+  if(!pl.run&&pl.end-pl.start<MIN/2){err.textContent='Põe os minutos de pelo menos um lado.';return}
+  const old=snap(x),n=snap(x);n.at=toIso(pl.start);n.extra={...n.extra,seg:pl.seg.map(([s,a])=>({s,a:toIso(a)}))};
+  if(pl.pz.length)n.extra.pz=pl.pz.map(([a,b])=>({a:toIso(a),b:b==null?null:toIso(b)}));else delete n.extra.pz;
+  if(!pl.run)n.end_at=toIso(Math.max(pl.end,pl.start+MIN/2));
+  put(n,true);bbFeedNotifySync();closeSheet(true);S.bbAdj=null;render();
+  const d=bbSegDur(n);toast('Tempos acertados'+(d.E&&d.D?` · esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)}`:''),()=>{put(old,true);bbFeedNotifySync();render()})}
+document.addEventListener('input',e=>{const t=e.target;if(!t.id||!t.id.startsWith('bbadj')||!S.bbAdj)return;const r=S.bbAdj.rows[+t.dataset.i];if(!r)return;r.t=Math.max(0,Math.min(240,parseInt(t.value)||0));r.ch=true;bbAdjNote()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='bbadj')return bbAdjSheet(b.dataset.id);
+  if(a==='bbadjok')return bbAdjSave();
+  if(a==='bbadjs'&&S.bbAdj){const i=+b.dataset.i,r=S.bbAdj.rows[i];r.t=Math.max(0,Math.min(240,r.t+(+b.dataset.v)));r.ch=true;const el=$('#bbadj'+i);if(el)el.value=r.t;bbAdjNote()}
+});
