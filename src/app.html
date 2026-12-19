@@ -398,6 +398,24 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbsteps{margin:12px 0 4px;padding-left:22px;display:grid;gap:12px}.bbsteps li{padding-left:2px}.bbsteps li>b{display:block;font-size:15px}.bbsteps small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
 .bbwt{background:var(--plane);border-radius:14px;padding:4px 12px;margin:10px 0}.bbwt>div{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;font-size:13.5px}.bbwt>div+div{border-top:1px solid var(--line)}
 .bbwt code,.sheet .note code{font:600 12.5px ui-monospace,Menlo,monospace;color:var(--bb)}
+.bbfr{display:grid;grid-template-columns:108px 1fr 46px;gap:8px;align-items:center;margin-bottom:8px}.bbfr .seg{margin:0}
+.bbfm{display:flex;align-items:center;justify-content:center;gap:4px}.bbfm>button{width:40px;height:44px;border-radius:12px;border:0;background:var(--plane);color:var(--ink);font-size:22px;cursor:pointer}
+.bbfx{width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}.bbfr .bbadjl{text-align:center}
+.bbfadd{display:block;margin:2px 0 4px;font-size:14.5px}
+.bbr3{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.bbr3+.bbr3,.bbgap+.bbr3{border-top:1px solid var(--line)}
+.bbr3 .tm{width:44px;flex:none;display:flex;flex-direction:column;padding-top:2px}.bbr3 .tm b{font-size:14.5px;font-variant-numeric:tabular-nums}.bbr3 .tm small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bbr3 .ic2{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}.bbr3 .ic2 svg{width:18px;height:18px}
+.bbr3 .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:1px}.bbr3 .tx>b{font-size:15.5px;font-weight:600}.bbr3 .tx small{color:var(--mute);font-size:13px}
+.bbr3 .avatar,.bbr3>span:last-child:not(.tx){margin-top:6px}
+.bbemo{font-size:18px;line-height:1;letter-spacing:-3px;font-style:normal}#bbbar .bbemo{font-size:19px;letter-spacing:0}
+:root{--xi:#a07a12;--xiB:#fbf1c7;--co:#7a4b22;--coB:#f1e2d2}:root[data-theme=dark],:root.bbn.bbn{--xi:#e0c25c;--xiB:#2e2914;--co:#d4a274;--coB:#2c2118}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--xi:#e0c25c;--xiB:#2e2914;--co:#d4a274;--coB:#2c2118}}
+.k-diaper.xixi{background:var(--xiB);color:var(--xi)}.k-diaper.coco,.k-diaper.ambos{background:var(--coB);color:var(--co)}
+.bbsides{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.bbsides i{font-style:normal;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.bbsides .sdE{background:var(--bbB);color:var(--bb)}.bbsides .sdD{background:var(--bbSlB);color:var(--bbSl)}.bbsides em{font-style:normal;color:var(--mute);font-size:12px}
+.bbdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.bbgap{display:flex;align-items:center;gap:8px;padding:2px 14px 2px 70px;color:var(--mute);font-size:12px}.bbgap::before,.bbgap::after{content:'';flex:1;border-top:1px dashed var(--line)}
+.bblist{margin-top:10px}.bbdv{margin:12px 0 0}.bbtot .c-co{color:var(--co)}
 /* bebé 6.0 */
 :root{--bbSl:var(--tEv);--bbSlB:var(--tEvB);--bbDi:var(--tRe);--bbDiB:var(--tReB)}
 :root.bbn.bbn{color-scheme:dark;--bg:#0e0b09;--card:#1a1411;--ink:#eadfd2;--mute:#a29587;--plane:#251d18;--con:#3a2f28;--line:#2c231d;--acc:#d77a5b;--acct:#e79a80;--onacc:#140f0c;--bb:#86c1cc;--bbB:#172a2e;--bbSl:#96b6e6;--bbSlB:#1b2537;--bbDi:#ddb064;--bbDiB:#2c2417;--tEv:#96b6e6;--tEvB:#1b2537;--tRe:#ddb064;--tReB:#2c2417;--tSh:#bfa2e3;--tShB:#272033;--nav:#070504;--navm:#8f8378;--navon:#d77a5b;--navonfg:#140f0c;--shadow:none;--glow:rgba(215,122,91,.25)}
@@ -542,7 +560,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.5.0';
+const VERSION='5.6.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);

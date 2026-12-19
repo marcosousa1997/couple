@@ -135,7 +135,7 @@ function bbProfSheet(){const p=BB();
   <button class="link" data-act="bbhide" style="margin:14px 2px 0">Esconder o separador neste telemóvel</button>`:''}`)}
 
 /* --- editar um registo --- */
-function bbEdit(id){const x=S.items.get(id);if(!x)return;const e=x.extra||{},t=e.t,a=ms(x.at),b=x.end_at?ms(x.end_at):null,sd=bbSides(x);
+function bbEdit(id){const x=S.items.get(id);if(!x)return;if(bbt(x)==='feed'&&(x.extra||{}).how==='mama'&&(x.extra.seg||[]).length)return bbFeedEdit(id);const e=x.extra||{},t=e.t,a=ms(x.at),b=x.end_at?ms(x.end_at):null,sd=bbSides(x);
   const sideOpt=t==='feed'&&e.how==='mama'?`<label class="f">Lado</label><div class="seg bbseg" id="bbes">${[['E','Esq.'],['D','Dir.'],['ED','Esq. → dir.'],['DE','Dir. → esq.']].map(([k,l])=>`<button data-act="bbes" data-k="${k}" aria-pressed="${sd.join('')===k}">${l}</button>`).join('')}</div>`+`<button class="sbtn bbsrc" data-act="bbadj" data-id="${esc(id)}">⏱️ Acertar o tempo de cada lado</button><label class="f" for="bbecup">Copo coletor (ml)</label><input id="bbecup" type="number" inputmode="numeric" min="0" value="${e.cup||''}" placeholder="0">`:'';
   const f=t==='feed'&&e.how==='bib'?`<div class="row2"><div><label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"></div><div><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${(e.lk||'form')===k}">${l}</button>`).join('')}</div></div></div>`
     :t==='pump'?`<label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"><label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbest" data-k="${k}" aria-pressed="${(e.st||'logo')===k}">${l}</button>`).join('')}</div>`
@@ -167,11 +167,15 @@ function bbEditSave(id){const x=S.items.get(id);if(!x)return;const n=snap(x),e=n
 
 /* --- ecrã --- */
 function bbToday(){const t0=dayStart(Date.now()),now=Date.now(),L=BL().filter(x=>ms(x.at)>=t0-DAY);
-  const fe=L.filter(x=>bbt(x)==='feed'&&ms(x.at)>=t0),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=t0);
+  const fe=L.filter(x=>bbIsFeed(x)&&ms(x.at)>=t0),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=t0);
   const sl=L.filter(x=>bbt(x)==='sleep').reduce((s,x)=>s+Math.max(0,Math.min(x.end_at?ms(x.end_at):now,now)-Math.max(ms(x.at),t0)),0);
   const ml=fe.reduce((s,x)=>s+((x.extra.how==='bib'&&x.extra.ml)||0),0);
   return {fe:fe.length,ml,di:di.length,co:di.filter(x=>x.extra.d!=='xixi').length,sl}}
 function bbLast(t,f){return BL().find(x=>bbt(x)===t&&(!f||f(x)))}
+// o leite do copo coletor dado no biberão faz parte da mamada: não conta como mamada nova
+const bbIsCup=x=>bbt(x)==='feed'&&(x.extra||{}).src==='copo';
+const bbIsFeed=x=>bbt(x)==='feed'&&!bbIsCup(x);
+function bbCupOf(f){if(!f||!f.end_at)return null;const e=ms(f.end_at);return BL().find(y=>bbIsCup(y)&&(y.extra.of===f.id||(!y.extra.of&&ms(y.at)>=e-5*MIN&&ms(y.at)<=e+20*MIN)))||null}
 function bbStat(compact){const now=Date.now(),lf=bbLast('feed'),ld=bbLast('diaper'),ls=bbLast('sleep'),rs=bbRunning('sleep');
   const c=(lb,v,sub,since)=>`<div class="bbst"><small>${lb}</small><b${since?` data-ago="${since}"`:''}>${v}</b><span>${sub}</span></div>`;
   const nx=bbNextSide(),rf=bbRunning('feed');

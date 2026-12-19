@@ -8,9 +8,9 @@ const bbMed=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.len
 const bbHM=d=>{const m=Math.max(0,Math.round(d/MIN));return Math.floor(m/60)+':'+pad(m%60)};
 
 /* --- próxima mamada --- */
-function bbFeedAvg(){const f=BL().filter(x=>bbt(x)==='feed'&&ms(x.at)>Date.now()-DAY).map(x=>ms(x.at)).sort((a,b)=>a-b),g=[];
+function bbFeedAvg(){const f=BL().filter(x=>bbIsFeed(x)&&ms(x.at)>Date.now()-DAY).map(x=>ms(x.at)).sort((a,b)=>a-b),g=[];
   for(let i=1;i<f.length;i++){const d=f[i]-f[i-1];if(d>=20*MIN&&d<=8*3600000)g.push(d)}return g.length>=3?bbMed(g):null}
-function bbFeedPlan(){const p=BB(),e=(p&&p.extra)||{},lf=bbLast('feed');if(!lf)return null;const iv=e.fi?e.fi*MIN:bbFeedAvg();return {lf,iv,auto:!e.fi,next:iv?ms(lf.at)+iv:null}}
+function bbFeedPlan(){const p=BB(),e=(p&&p.extra)||{},lf=bbLast('feed',x=>!bbIsCup(x));if(!lf)return null;const iv=e.fi?e.fi*MIN:bbFeedAvg();return {lf,iv,auto:!e.fi,next:iv?ms(lf.at)+iv:null}}
 function bbRing(){const pl=bbFeedPlan();if(!pl)return '';const now=Date.now(),a=ms(pl.lf.at),R=54,C=2*Math.PI*R;
   if(!pl.iv)return `<div class="bbcd"><div class="bbrg"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" class="bg"/></svg><div class="bbrt"><b data-agohm="${a}">${bbHM(now-a)}</b><small>desde a mamada</small></div></div>
     <div class="bbcdi"><b>Próxima mamada</b><small>Para a contagem, escolhe o intervalo ou regista mais umas mamadas para usar a média dela.</small><button class="sbtn" data-act="bbfi">${bbI('clock')}Intervalo</button></div></div>`;
