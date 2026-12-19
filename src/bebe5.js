@@ -162,15 +162,7 @@ function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY
   <div><small>💧 Xixi</small><b class="c-di">${diD.filter(x=>x.extra.d!=='coco').length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>💩 Cocó</small><b class="c-co">${diD.filter(x=>x.extra.d!=='xixi').length}</b><span>${(()=>{const c=diD.find(x=>x.extra.d!=='xixi');return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
   <div class="seg bbseg bbdv"><button data-act="bbdv" data-k="lista" aria-pressed="${S.bbDv!=='graf'}">Lista</button><button data-act="bbdv" data-k="graf" aria-pressed="${S.bbDv==='graf'}">Gráfico</button></div>`;
   if(S.bbDv!=='graf'){h+=L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;return h+'<div class="bbpad"></div>'}
-  h+=`<div class="bbtl"><div class="bbtlh"><span></span><span>Mamadas</span><span>Sono</span><span>Fraldas e outros</span></div><div class="bbtlb" style="height:${NH*PX}px">`;
-  for(let i=0;i<NH;i+=(NH>12?3:2))h+=`<div class="hr" style="top:${i*PX}px"><span>${pad(i)}h</span></div>`;
-  h+=`<div class="ln c2">${fe.map(x=>{const a=ms(x.at),z=x.end_at?ms(x.end_at):x.extra.how==='bib'?a+10*MIN:now,bib=x.extra.how==='bib';return `<button class="bk ${bib?'bi':'fe'}" data-act="bbedit" data-id="${esc(x.id)}" style="top:${Y(a)}px;height:${H(a,z)}px">${bib?(x.extra.ml||'')+'':esc(bbSides(x).join('→'))}</button>`}).join('')}</div>`;
-  h+=`<div class="ln c3">${sl.map(x=>{const a=ms(x.at),z=x.end_at?ms(x.end_at):now;return `<button class="bk sl" data-act="bbedit" data-id="${esc(x.id)}" style="top:${Y(a)}px;height:${H(a,z)}px">${bbDur(z-a)}</button>`}).join('')}</div>`;
-  h+=`<div class="ln c4">${[...di,...ot].filter(inDay).map(x=>{const t=bbt(x),c=t==='diaper'?(x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(k=>k[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]):t==='temp'?'var(--bad)':t==='med'?'var(--tSh)':'var(--bb)';
-    const l=t==='diaper'?DIAP[x.extra.d][1].toLowerCase():t==='temp'?String(x.extra.c).replace('.',',')+' °C':t==='med'?(x.extra.n||'medic.'):'extr. '+(x.extra.ml||'')+' ml';
-    return `<button class="dt" data-act="bbedit" data-id="${esc(x.id)}" style="top:${(+Y(ms(x.at))-7).toFixed(1)}px"><i style="background:${c}"></i>${esc(l)}</button>`}).join('')}</div>`;
-  if(!off)h+=`<div class="nw" style="top:${Y(now)}px"><span>agora</span></div>`;
-  h+=`</div></div>`;
+  h+=bbDayChart(L,d0,off);
   if(!L.length)h+=`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;
   return h+'<div class="bbpad"></div>'}
 
@@ -401,3 +393,30 @@ function bbGroupsHTML(L,lim){const fe=L.filter(bbIsFeed).sort((p,q)=>ms(p.at)-ms
   let G=bbGroups(L);if(lim)G=G.slice(0,lim);
   return G.map(g=>g.f?`<div class="bbgrp">${bbRow3(g.f)}${g.sub.length?`<div class="bbsubs">${g.sub.map(bbSubRow).join('')}</div>`:''}${gap[g.f.id]?`<div class="bbgap"><span>${bbDur(gap[g.f.id])} desde a mamada anterior</span></div>`:''}</div>`:`<div class="bbgrp">${bbRow3(g.x)}</div>`).join('')}
 function bbDayList(L){return `<div class="bbrec bblist">${bbGroupsHTML(L)}</div>`}
+
+/* ---------- gráfico do dia: duas faixas de 12 horas, com mamadas (por lado), sono, xixi e cocó ---------- */
+function bbDayChart(L,d0,off){const now=Date.now(),d1=d0+DAY,H12=12*3600000;
+  const fe=L.filter(bbIsFeed),sl=L.filter(x=>bbt(x)==='sleep'),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=d0&&ms(x.at)<d1);
+  const panel=h0=>{const a0=d0+h0*3600000,a1=a0+H12;if(!off&&a0>now)return'';
+    const P=t=>(Math.max(a0,Math.min(a1,t))-a0)/H12*100,f2=v=>v.toFixed(2),inP=(a,b)=>b>a0&&a<a1;
+    const blk=(a,b,cls,lbl,id,minW)=>{const l=P(a),w=Math.max(minW||0.9,P(b)-l);return `<button class="${cls}" data-act="bbedit" data-id="${esc(id)}" style="left:${f2(l)}%;width:${f2(w)}%">${w>=5&&lbl?`<span>${lbl}</span>`:''}</button>`};
+    let fh='';for(const x of fe){const a=ms(x.at),e=x.extra;
+      if(e.how==='bib'){if(inP(a,a+8*MIN))fh+=blk(a,a+8*MIN,'cb bi',(e.ml||'')+'',x.id,2.2);continue}
+      const b=x.end_at?ms(x.end_at):now;if(!inP(a,b))continue;const s=e.seg||[];
+      // um bloco por lado, com a letra quando cabe
+      s.forEach((y,i)=>{const p=ms(y.a),q=i+1<s.length?ms(s[i+1].a):b;if(inP(p,q))fh+=blk(p,q,'cb s'+y.s+(i?' nx':''),y.s,x.id,1.2)})}
+    let sh='';for(const x of sl){const a=ms(x.at),b=x.end_at?ms(x.end_at):now;if(inP(a,b))sh+=blk(a,b,'cb sl',bbDur(Math.min(b,a1)-Math.max(a,a0)),x.id)}
+    const dot=(x,c)=>`<button class="cd" data-act="bbedit" data-id="${esc(x.id)}" style="left:${f2(P(ms(x.at)))}%" aria-label="${esc(DIAP[x.extra.d][1])} às ${hm(ms(x.at))}"><i style="background:${c}"></i></button>`;
+    const xh=di.filter(x=>x.extra.d!=='coco'&&inP(ms(x.at),ms(x.at)+1)).map(x=>dot(x,'var(--xiDot)')).join('');
+    const ch=di.filter(x=>x.extra.d!=='xixi'&&inP(ms(x.at),ms(x.at)+1)).map(x=>dot(x,(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2])).join('');
+    const lane=(ic,inner,cls)=>`<div class="bbcl${cls?' '+cls:''}"><span class="li">${ic}</span><div class="lt">${inner}</div></div>`;
+    const fut=!off&&now<a1?`<div class="bbcf" style="left:calc(28px + (100% - 28px) * ${f2(P(now)/100)})"></div><div class="bbcn" style="left:calc(28px + (100% - 28px) * ${f2(P(now)/100)})"><span>${hm(now)}</span></div>`:'';
+    return `<div class="bbcp"><div class="bbcph"><span class="li"></span><div class="lt">${[0,3,6,9,12].map(i=>`<span style="left:${i/12*100}%">${pad((h0+i)%24)}h</span>`).join('')}</div></div>
+      <div class="bbcpb"><div class="bbcg"><span class="li"></span><div class="lt">${Array.from({length:13},(_,i)=>`<i style="left:${f2(i/12*100)}%"${i%3?'':' class="m"'}></i>`).join('')}</div></div>
+      ${lane('🤱',fh)}${lane('😴',sh)}${lane('💧',xh,'bbdl')}${lane('💩',ch,'bbdl')}${fut}</div></div>`};
+  // intervalos entre mamadas (a primeira do dia conta desde a última do dia anterior)
+  const fs=fe.filter(x=>ms(x.at)>=d0&&ms(x.at)<d1).sort((p,q)=>ms(p.at)-ms(q.at)),iv=[];
+  fs.forEach((x,i)=>{const pv=i?fs[i-1]:BL().find(y=>bbIsFeed(y)&&ms(y.at)<ms(x.at));if(pv)iv.push([x,ms(x.at)-ms(pv.at)])});
+  const mx=Math.max(4*3600000,...iv.map(v=>v[1])),avg=iv.length?iv.reduce((s,v)=>s+v[1],0)/iv.length:0;
+  const ivh=iv.length?`<div class="bbwk bbivs"><div class="bbwkh"><b>Intervalos entre mamadas</b><small>média ${bbDur(avg)}</small></div>${iv.map(([x,g])=>`<button class="bbiv" data-act="bbedit" data-id="${esc(x.id)}"><span>${hm(ms(x.at))}</span><div><i style="width:${(g/mx*100).toFixed(1)}%"></i></div><b>${bbDur(g)}</b></button>`).join('')}<p class="note" style="margin:8px 0 0">Cada barra é o tempo desde o início da mamada anterior.</p></div>`:'';
+  return `<div class="bbwk bbchart">${panel(0)}${panel(12)}<div class="bbcleg"><span><i class="sE"></i>Esquerda</span><span><i class="sD"></i>Direita</span><span><i class="bi"></i>Biberão</span><span><i class="sl"></i>Sono</span></div></div>${ivh}`}

@@ -421,6 +421,27 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .bbgap{display:flex;align-items:center;gap:8px;padding:2px 14px 2px 70px;color:var(--mute);font-size:12px}.bbgap::before,.bbgap::after{content:'';flex:1;border-top:1px dashed var(--line)}
 .bblist{margin-top:10px}.bbdv{margin:12px 0 0}.bbtot .c-co{color:var(--co)}
+:root{--sdD:#7a52a8;--sdDB:#ece3f6;--xiDot:#e2b625}:root[data-theme=dark],:root.bbn.bbn{--sdD:#c3a4ea;--sdDB:#2c2338;--xiDot:#e0c25c}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sdD:#c3a4ea;--sdDB:#2c2338;--xiDot:#e0c25c}}
+.bbsides .sdD{background:var(--sdDB);color:var(--sdD)}
+.bbchart{padding:12px 12px 10px}
+.bbcp+.bbcp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.bbcph,.bbcg,.bbcl{display:grid;grid-template-columns:28px 1fr}.bbcp .li{display:flex;align-items:center;justify-content:center;font-size:14px}.bbcp .lt{position:relative}
+.bbcph{height:16px}.bbcph .lt span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}.bbcph .lt span:first-child{transform:none}.bbcph .lt span:last-child{transform:translateX(-100%)}
+.bbcpb{position:relative;display:grid;gap:6px;padding-top:4px}
+.bbcg{position:absolute;inset:0;pointer-events:none}.bbcg i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);opacity:.6}.bbcg i.m{opacity:1}
+.bbcl .lt{height:26px;background:var(--plane);border-radius:8px}.bbcl.bbdl .lt{height:20px;background:none}
+.bbcl .cb{position:absolute;top:3px;bottom:3px;border:0;padding:0;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:inherit;font-weight:600;font-size:11px;line-height:1}
+.bbcl .cb span{white-space:nowrap}
+.bbcl .cb.sE{background:var(--bb);color:var(--card)}.bbcl .cb.sD{background:var(--sdD);color:var(--card)}.bbcl .cb.nx{border-top-left-radius:0;border-bottom-left-radius:0;box-shadow:-1px 0 0 var(--card)}
+.bbcl .cb.bi{background:var(--card);box-shadow:inset 0 0 0 2px var(--bb);color:var(--bb)}.bbcl .cb.sl{background:var(--bbSl);color:var(--card)}
+.bbcl .cd{position:absolute;top:0;width:22px;height:20px;margin-left:-11px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}.bbcl .cd i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.bbcf{position:absolute;top:4px;bottom:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px);opacity:.7;pointer-events:none;border-radius:0 8px 8px 0}
+.bbcn{position:absolute;top:4px;bottom:-2px;border-left:2px solid var(--acc);pointer-events:none}.bbcn span{position:absolute;bottom:-17px;left:-1px;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--acc);background:var(--card);padding:0 3px;border-radius:4px}
+.bbcleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:20px 0 0 28px;font-size:12px;color:var(--mute)}.bbcleg span{display:flex;align-items:center;gap:5px}.bbcleg i{width:12px;height:10px;border-radius:3px;display:inline-block}
+.bbcleg .sE{background:var(--bb)}.bbcleg .sD{background:var(--sdD)}.bbcleg .bi{box-shadow:inset 0 0 0 2px var(--bb)}.bbcleg .sl{background:var(--bbSl)}
+.bbiv{display:grid;grid-template-columns:44px 1fr 52px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:5px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.bbiv>span{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.bbiv>div{height:12px;background:var(--plane);border-radius:6px;overflow:hidden}.bbiv i{display:block;height:100%;background:var(--bb);border-radius:6px}.bbiv b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.bbivs{margin-top:12px}
 /* bebé 6.0 */
 :root{--bbSl:var(--tEv);--bbSlB:var(--tEvB);--bbDi:var(--tRe);--bbDiB:var(--tReB)}
 :root.bbn.bbn{color-scheme:dark;--bg:#0e0b09;--card:#1a1411;--ink:#eadfd2;--mute:#a29587;--plane:#251d18;--con:#3a2f28;--line:#2c231d;--acc:#d77a5b;--acct:#e79a80;--onacc:#140f0c;--bb:#86c1cc;--bbB:#172a2e;--bbSl:#96b6e6;--bbSlB:#1b2537;--bbDi:#ddb064;--bbDiB:#2c2417;--tEv:#96b6e6;--tEvB:#1b2537;--tRe:#ddb064;--tReB:#2c2417;--tSh:#bfa2e3;--tShB:#272033;--nav:#070504;--navm:#8f8378;--navon:#d77a5b;--navonfg:#140f0c;--shadow:none;--glow:rgba(215,122,91,.25)}
@@ -914,7 +935,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.6.2';
+const VERSION='5.6.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -3130,15 +3151,7 @@ function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY
   <div><small>💧 Xixi</small><b class="c-di">${diD.filter(x=>x.extra.d!=='coco').length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>💩 Cocó</small><b class="c-co">${diD.filter(x=>x.extra.d!=='xixi').length}</b><span>${(()=>{const c=diD.find(x=>x.extra.d!=='xixi');return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
   <div class="seg bbseg bbdv"><button data-act="bbdv" data-k="lista" aria-pressed="${S.bbDv!=='graf'}">Lista</button><button data-act="bbdv" data-k="graf" aria-pressed="${S.bbDv==='graf'}">Gráfico</button></div>`;
   if(S.bbDv!=='graf'){h+=L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;return h+'<div class="bbpad"></div>'}
-  h+=`<div class="bbtl"><div class="bbtlh"><span></span><span>Mamadas</span><span>Sono</span><span>Fraldas e outros</span></div><div class="bbtlb" style="height:${NH*PX}px">`;
-  for(let i=0;i<NH;i+=(NH>12?3:2))h+=`<div class="hr" style="top:${i*PX}px"><span>${pad(i)}h</span></div>`;
-  h+=`<div class="ln c2">${fe.map(x=>{const a=ms(x.at),z=x.end_at?ms(x.end_at):x.extra.how==='bib'?a+10*MIN:now,bib=x.extra.how==='bib';return `<button class="bk ${bib?'bi':'fe'}" data-act="bbedit" data-id="${esc(x.id)}" style="top:${Y(a)}px;height:${H(a,z)}px">${bib?(x.extra.ml||'')+'':esc(bbSides(x).join('→'))}</button>`}).join('')}</div>`;
-  h+=`<div class="ln c3">${sl.map(x=>{const a=ms(x.at),z=x.end_at?ms(x.end_at):now;return `<button class="bk sl" data-act="bbedit" data-id="${esc(x.id)}" style="top:${Y(a)}px;height:${H(a,z)}px">${bbDur(z-a)}</button>`}).join('')}</div>`;
-  h+=`<div class="ln c4">${[...di,...ot].filter(inDay).map(x=>{const t=bbt(x),c=t==='diaper'?(x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(k=>k[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]):t==='temp'?'var(--bad)':t==='med'?'var(--tSh)':'var(--bb)';
-    const l=t==='diaper'?DIAP[x.extra.d][1].toLowerCase():t==='temp'?String(x.extra.c).replace('.',',')+' °C':t==='med'?(x.extra.n||'medic.'):'extr. '+(x.extra.ml||'')+' ml';
-    return `<button class="dt" data-act="bbedit" data-id="${esc(x.id)}" style="top:${(+Y(ms(x.at))-7).toFixed(1)}px"><i style="background:${c}"></i>${esc(l)}</button>`}).join('')}</div>`;
-  if(!off)h+=`<div class="nw" style="top:${Y(now)}px"><span>agora</span></div>`;
-  h+=`</div></div>`;
+  h+=bbDayChart(L,d0,off);
   if(!L.length)h+=`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;
   return h+'<div class="bbpad"></div>'}
 
@@ -3369,6 +3382,33 @@ function bbGroupsHTML(L,lim){const fe=L.filter(bbIsFeed).sort((p,q)=>ms(p.at)-ms
   let G=bbGroups(L);if(lim)G=G.slice(0,lim);
   return G.map(g=>g.f?`<div class="bbgrp">${bbRow3(g.f)}${g.sub.length?`<div class="bbsubs">${g.sub.map(bbSubRow).join('')}</div>`:''}${gap[g.f.id]?`<div class="bbgap"><span>${bbDur(gap[g.f.id])} desde a mamada anterior</span></div>`:''}</div>`:`<div class="bbgrp">${bbRow3(g.x)}</div>`).join('')}
 function bbDayList(L){return `<div class="bbrec bblist">${bbGroupsHTML(L)}</div>`}
+
+/* ---------- gráfico do dia: duas faixas de 12 horas, com mamadas (por lado), sono, xixi e cocó ---------- */
+function bbDayChart(L,d0,off){const now=Date.now(),d1=d0+DAY,H12=12*3600000;
+  const fe=L.filter(bbIsFeed),sl=L.filter(x=>bbt(x)==='sleep'),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=d0&&ms(x.at)<d1);
+  const panel=h0=>{const a0=d0+h0*3600000,a1=a0+H12;if(!off&&a0>now)return'';
+    const P=t=>(Math.max(a0,Math.min(a1,t))-a0)/H12*100,f2=v=>v.toFixed(2),inP=(a,b)=>b>a0&&a<a1;
+    const blk=(a,b,cls,lbl,id,minW)=>{const l=P(a),w=Math.max(minW||0.9,P(b)-l);return `<button class="${cls}" data-act="bbedit" data-id="${esc(id)}" style="left:${f2(l)}%;width:${f2(w)}%">${w>=5&&lbl?`<span>${lbl}</span>`:''}</button>`};
+    let fh='';for(const x of fe){const a=ms(x.at),e=x.extra;
+      if(e.how==='bib'){if(inP(a,a+8*MIN))fh+=blk(a,a+8*MIN,'cb bi',(e.ml||'')+'',x.id,2.2);continue}
+      const b=x.end_at?ms(x.end_at):now;if(!inP(a,b))continue;const s=e.seg||[];
+      // um bloco por lado, com a letra quando cabe
+      s.forEach((y,i)=>{const p=ms(y.a),q=i+1<s.length?ms(s[i+1].a):b;if(inP(p,q))fh+=blk(p,q,'cb s'+y.s+(i?' nx':''),y.s,x.id,1.2)})}
+    let sh='';for(const x of sl){const a=ms(x.at),b=x.end_at?ms(x.end_at):now;if(inP(a,b))sh+=blk(a,b,'cb sl',bbDur(Math.min(b,a1)-Math.max(a,a0)),x.id)}
+    const dot=(x,c)=>`<button class="cd" data-act="bbedit" data-id="${esc(x.id)}" style="left:${f2(P(ms(x.at)))}%" aria-label="${esc(DIAP[x.extra.d][1])} às ${hm(ms(x.at))}"><i style="background:${c}"></i></button>`;
+    const xh=di.filter(x=>x.extra.d!=='coco'&&inP(ms(x.at),ms(x.at)+1)).map(x=>dot(x,'var(--xiDot)')).join('');
+    const ch=di.filter(x=>x.extra.d!=='xixi'&&inP(ms(x.at),ms(x.at)+1)).map(x=>dot(x,(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2])).join('');
+    const lane=(ic,inner,cls)=>`<div class="bbcl${cls?' '+cls:''}"><span class="li">${ic}</span><div class="lt">${inner}</div></div>`;
+    const fut=!off&&now<a1?`<div class="bbcf" style="left:calc(28px + (100% - 28px) * ${f2(P(now)/100)})"></div><div class="bbcn" style="left:calc(28px + (100% - 28px) * ${f2(P(now)/100)})"><span>${hm(now)}</span></div>`:'';
+    return `<div class="bbcp"><div class="bbcph"><span class="li"></span><div class="lt">${[0,3,6,9,12].map(i=>`<span style="left:${i/12*100}%">${pad((h0+i)%24)}h</span>`).join('')}</div></div>
+      <div class="bbcpb"><div class="bbcg"><span class="li"></span><div class="lt">${Array.from({length:13},(_,i)=>`<i style="left:${f2(i/12*100)}%"${i%3?'':' class="m"'}></i>`).join('')}</div></div>
+      ${lane('🤱',fh)}${lane('😴',sh)}${lane('💧',xh,'bbdl')}${lane('💩',ch,'bbdl')}${fut}</div></div>`};
+  // intervalos entre mamadas (a primeira do dia conta desde a última do dia anterior)
+  const fs=fe.filter(x=>ms(x.at)>=d0&&ms(x.at)<d1).sort((p,q)=>ms(p.at)-ms(q.at)),iv=[];
+  fs.forEach((x,i)=>{const pv=i?fs[i-1]:BL().find(y=>bbIsFeed(y)&&ms(y.at)<ms(x.at));if(pv)iv.push([x,ms(x.at)-ms(pv.at)])});
+  const mx=Math.max(4*3600000,...iv.map(v=>v[1])),avg=iv.length?iv.reduce((s,v)=>s+v[1],0)/iv.length:0;
+  const ivh=iv.length?`<div class="bbwk bbivs"><div class="bbwkh"><b>Intervalos entre mamadas</b><small>média ${bbDur(avg)}</small></div>${iv.map(([x,g])=>`<button class="bbiv" data-act="bbedit" data-id="${esc(x.id)}"><span>${hm(ms(x.at))}</span><div><i style="width:${(g/mx*100).toFixed(1)}%"></i></div><b>${bbDur(g)}</b></button>`).join('')}<p class="note" style="margin:8px 0 0">Cada barra é o tempo desde o início da mamada anterior.</p></div>`:'';
+  return `<div class="bbwk bbchart">${panel(0)}${panel(12)}<div class="bbcleg"><span><i class="sE"></i>Esquerda</span><span><i class="sD"></i>Direita</span><span><i class="bi"></i>Biberão</span><span><i class="sl"></i>Sono</span></div></div>${ivh}`}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
