@@ -556,6 +556,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
   <a href="#compras"><span class="p"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg></span>Compras<span class="bdg" id="bdgC" hidden style="background:var(--acc);color:var(--onacc)"></span></a>
   <a href="#bebe" id="tabBebe" hidden><span class="p"><svg viewBox="0 0 24 24"><path d="M9 2h6M10 2v3L8 8v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-3V2"/><path d="M8 12h8M8 16h8"/></svg></span>Bebé<span class="bdg" id="bdgB" hidden></span></a>
 </nav>
+<script>try{if(localStorage.getItem('cpl.bbon')==='1'){document.getElementById('tabBebe').hidden=false;document.querySelector('nav.tabs').classList.add('six')}}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 /*REC*/
@@ -565,7 +566,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.6.1';
+const VERSION='5.6.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1051,18 +1052,21 @@ async function logout(){
 async function boot(){
   const c=lget('cache'),ob=lget('ob');
   if(ob&&ob.OB){OB=ob.OB;G=+ob.G||0}
-  if(window.supabase&&!SB_URL.startsWith('__')){
-    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'cpl-auth'}});
-    try{const{data}=await sb.auth.getSession();session=data.session}catch(e){}
-    sb.auth.onAuthStateChange((ev,s)=>{if(s)session=s;if(ev==='SIGNED_OUT'&&ready)logout();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassSheet,300)});
-  }
-  if(c&&c.uid&&(!session||session.user.id===c.uid)){
+  if(window.supabase&&!SB_URL.startsWith('__'))sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'cpl-auth'}});
+  // o que está guardado no telemóvel aparece logo; o login confirma-se a seguir (pode precisar da internet)
+  if(c&&c.uid){
     S.uid=c.uid;S.email=c.email||'';S.members=c.members||[];S.locs=cleanLocs(lget('locs'));
     for(const r of c.items||[]){const it=clean(r);if(it)S.items.set(it.id,it)}
     for(const id of c.syn||[])SYN[id]=1;
     BASE=lget('base')||{};
     ready=true;document.body.classList.remove('out');route();
   }
+  if(sb){
+    try{const{data}=await sb.auth.getSession();session=data.session}catch(e){}
+    sb.auth.onAuthStateChange((ev,s)=>{if(s)session=s;if(ev==='SIGNED_OUT'&&ready)logout();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassSheet,300)});
+  }
+  // outra pessoa entrou neste telemóvel: não mostrar os dados guardados da anterior
+  if(ready&&session&&session.user.id!==c.uid){['cache','base','ob','bbon'].forEach(k=>{try{localStorage.removeItem(LS+k)}catch(e){}});location.reload();return}
   if(!sb){if(!ready)showLogin('Sem ligação à internet.');return}
   if(!session)return showLogin();
   S.uid=session.user.id;S.email=session.user.email||'';document.body.classList.remove('out');
@@ -1266,7 +1270,7 @@ function route(){
 addEventListener('hashchange',route);
 function render(keepSheet){
   if(!ready)return;
-  {const on=bbOn();$('#tabBebe').hidden=!on;document.querySelector('nav.tabs').classList.toggle('six',on)}
+  {const on=bbOn();$('#tabBebe').hidden=!on;document.querySelector('nav.tabs').classList.toggle('six',on);try{if(localStorage.getItem('cpl.bbon')!==(on?'1':'0'))localStorage.setItem('cpl.bbon',on?'1':'0')}catch(e){}}
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+S.view));
   const v=S.view;
   $('#ttl').textContent=syncState==='semcasa'?'Couple':v==='hoje'?'Olá, '+(meM().name||''):v==='bebe'&&BB()?BB().title:VIEWS[v];
