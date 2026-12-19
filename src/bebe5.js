@@ -23,12 +23,12 @@ function bbNight(){const o=lget('bbnight');if(o&&o.until>Date.now())return o.v==
 function bbNightToggle(){const on=!bbNight(),b=new Date();b.setMinutes(0,0,0);do{b.setHours(b.getHours()+1)}while(b.getHours()!==7&&b.getHours()!==21);lset('bbnight',{v:on?'on':'off',until:+b});render();toast(on?'Modo noite ligado':'Modo noite desligado')}
 // barra de registo fixa e modo noite: fora do #main, para não mexerem com a animação das vistas
 function bbChrome(){const show=S.view==='bebe'&&bbOn()&&!bbPre(),root=document.documentElement;
-  root.classList.toggle('bbn',show&&bbNight());const old=document.getElementById('bbbar');if(old)old.remove();if(!show)bbDialClose()}
+  root.classList.toggle('bbn',show&&bbNight());root.classList.toggle('bbv',show);const old=document.getElementById('bbbar');if(old)old.remove();if(!show)bbDialClose()}
 // botão + do Bebé: abre as ações por cima dele, com a Mama mais perto do polegar
 function bbDialClose(){const d=document.getElementById('bbdial');if(d)d.remove();const f=$('#fab');if(f)f.classList.remove('open')}
 function bbDial(){if(document.getElementById('bbdial'))return bbDialClose();const rf=bbRunning('feed'),rs=bbRunning('sleep'),nx=bbNextSide(),d=document.createElement('div');d.id='bbdial';
-  const I=(act,ic,l,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span class="l"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><span class="i">${ic}</span></button>`;
-  d.innerHTML=`<div class="bg" data-act="bbdialx"></div><div class="its" role="menu" aria-label="Registar">${I('bbsh-outros','＋','Outros','temperatura, medicamento…','xh')}${I('bbsh-sono','🌙',rs?'Acordou':'Sono',rs?'a dormir desde as '+hm(ms(rs.at)):'','xs')}${I('bbsh-dia','🧷','Fralda','xixi, cocó ou os dois','xd')}${I('bbsh-bib','🍼','Biberão','','xf')}${I('bbsh-mama','🤱',rf?'Mamada a decorrer':'Mama',rf?'ver o cartão':nx?'começar pela '+SIDE[nx].toLowerCase():'','xf')}</div>`;
+  const I=(act,ic,l,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span class="l"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><span class="i">${bbG(ic,22)}</span></button>`;
+  d.innerHTML=`<div class="bg" data-act="bbdialx"></div><div class="its" role="menu" aria-label="Registar">${I('bbsh-outros','mais','Outros','temperatura, medicamento…','xh')}${I('bbsh-sono',rs?'sol':'sono',rs?'Acordou':'Sono',rs?'a dormir desde as '+hm(ms(rs.at)):'','xs')}${I('bbsh-dia','fralda','Fralda','xixi, cocó ou os dois','xd')}${I('bbsh-bib','bib','Biberão','','xf')}${I('bbsh-mama','mama',rf?'Mamada a decorrer':'Mama',rf?'ver o cartão':nx?'começar pela '+SIDE[nx].toLowerCase():'','xf')}</div>`;
   document.body.appendChild(d);const f=$('#fab');if(f)f.classList.add('open')}
 document.addEventListener('click',e=>{if(e.target.closest('#bbdial'))setTimeout(bbDialClose,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')bbDialClose()});
@@ -37,7 +37,7 @@ function bbWReset(){S.bbW={off:0,custom:false}}
 function bbWhen(){const w=S.bbW||{};if(w.custom){const d=$('#bbwd'),t=$('#bbwt');if(d&&t&&d.value&&t.value)return fromYmd(d.value,t.value);return w.at||Date.now()}return Date.now()-(w.off||0)*MIN}
 function bbWNote(){const t=bbWhen(),r=relDay(t);return 'Fica registado '+(r==='Hoje'?'às ':r.toLowerCase()+' às ')+hm(t)+(t>Date.now()+MIN?' · não pode ser no futuro':'')}
 function bbWhenHTML(q){const w=S.bbW||{off:0},t=bbWhen();
-  return `<div class="bbwq">${q}</div><div class="bbwc">${[['Agora',0],['há 5 min',5],['há 15 min',15],['há 30 min',30]].map(([l,v])=>`<button data-act="bbw" data-v="${v}" aria-pressed="${!w.custom&&w.off===v}">${l}</button>`).join('')}<button data-act="bbw" data-v="-1" aria-pressed="${!!w.custom}">Outra hora</button></div>
+  return `<label class="f">${q}</label><div class="chips">${[['Agora',0],['há 5 min',5],['há 15 min',15],['há 30 min',30]].map(([l,v])=>`<button class="chip" data-act="bbw" data-v="${v}" aria-pressed="${!w.custom&&w.off===v}">${l}</button>`).join('')}<button class="chip" data-act="bbw" data-v="-1" aria-pressed="${!!w.custom}">${bbI('clock')}Outra hora</button></div>
   <div class="bbwx" id="bbwx"${w.custom?'':' hidden'}><input type="time" id="bbwt" value="${hm(t)}" aria-label="Hora"><input type="date" id="bbwd" value="${ymd(t)}" aria-label="Dia"></div><div class="bbwn" id="bbwn">${esc(bbWNote())}</div>`}
 const bbWOk=()=>{if(bbWhen()>Date.now()+MIN){toast('A hora não pode ser no futuro');return false}return true};
 document.addEventListener('input',e=>{if(e.target.id==='bbwt'||e.target.id==='bbwd'){const n=$('#bbwn');if(n)n.textContent=bbWNote()}});
@@ -60,10 +60,10 @@ function bbSaveFeita(){if(!bbWOk())return;const M=S.bbM,a=bbWhen(),tm=M.e+M.d;if
   closeSheet(true);S.bbM=null;render();
   toast('Mamada das '+hm(a)+' registada'+(its.length>1?' · biberão de '+M.cup+' ml':''),()=>{its.forEach(it=>{S.items.delete(it.id);OB[it.id]={op:'del',g:++G}});persist();flushSoon();bbFeedNotifySync();render()})}
 function bbShDia(){const F=S.bbF||(S.bbF={d:null,cor:null,tex:null});
-  sheet(shHead('Fralda')+`<div class="bbk3">${[['xixi','Xixi'],['coco','Cocó'],['ambos','Os dois']].map(([k,l])=>`<button data-act="bbfk" data-k="${k}" aria-pressed="${F.d===k}">${l}</button>`).join('')}</div>
-  <div id="bbfc"${F.d&&F.d!=='xixi'?'':' hidden'}><div class="bbwq">Cor (opcional)</div><div class="bbcor">${BBCOR.map(([k,l,c])=>`<button data-act="bbfcor" data-k="${k}" aria-pressed="${F.cor===k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
-  <div class="bbwq">Textura (opcional)</div><div class="seg bbseg">${BBTEX.map(([k,l])=>`<button data-act="bbftex" data-k="${k}" aria-pressed="${F.tex===k}">${l}</button>`).join('')}</div></div>
-  ${bbWhenHTML('Quando?')}<div class="actions"><button class="btn" data-act="bbfsave" data-ph="1" id="bbfph"${F.d&&F.d!=='xixi'?'':' hidden'}>📷 Com foto</button><button class="btn y" data-act="bbfsave" style="flex:1">Registar fralda</button></div>`)}
+  sheet(shHead('Fralda')+`<div class="bbk3">${[['xixi','Xixi','xixi'],['coco','Cocó','coco'],['ambos','Os dois','fralda']].map(([k,l,ic])=>`<button class="k-${k}" data-act="bbfk" data-k="${k}" aria-pressed="${F.d===k}">${bbG(ic,22)}<span>${l}</span></button>`).join('')}</div>
+  <div id="bbfc"${F.d&&F.d!=='xixi'?'':' hidden'}><label class="f">Cor (opcional)</label><div class="bbcor">${BBCOR.map(([k,l,c])=>`<button data-act="bbfcor" data-k="${k}" aria-pressed="${F.cor===k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+  <label class="f">Textura (opcional)</label><div class="seg bbseg">${BBTEX.map(([k,l])=>`<button data-act="bbftex" data-k="${k}" aria-pressed="${F.tex===k}">${l}</button>`).join('')}</div></div>
+  ${bbWhenHTML('Quando?')}<div class="actions"><button class="btn" data-act="bbfsave" data-ph="1" id="bbfph"${F.d&&F.d!=='xixi'?'':' hidden'}>${bbG('foto',18)} Com foto</button><button class="btn y" data-act="bbfsave" style="flex:1">Registar fralda</button></div>`)}
 function bbSaveDia(photo){const F=S.bbF||{};if(!F.d)return toast('Escolhe xixi, cocó ou os dois');if(!bbWOk())return;const at=bbWhen();
   const ex={t:'diaper',d:F.d};if(F.d!=='xixi'){if(F.cor)ex.cor=F.cor;if(F.tex)ex.tex=F.tex}
   const it=bbLog(ex,'Fralda',at),a=bbStockCheck(true);closeSheet(true);S.bbF=null;bbUndoNew(it,DIAP[F.d][1]+' às '+hm(at)+bbShopTxt(a));
@@ -83,8 +83,8 @@ function bbShSono(){const rs=bbRunning('sleep'),ls=bbLast('sleep');
 function bbSaveSono(){if(!bbWOk())return;const at=bbWhen(),rs=bbRunning('sleep');closeSheet(true);
   if(rs){if(at<=ms(rs.at))return toast('Acordou antes de adormecer? Confirma a hora.');const n=bbStop('sleep',at);render();if(n)toast('Dormiu '+bbDur(ms(n.end_at)-ms(n.at)));return}
   const it=bbLog({t:'sleep'},'Sono',at);bbUndoNew(it,'A dormir desde as '+hm(at))}
-function bbShOutros(){const T=(act,ic,l)=>`<button data-act="${act}"><span>${ic}</span><b>${l}</b></button>`;
-  sheet(shHead('Outros registos')+`<div class="bbout">${T('bbtemp',bbSvg('temp'),'Temperatura')}${T('bbmedx',bbSvg('med'),'Medicamento')}${T('bbpumpx',bbSvg('pump'),'Extração')}${T('bbdnew','📝','Nota ou foto')}${T('bbsndx','🎵','Sons calmantes')}${T('bbrepx','📄','Relatório PDF')}</div>`)}
+function bbShOutros(){const T=(act,ic,tone,l)=>`<button data-act="${act}">${bbTl(ic,tone,17)}${l}</button>`;
+  sheet(shHead('Outros registos')+`<div class="pick4 bbpick3">${T('bbtemp','temp','sh','Temperatura')}${T('bbmedx','med','sh','Medicamento')}${T('bbpumpx','pump','bb','Extração')}${T('bbdnew','nota','re','Nota ou foto')}${T('bbsndx','som','sl','Sons')}${T('bbrepx','pdf','ta','Relatório')}</div>`)}
 
 /* --- mamada a decorrer (com pausa e copo coletor) --- */
 const bbPaused=x=>{const p=(x.extra&&x.extra.pz)||[];return !!(p.length&&!p[p.length-1].b)};
@@ -109,14 +109,14 @@ function bbStatus(){const pl=bbFeedPlan(),now=Date.now(),e=(BB().extra)||{},nx=b
   let h='<div class="bbsc">';
   if(!pl)h+=`<div class="bbsct"><b>Ainda sem mamadas</b><small>Usa a barra em baixo para registar a primeira.</small></div>`;
   else{const a=ms(pl.lf.at),R=44,C=2*Math.PI*R,left=pl.next?pl.next-now:null,late=left!=null&&left<0,frac=pl.iv?Math.max(0,Math.min(1,(now-a)/pl.iv)):0;
-    h+=`<div class="bbscr"><div class="bbrg2${late?' late':''}"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="${R}" class="bg"/>${pl.iv?`<circle cx="52" cy="52" r="${R}" class="fg" data-cd0="${a}" data-cd1="${pl.next}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 52 52)"/>`:''}</svg>
+    h+=`<div class="bbscr"><div class="bbrg2${late?' bblate':''}"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="${R}" class="bg"/>${pl.iv?`<circle cx="52" cy="52" r="${R}" class="fg" data-cd0="${a}" data-cd1="${pl.next}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 52 52)"/>`:''}</svg>
       <div>${pl.iv?`<b data-cd="${pl.next}">${late?'+'+bbHM(-left):bbHM(left)}</b><small>${late?'atrasada':'em falta'}</small>`:`<b data-agohm="${a}">${bbHM(now-a)}</b><small>desde a última</small>`}</div></div>
       <div class="bbsct"><small>Próxima mamada</small>${pl.next?`<b class="bbbg">≈ ${hm(pl.next)}</b>`:'<b>Sem intervalo</b>'}<small>Última às ${hm(a)} · ${pl.lf.extra.how==='bib'?'biberão '+(pl.lf.extra.ml||'')+' ml':bbTxt(pl.lf).replace('Mama · ','')}</small>
       <div class="bbscb">${nx?`<span class="bbchip">Começar pela ${SIDE[nx].toLowerCase()}</span>`:''}<button class="bbib" data-act="bbfi" aria-label="Intervalo entre mamadas: ${pl.auto?'média':bbHM(pl.iv||0)}">${bbI('clock')}</button><button class="bbib${e.fnot?' on':''}" data-act="bbfnot" aria-pressed="${!!e.fnot}" aria-label="Avisar os dois na hora da mamada">${bbI('bell')}</button></div></div></div>`}
   // sono
   if(rs)h+=`<div class="bbscl"><div><span>A dormir há <b data-agohm="${ms(rs.at)}">${bbHM(now-ms(rs.at))}</b></span><small>desde as ${hm(ms(rs.at))}</small></div><div class="bbnb"><i style="width:100%"></i></div></div>`;
   else if(ls&&ls.end_at&&now-ms(ls.end_at)<8*3600000){const aw=now-ms(ls.end_at),w=bbWakeMed();
-    h+=`<div class="bbscl"><div><span>${bbSexA()} há <b data-agohm="${ms(ls.end_at)}">${bbHM(aw)}</b></span><small>${w.m?(w.m-aw>0?'soneca em ~'+bbDur(w.m-aw):'já costuma dormir'):'previsão após mais sonos'}</small></div>${w.m?`<div class="bbnb"><i style="width:${Math.round(Math.min(1,aw/w.m)*100)}%"></i></div>`:''}</div>`}
+    h+=`<div class="bbscl"><div><span>${bbSexA()} há <b data-agohm="${ms(ls.end_at)}">${bbHM(aw)}</b></span><small>${w.m?(w.m-aw>0?'soneca em ~'+bbDur(w.m-aw):'já costuma dormir'):'previsão após mais sonos'}</small></div>${w.m?`<div class="bbnb"><i style="width:${Math.round(Math.max(0,Math.min(1,aw/w.m))*100)}%"></i></div>`:''}</div>`}
   return h+'</div>'}
 function bbStrip(){const now=Date.now(),W0=now-12*3600000,P=t=>Math.max(0,Math.min(100,(t-W0)/(12*36000))).toFixed(2),L=BL().filter(x=>BBLOG.has(bbt(x)));
   const fe=L.filter(x=>bbIsFeed(x)&&(x.end_at?ms(x.end_at):x.extra.how==='bib'?ms(x.at)+6*MIN:now)>W0),sl=L.filter(x=>bbt(x)==='sleep'&&(x.end_at?ms(x.end_at):now)>W0),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>W0);
@@ -136,19 +136,19 @@ function bbRow2(x,last){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.
   else if(t==='temp'&&e.c>=38)sub='febre';
   if(x.notes)sub=[sub,x.notes].filter(Boolean).join(' · ');
   const ttl=t==='feed'&&e.how==='bib'?'Biberão · '+(e.ml||'')+' ml':t==='sleep'?'Sono':bbTxt(x).replace(/ · (leite materno|fórmula)$/,'');
-  return `<button class="bbr2" data-act="bbedit" data-id="${esc(x.id)}"><span class="tm">${hm(a)}</span><span class="ic2 k-${t==='feed'?'feed':t}">${bbSvg(t==='feed'&&e.how==='bib'?'bib':BBTI[t]||'mais',18)}</span><span class="tx"><b>${esc(ttl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${m?avH(m,22):''}</button>`}
+  return `<button class="bbr2" data-act="bbedit" data-id="${esc(x.id)}"><span class="bbtm">${hm(a)}</span><span class="ic2 k-${t==='feed'?'feed':t}">${bbSvg(t==='feed'&&e.how==='bib'?'bib':BBTI[t]||'mais',18)}</span><span class="tx"><b>${esc(ttl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${m?avH(m,22):''}</button>`}
 function vBbAgora(p){const rf=bbRunning('feed'),night=bbNight();let h=bbSndBar()+bbDiaWarn();
   h+=rf?bbLive(rf):bbStatus();
   let al='',am='';
-  for(const s of ((p.extra&&p.extra.stock)||[])){const i=bbStockInfo(s);if(!i.low)continue;const inl=findShop(s.t,null,true);al+=`<div class="bbal"><span>📦</span><span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
-  for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.when)am+=`<button class="bbal" data-act="bbmedx"><span>💊</span><span class="t"><b>${esc(m.n)}</b><small>Última às ${hm(ms(i.last.at))} · próxima a partir das ${hm(i.when)}</small></span>${bbI('chevr')}</button>`}
-  for(const u of bbUpcoming().slice(0,2))al+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='📄'?'papeis':'saude'}"><span>${u.ic}</span><span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
+  for(const s of ((p.extra&&p.extra.stock)||[])){const i=bbStockInfo(s);if(!i.low)continue;const inl=findShop(s.t,null,true);al+=`<div class="bbal">${bbTl('stock','re')}<span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
+  for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.when)am+=`<button class="bbal" data-act="bbmedx">${bbTl('med','sh')}<span class="t"><b>${esc(m.n)}</b><small>Última às ${hm(ms(i.last.at))} · próxima a partir das ${hm(i.when)}</small></span>${bbI('chevr')}</button>`}
+  for(const u of bbUpcoming().slice(0,2))al+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='doc'?'papeis':'saude'}">${bbTl(u.ic,u.ic==='doc'?'ta':'sh')}<span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
   if(night)return h+am+`<p class="note bbnn">Modo noite: escuro e só o essencial. Liga-se sozinho das 21h às 7h.</p><div class="bbpad"></div>`;
   h+=bbStrip();
   const rec=BL().filter(x=>BBLOG.has(bbt(x))&&ms(x.at)>Date.now()-DAY).slice(0,20);
   h+=rec.length?`<div class="bbrec bblist">${bbGroupsHTML(rec,3)}<button class="link" data-act="bbtab" data-k="dia">Ver tudo no Dia</button></div>`:'';
   h+=am+al;
-  {const R=bbReserve();if(R.tot)h+=`<button class="bbal" data-act="bbpumpx"><span>🫙</span><span class="t"><b>Reserva de leite: ${R.tot} ml</b><small>${[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</small></span>${bbI('chevr')}</button>`}
+  {const R=bbReserve();if(R.tot)h+=`<button class="bbal" data-act="bbpumpx">${bbTl('pump','bb')}<span class="t"><b>Reserva de leite: ${R.tot} ml</b><small>${[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</small></span>${bbI('chevr')}</button>`}
   return h+'<div class="bbpad"></div>'}
 
 /* --- Dia --- */
@@ -161,7 +161,7 @@ function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY
   const canPrev=b==null||d0>b;
   let h=`<div class="bbdn"><button class="bbib" data-act="bbday" data-v="1"${canPrev?'':' disabled'} aria-label="Dia anterior">‹</button><b>${off===0?'Hoje':off===1?'Ontem':cap(DS[new Date(d0).getDay()])} · ${esc(bbDay(d0))}</b><button class="bbib" data-act="bbday" data-v="-1"${off?'':' disabled'} aria-label="Dia seguinte">›</button></div>
   <div class="bbtot"><div><small>Mamadas</small><b class="c-fe">${feD.length}</b><span>${feD.filter(x=>x.extra.how==='mama').length} ao peito${ml?' · '+ml+' ml biberão':''}</span></div><div><small>Sono</small><b class="c-sl">${bbDur(slT)}</b><span>${sl.length} ${sl.length===1?'sono':'sonos'}${slL?' · maior '+bbDur(slL):''}</span></div>
-  <div><small>💧 Xixi</small><b class="c-di">${diD.filter(x=>x.extra.d!=='coco').length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>💩 Cocó</small><b class="c-co">${diD.filter(x=>x.extra.d!=='xixi').length}</b><span>${(()=>{const c=diD.find(x=>x.extra.d!=='xixi');return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
+  <div><small>${bbG('xixi',13)}Xixi</small><b class="c-di">${diD.filter(x=>x.extra.d!=='coco').length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>${bbG('coco',13)}Cocó</small><b class="c-co">${diD.filter(x=>x.extra.d!=='xixi').length}</b><span>${(()=>{const c=diD.find(x=>x.extra.d!=='xixi');return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
   <div class="seg bbseg bbdv"><button data-act="bbdv" data-k="lista" aria-pressed="${S.bbDv!=='graf'}">Lista</button><button data-act="bbdv" data-k="graf" aria-pressed="${S.bbDv==='graf'}">Gráfico</button></div>`;
   if(S.bbDv!=='graf'){h+=L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;return h+'<div class="bbpad"></div>'}
   h+=bbDayChart(L,d0,off);
@@ -187,10 +187,11 @@ function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=
   return h+'<div class="bbpad"></div>'}
 
 /* --- Mais --- */
-function vBbMais(){const T=(act,k,l,s,ic)=>`<button data-act="${act}"${k?` data-k="${k}"`:''}><span>${ic}</span><b>${l}</b><small>${s}</small></button>`;
-  return `<div class="bbmore">${T('bbtab','saude','Saúde','Vacinas, consultas, crescimento','🩺')}${T('bbtab','diario','Diário','Marcos, foto do mês, notas','📔')}${T('bbtab','papeis','Papéis','Registo, licenças, abono','📄')}
-  ${T('bbstock','','Stock','Fraldas e leite','📦')}${T('bbpumpx','','Extração e reserva','Leite tirado e guardado','🫙')}${T('bbmedx','','Medicamentos','Doses e intervalos','💊')}
-  ${T('bbsndx','','Sons calmantes','Ruído branco, chuva…','🎵')}${T('bbrepx','','Relatório PDF','Resumo para o médico','🧾')}${T('bbwid','','Widgets do iPhone','Ecrã bloqueado e Atalhos','📱')}${T('bbprof','','Perfil','Nome, nascimento','✏️')}</div><div class="bbpad"></div>`}
+function vBbMais(){const R=(act,k,ic,tone,l,sub)=>`<button class="arow" data-act="${act}"${k?` data-k="${k}"`:''}>${bbTl(ic,tone)}<span class="atx"><b>${l}</b><small>${sub}</small></span><span class="av2">${bbI('chevr')}</span></button>`,G=(t,rows)=>`<div class="agl">${t}</div><div class="acd">${rows}</div>`;
+  return G('Acompanhamento',R('bbtab','saude','saude','sh','Saúde','Vacinas, consultas e crescimento')+R('bbtab','diario','diario','re','Diário','Marcos, foto do mês e notas')+R('bbtab','papeis','doc','ta','Papéis','Registo, licenças e abono'))
+   +G('Em casa',R('bbmedx','','med','sh','Medicamentos','Doses e intervalos')+R('bbstock','','stock','re','Stock','Fraldas e leite')+R('bbpumpx','','pump','bb','Extração e reserva','Leite tirado e guardado'))
+   +G('Ferramentas',R('bbsndx','','som','sl','Sons calmantes','Ruído branco, chuva e outros')+R('bbrepx','','pdf','ta','Relatório PDF','Resumo para o médico')+R('bbwid','','tel','ev','Widgets do iPhone','Ecrã bloqueado e Atalhos'))
+   +G(esc(BB().title),R('bbprof','','editar','bb','Perfil','Nome, nascimento e separador'))+'<div class="bbpad"></div>'}
 
 /* --- cliques --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;if(!a.startsWith('bb'))return;
@@ -213,7 +214,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbmcb':S.bbM.cupBib=!S.bbM.cupBib;return b.setAttribute('aria-pressed',S.bbM.cupBib);
     case 'bbm2save':return bbSaveFeita();
     case 'bbfk':{S.bbF.d=d.k;press();const c=$('#bbfc'),p=$('#bbfph');if(c)c.hidden=d.k==='xixi';if(p)p.hidden=d.k==='xixi';return}
-    case 'bbfcor':S.bbF.cor=S.bbF.cor===d.k?null:d.k;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.bbF.cor));if(bbCorAlert(S.bbF.cor))toast('⚠️ '+BBSNS);return;
+    case 'bbfcor':S.bbF.cor=S.bbF.cor===d.k?null:d.k;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.bbF.cor));if(bbCorAlert(S.bbF.cor))toast(BBSNS);return;
     case 'bbftex':S.bbF.tex=S.bbF.tex===d.k?null:d.k;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.bbF.tex));return;
     case 'bbfsave':return bbSaveDia(!!d.ph);
     case 'bbblk':S.bbB.lk=d.k;return press();
@@ -297,9 +298,9 @@ function bbFeedEdit(id){const x=S.items.get(id);if(!x)return;const e=x.extra||{}
   S.bbFe={id,run,rows:bbAdjRows(x).map(r=>({...r,t:Math.round(r.d/MIN),ch:false})),dirty:false,cup:e.cup||0,cupBib:!!cb,cbId:cb&&cb.id};
   const F=S.bbFe,a=ms(x.at);
   sheet(shHead(run?'Mamada a decorrer':'Mamada')+`<div class="row2" style="margin-top:6px"><div><label class="f" for="bbfd">Começou no dia</label><input id="bbfd" type="date" value="${ymd(a)}"></div><div><label class="f" for="bbft">Às</label><input id="bbft" type="time" value="${hm(a)}"></div></div>
-  <div class="bbwq">Lados, pela ordem</div><div id="bbfrows"></div>
+  <label class="f">Lados, pela ordem</label><div id="bbfrows"></div>
   <div class="bbwn" id="bbfn"></div>
-  <div class="bbwq">Copo coletor</div><div class="bbstp"><span>Leite no copo</span><div><button data-act="bbfcup" data-v="-5" aria-label="Menos 5 ml">−</button><b id="bbfcupv">${F.cup} ml</b><button data-act="bbfcup" data-v="5" aria-label="Mais 5 ml">+</button></div></div>
+  <label class="f">Copo coletor</label><div class="bbstp"><span>Leite no copo</span><div><button data-act="bbfcup" data-v="-5" aria-label="Menos 5 ml">−</button><b id="bbfcupv">${F.cup} ml</b><button data-act="bbfcup" data-v="5" aria-label="Mais 5 ml">+</button></div></div>
   ${run?'':`<button class="bbtog" id="bbfcb" data-act="bbfcb" aria-pressed="${F.cupBib}"${F.cup?'':' hidden'}>Dado no biberão</button>`}
   <label class="f" for="bbfnt">Notas</label><input id="bbfnt" value="${esc(x.notes||'')}" maxlength="200" placeholder="Opcional">
   <p class="note" style="margin-top:10px">Registado por ${esc(nm(x.created_by))}.</p><p class="err" id="bbferr" role="alert"></p>
@@ -308,7 +309,7 @@ function bbFeedEdit(id){const x=S.items.get(id);if(!x)return;const e=x.extra||{}
 function bbFeRows(){const F=S.bbFe,el=$('#bbfrows');if(!F||!el)return;
   el.innerHTML=F.rows.map((r,i)=>`<div class="bbfr"><div class="seg bbseg"><button data-act="bbfes" data-i="${i}" data-k="E" aria-pressed="${r.s==='E'}">Esq.</button><button data-act="bbfes" data-i="${i}" data-k="D" aria-pressed="${r.s==='D'}">Dir.</button></div>
     <div class="bbfm"><button data-act="bbfem" data-i="${i}" data-v="-1" aria-label="Menos 1 minuto">−</button><label class="bbadjv"><input id="bbfm${i}" type="number" inputmode="numeric" min="0" max="240" value="${r.t}" data-i="${i}" aria-label="Minutos">min</label><button data-act="bbfem" data-i="${i}" data-v="1" aria-label="Mais 1 minuto">+</button></div>
-    ${r.live?'<small class="bbadjl">a decorrer</small>':F.rows.length>1?`<button class="bbfx" data-act="bbfdel" data-i="${i}" aria-label="Tirar este lado">✕</button>`:'<span></span>'}</div>`).join('')+
+    ${r.live?'<small class="bbadjl">a decorrer</small>':F.rows.length>1?`<button class="bbfx" data-act="bbfdel" data-i="${i}" aria-label="Tirar este lado">${bbI('x')}</button>`:'<span></span>'}</div>`).join('')+
     (!F.run&&F.rows.length<4?`<button class="link bbfadd" data-act="bbfadd">+ Juntar ${F.rows.length===1?'o outro lado':'mais um lado'}</button>`:'')}
 const bbFeDur=r=>r.ch?r.t*MIN:r.d;
 function bbFeStart(){const d=$('#bbfd'),t=$('#bbft'),x=S.items.get(S.bbFe.id);return d&&t&&d.value&&t.value?fromYmd(d.value,t.value):ms(x.at)}
@@ -363,19 +364,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 function bbAdjSheet(id){return bbFeedEdit(id)}
 
 /* ---------- linhas da lista: mamadas, fraldas e o resto ---------- */
-const BBDE={xixi:['💧','Xixi'],coco:['💩','Cocó'],ambos:['💧💩','Xixi e cocó']};
+const BBDE={xixi:['xixi','Xixi'],coco:['coco','Cocó'],ambos:['fralda','Xixi e cocó']};
 function bbRow3(x){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.end_at):null,m=mem(x.created_by),now=Date.now();let ic,cls,ttl,sub='',tm2='';
-  if(t==='feed'&&e.how==='mama'){const d=bbSegDur(x),s=e.seg||[],cb=b?bbCupOf(x):null;cls='feed';ic='<span class="bbemo">🤱</span>';
+  if(t==='feed'&&e.how==='mama'){const d=bbSegDur(x),s=e.seg||[],cb=b?bbCupOf(x):null;cls='feed';ic=bbG('mama',18);
     ttl=b?'Mamada · '+bbDur(d.E+d.D):'Mamada · a decorrer';if(b)tm2=hm(b);
     const per=s.map((y,i)=>{const p=i+1<s.length?ms(s[i+1].a):(b||now);let v=p-ms(y.a);for(const q of e.pz||[])v-=Math.max(0,Math.min(p,q.b?ms(q.b):(b||now))-Math.max(ms(y.a),ms(q.a)));return [y.s,Math.max(0,v)]});
     sub=`<span class="bbsides">${per.map(([sd,v])=>`<i class="sd${sd}">${sd==='E'?'Esq.':'Dir.'} ${Math.round(v/MIN)}′</i>`).join('<em>→</em>')}</span>`+(e.cup?`<small>copo ${e.cup} ml${cb?' · dado no biberão':''}</small>`:'')}
-  else if(t==='feed'){cls='feed';ic='<span class="bbemo">🍼</span>';ttl='Biberão · '+(e.ml||'?')+' ml';sub=`<small>${e.src==='copo'?'leite do copo coletor':e.res?'leite da reserva':e.lk==='mat'?'leite materno':'fórmula'}</small>`}
-  else if(t==='diaper'){const k=BBDE[e.d]||BBDE.xixi;cls='diaper '+(e.d||'xixi');ic=`<span class="bbemo">${k[0]}</span>`;ttl=k[1];const c=e.cor&&BBCOR.find(z=>z[0]===e.cor);
-    sub=c||e.tex||(e.ph||[]).length?`<small>${c?`<i class="bbdot" style="background:${c[2]}"></i>${esc(c[1])}`:''}${e.tex?(c?' · ':'')+esc((BBTEX.find(z=>z[0]===e.tex)||[0,e.tex])[1]):''}${(e.ph||[]).length?' · 📷':''}</small>`:''}
-  else if(t==='sleep'){cls='sleep';ic='<span class="bbemo">😴</span>';ttl=b?'Sono · '+bbDur(b-a):'A dormir';if(b)tm2=hm(b)}
-  else{cls=t;ic=`<span class="bbemo">${{temp:'🌡️',med:'💊',pump:'🫙'}[t]||'📝'}</span>`;ttl=bbTxt(x)}
+  else if(t==='feed'){cls='feed';ic=bbG('bib',18);ttl='Biberão · '+(e.ml||'?')+' ml';sub=`<small>${e.src==='copo'?'leite do copo coletor':e.res?'leite da reserva':e.lk==='mat'?'leite materno':'fórmula'}</small>`}
+  else if(t==='diaper'){const k=BBDE[e.d]||BBDE.xixi;cls='diaper '+(e.d||'xixi');ic=bbG(k[0],18);ttl=k[1];const c=e.cor&&BBCOR.find(z=>z[0]===e.cor);
+    sub=c||e.tex||(e.ph||[]).length?`<small>${c?`<i class="bbdot" style="background:${c[2]}"></i>${esc(c[1])}`:''}${e.tex?(c?' · ':'')+esc((BBTEX.find(z=>z[0]===e.tex)||[0,e.tex])[1]):''}${(e.ph||[]).length?' · com foto':''}</small>`:''}
+  else if(t==='sleep'){cls='sleep';ic=bbG('sono',18);ttl=b?'Sono · '+bbDur(b-a):'A dormir';if(b)tm2=hm(b)}
+  else{cls=t;ic=bbG({temp:'temp',med:'med',pump:'pump'}[t]||'nota',18);ttl=bbTxt(x)}
   if(x.notes)sub+=`<small>${esc(x.notes)}</small>`;
-  return `<button class="bbr3" data-act="bbedit" data-id="${esc(x.id)}"><span class="tm"><b>${hm(a)}</b>${tm2?`<small>${tm2}</small>`:''}</span><span class="ic2 k-${cls}">${ic}</span><span class="tx"><b>${esc(ttl)}</b>${sub}</span>${m?avH(m,22):''}</button>`}
+  return `<button class="bbr3" data-act="bbedit" data-id="${esc(x.id)}"><span class="bbtm"><b>${hm(a)}</b>${tm2?`<small>${tm2}</small>`:''}</span><span class="ic2 k-${cls}">${ic}</span><span class="tx"><b>${esc(ttl)}</b>${sub}</span>${m?avH(m,22):''}</button>`}
 // agrupa por mamada: fraldas, temperatura e medicamentos até 1 hora antes ou depois de uma mamada ficam no cartão dela
 const BBJOIN=new Set(['diaper','temp','med']);
 function bbGroups(L){const now=Date.now(),fe=L.filter(bbIsFeed),span=f=>[ms(f.at),f.end_at?ms(f.end_at):f.extra.how==='bib'?ms(f.at)+10*MIN:now],G=fe.map(f=>({f,t:ms(f.at),sub:[]})),out=[...G];
@@ -384,9 +385,9 @@ function bbGroups(L){const now=Date.now(),fe=L.filter(bbIsFeed),span=f=>[ms(f.at
     out.push({x,t:a})}
   out.forEach(g=>g.sub&&g.sub.sort((p,q)=>ms(p.at)-ms(q.at)));return out.sort((p,q)=>q.t-p.t)}
 function bbSubRow(x){const e=x.extra||{},t=bbt(x);let ic,l,s='';
-  if(t==='diaper'){const k=BBDE[e.d]||BBDE.xixi,c=e.cor&&BBCOR.find(z=>z[0]===e.cor);ic=k[0];l=k[1];s=[c?`<i class="bbdot" style="background:${c[2]}"></i>${esc(c[1])}`:'',e.tex?esc((BBTEX.find(z=>z[0]===e.tex)||[0,e.tex])[1]):'',(e.ph||[]).length?'📷':''].filter(Boolean).join(' · ')}
-  else if(t==='temp'){ic='🌡️';l=String(e.c).replace('.',',')+' °C';if(e.c>=38)s='febre'}
-  else{ic='💊';l=e.n||'Medicamento';s=e.dose?esc(e.dose):''}
+  if(t==='diaper'){const k=BBDE[e.d]||BBDE.xixi,c=e.cor&&BBCOR.find(z=>z[0]===e.cor);ic=bbG(k[0],16);l=k[1];s=[c?`<i class="bbdot" style="background:${c[2]}"></i>${esc(c[1])}`:'',e.tex?esc((BBTEX.find(z=>z[0]===e.tex)||[0,e.tex])[1]):'',(e.ph||[]).length?'com foto':''].filter(Boolean).join(' · ')}
+  else if(t==='temp'){ic=bbG('temp',16);l=String(e.c).replace('.',',')+' °C';if(e.c>=38)s='febre'}
+  else{ic=bbG('med',16);l=e.n||'Medicamento';s=e.dose?esc(e.dose):''}
   if(x.notes)s=[s,esc(x.notes)].filter(Boolean).join(' · ');
   return `<button class="bbsub k-${t==='diaper'?'diaper '+(e.d||'xixi'):t}" data-act="bbedit" data-id="${esc(x.id)}"><span class="t">${hm(ms(x.at))}</span><span class="e">${ic}</span><span class="l"><b>${esc(l)}</b>${s?`<small>${s}</small>`:''}</span></button>`}
 function bbGroupsHTML(L,lim){const fe=L.filter(bbIsFeed).sort((p,q)=>ms(p.at)-ms(q.at)),gap={};
@@ -411,11 +412,11 @@ function bbDayChart(L,d0,off){const now=Date.now(),d1=d0+DAY,H12=12*3600000;
     const dot=(x,c)=>`<button class="cd" data-act="bbedit" data-id="${esc(x.id)}" style="left:${f2(P(ms(x.at)))}%" aria-label="${esc(DIAP[x.extra.d][1])} às ${hm(ms(x.at))}"><i style="background:${c}"></i></button>`;
     const xh=di.filter(x=>x.extra.d!=='coco'&&inP(ms(x.at),ms(x.at)+1)).map(x=>dot(x,'var(--xiDot)')).join('');
     const ch=di.filter(x=>x.extra.d!=='xixi'&&inP(ms(x.at),ms(x.at)+1)).map(x=>dot(x,(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2])).join('');
-    const lane=(ic,inner,cls)=>`<div class="bbcl${cls?' '+cls:''}"><span class="li">${ic}</span><div class="lt">${inner}</div></div>`;
+    const lane=(ic,inner,cls)=>`<div class="bbln${cls?' '+cls:''}"><span class="bbli">${ic}</span><div class="bblt">${inner}</div></div>`;
     const fut=!off&&now<a1?`<div class="bbcf" style="left:calc(28px + (100% - 28px) * ${f2(P(now)/100)})"></div><div class="bbcn" style="left:calc(28px + (100% - 28px) * ${f2(P(now)/100)})"><span>${hm(now)}</span></div>`:'';
-    return `<div class="bbcp"><div class="bbcph"><span class="li"></span><div class="lt">${[0,3,6,9,12].map(i=>`<span style="left:${i/12*100}%">${pad((h0+i)%24)}h</span>`).join('')}</div></div>
-      <div class="bbcpb"><div class="bbcg"><span class="li"></span><div class="lt">${Array.from({length:13},(_,i)=>`<i style="left:${f2(i/12*100)}%"${i%3?'':' class="m"'}></i>`).join('')}</div></div>
-      ${lane('🤱',fh)}${lane('😴',sh)}${lane('💧',xh,'bbdl')}${lane('💩',ch,'bbdl')}${fut}</div></div>`};
+    return `<div class="bbcp"><div class="bbcph"><span class="bbli"></span><div class="bblt">${[0,3,6,9,12].map(i=>`<span style="left:${i/12*100}%">${pad((h0+i)%24)}h</span>`).join('')}</div></div>
+      <div class="bbcpb"><div class="bbcg"><span class="bbli"></span><div class="bblt">${Array.from({length:13},(_,i)=>`<i style="left:${f2(i/12*100)}%"${i%3?'':' class="m"'}></i>`).join('')}</div></div>
+      ${lane(bbG('mama',15),fh)}${lane(bbG('sono',15),sh)}${lane(bbG('xixi',15),xh,'bbdl')}${lane(bbG('coco',15),ch,'bbdl')}${fut}</div></div>`};
   // intervalos entre mamadas (a primeira do dia conta desde a última do dia anterior)
   const fs=fe.filter(x=>ms(x.at)>=d0&&ms(x.at)<d1).sort((p,q)=>ms(p.at)-ms(q.at)),iv=[];
   fs.forEach((x,i)=>{const pv=i?fs[i-1]:BL().find(y=>bbIsFeed(y)&&ms(y.at)<ms(x.at));if(pv)iv.push([x,ms(x.at)-ms(pv.at)])});

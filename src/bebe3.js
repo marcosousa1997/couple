@@ -37,9 +37,9 @@ function bbWakeMed(){const s=BL().filter(x=>bbt(x)==='sleep'&&x.end_at&&ms(x.at)
   for(let i=1;i<s.length;i++){const d=ms(s[i].at)-ms(s[i-1].end_at);if(d>=10*MIN&&d<=6*3600000)g.push(d)}return {n:g.length,m:g.length>=3?bbMed(g):null}}
 function bbNap(){if(bbRunning('sleep'))return '';const ls=bbLast('sleep');if(!ls||!ls.end_at)return '';const now=Date.now(),aw=now-ms(ls.end_at);if(aw>8*3600000)return '';
   const w=bbWakeMed(),A=bbFem()?'Acordada':'Acordado';
-  if(!w.m)return `<div class="bbnap"><div class="bbnt"><span>☀️ ${A} há <b data-agohm="${ms(ls.end_at)}">${bbHM(aw)}</b></span><small>Previsão da soneca: faltam ${3-w.n>1?(3-w.n)+' sonos':'1 sono'} registados</small></div></div>`;
+  if(!w.m)return `<div class="bbnap"><div class="bbnt"><span>${A} há <b data-agohm="${ms(ls.end_at)}">${bbHM(aw)}</b></span><small>Previsão da soneca: faltam ${3-w.n>1?(3-w.n)+' sonos':'1 sono'} registados</small></div></div>`;
   const left=w.m-aw,fr=Math.max(0,Math.min(1,aw/w.m));
-  return `<div class="bbnap"><div class="bbnt"><span>☀️ ${A} há <b data-agohm="${ms(ls.end_at)}">${bbHM(aw)}</b></span><small>${left>0?'Soneca prevista em ~'+bbDur(left):'Já passou da vigília habitual ('+bbHM(w.m)+')'}</small></div><div class="bbnb"><i style="width:${Math.round(fr*100)}%"></i></div></div>`}
+  return `<div class="bbnap"><div class="bbnt"><span>${A} há <b data-agohm="${ms(ls.end_at)}">${bbHM(aw)}</b></span><small>${left>0?'Soneca prevista em ~'+bbDur(left):'Já passou da vigília habitual ('+bbHM(w.m)+')'}</small></div><div class="bbnb"><i style="width:${Math.round(fr*100)}%"></i></div></div>`}
 
 /* --- extração de leite e reserva --- */
 const BBST={frig:'Frigorífico',cong:'Congelador',logo:'Usado logo'},BBSD={E:'esq.',D:'dir.',A:'ambas'};
@@ -49,7 +49,7 @@ function bbReserve(){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra
   const L=P.filter(q=>q.left>0),tot=L.reduce((s,q)=>s+q.left,0),by={frig:0,cong:0};L.forEach(q=>by[q.x.extra.st]+=q.left);
   return {tot,by,oldest:L.length?ms(L[0].x.at):null,n:L.length}}
 function bbPumpSheet(){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',R=bbReserve(),last=bbLast('pump');
-  sheet(shHead('🫙 Extração de leite')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:R.by.cong?' · congelador':' · frigorífico'}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</span></div>`:'')+
+  sheet(shHead('Extração de leite')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:R.by.cong?' · congelador':' · frigorífico'}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</span></div>`:'')+
   `<label class="f">Lado</label><div class="seg bbseg">${Object.entries(BBSD).map(([k,l])=>`<button data-act="bbpsd" data-k="${k}" aria-pressed="${sd===k}">${l==='ambas'?'Ambas':l==='esq.'?'Esquerda':'Direita'}</button>`).join('')}</div>
   <label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbpst" data-k="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
   <label class="f">Quantidade (ml)</label><div class="bbml">${[30,60,90,120,150,180].map(v=>`<button class="${last&&last.extra.ml===v?'on':''}" data-act="bbpump" data-v="${v}">${v}</button>`).join('')}</div>
@@ -58,7 +58,7 @@ function bbPumpSheet(){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',R=bb
 function bbPumpLog(v){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',it=bbLog({t:'pump',ml:v,sd,st},'Extração');closeSheet(true);bbUndoNew(it,'Extração de '+v+' ml'+(st==='logo'?'':' · '+BBST[st].toLowerCase()))}
 
 /* --- sons calmantes (gerados na hora, em ciclo, sem ficheiros) --- */
-const BBSN=[['branco','🌫️','Ruído branco'],['rosa','🌸','Ruído rosa'],['castanho','🌊','Ruído castanho'],['chuva','🌧️','Chuva'],['coracao','💗','Batimento'],['shh','🤫','Shhh']];
+const BBSN=[['branco','vento','Ruído branco'],['rosa','ondas','Ruído rosa'],['castanho','grave','Ruído castanho'],['chuva','chuva','Chuva'],['coracao','coracao','Batimento'],['shh','shh','Shhh']];
 let BBA=null,BBAk=null,BBAend=0,BBAt=null;const BBAu={};
 function bbWav(kind,lvl){const sr=22050,secs=kind==='coracao'?12:20,n=sr*secs,x=new Float32Array(n);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,br=0,hp=0,lp=0;
   const pink=w=>{b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;const o=b0+b1+b2+b3+b4+b5+w*.5362;return o*.11};
@@ -85,15 +85,15 @@ function bbPlay(kind){const lvl=+(lget('bbslv')??1),key=kind+lvl;if(!BBAu[key])B
 function bbStopSnd(){clearTimeout(BBAt);if(BBA){const a=BBA;let v=1;const f=setInterval(()=>{v-=.1;try{a.volume=Math.max(0,v)}catch(e){}if(v<=0){clearInterval(f);a.pause();a.volume=1}},120)}BBAk=null;BBAend=0;render(true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BBAk&&BBAend&&Date.now()>BBAend)bbStopSnd()});
 function bbSndSheet(){const lvl=+(lget('bbslv')??1),tm=+(lget('bbstm')??30);
-  sheet(shHead('🎵 Sons calmantes')+`<div class="bbsn">${BBSN.map(([k,ic,l])=>`<button class="${BBAk===k?'on':''}" data-act="bbsnd" data-k="${k}"><span>${ic}</span><b>${l}</b>${BBAk===k?'<small>a tocar</small>':''}</button>`).join('')}</div>
+  sheet(shHead('Sons calmantes')+`<div class="bbsn">${BBSN.map(([k,ic,l])=>`<button class="${BBAk===k?'on':''}" data-act="bbsnd" data-k="${k}"><span>${bbG(ic,22)}</span><b>${l}</b>${BBAk===k?'<small>a tocar</small>':''}</button>`).join('')}</div>
   <label class="f">Volume</label><div class="seg bbseg">${['Baixo','Médio','Alto'].map((l,i)=>`<button data-act="bbslv" data-k="${i}" aria-pressed="${lvl===i}">${l}</button>`).join('')}</div>
   <label class="f">Desligar ao fim de</label><div class="seg bbseg">${[[15,'15 min'],[30,'30 min'],[60,'1 h'],[0,'Nunca']].map(([v,l])=>`<button data-act="bbstm" data-k="${v}" aria-pressed="${tm===v}">${l}</button>`).join('')}</div>
   <p class="note" style="margin-top:10px">Põe o telemóvel longe do berço e o volume baixo. Com o ecrã bloqueado, o som pode continuar para lá do tempo escolhido: para-o no leitor do iPhone.</p>
   ${BBAk?`<div class="actions"><button class="btn" data-act="bbsstop" style="flex:1">Parar o som</button></div>`:''}`)}
-function bbSndBar(){if(!BBAk)return '';const s=BBSN.find(x=>x[0]===BBAk);return `<div class="bbal bbsb"><span>${s[1]}</span><span class="t"><b>${s[2]}</b><small>${BBAend?'Desliga às '+hm(BBAend):'A tocar sem parar'}</small></span><button class="sbtn" data-act="bbsndx">Sons</button><button class="sbtn y" data-act="bbsstop">Parar</button></div>`}
+function bbSndBar(){if(!BBAk)return '';const s=BBSN.find(x=>x[0]===BBAk);return `<div class="bbal bbsb">${bbTl(s[1],'sl')}<span class="t"><b>${s[2]}</b><small>${BBAend?'Desliga às '+hm(BBAend):'A tocar sem parar'}</small></span><button class="sbtn" data-act="bbsndx">Sons</button><button class="sbtn y" data-act="bbsstop">Parar</button></div>`}
 
 /* --- relatório em PDF para o médico --- */
-function bbRepSheet(){sheet(shHead('📄 Relatório para o médico')+`<p class="note" style="margin-top:8px">Um PDF com crescimento, mamadas, sono, fraldas, extrações, medicamentos, temperatura e vacinas, pronto a mostrar ou a enviar.</p>
+function bbRepSheet(){sheet(shHead('Relatório para o médico')+`<p class="note" style="margin-top:8px">Um PDF com crescimento, mamadas, sono, fraldas, extrações, medicamentos, temperatura e vacinas, pronto a mostrar ou a enviar.</p>
   <label class="f">Período</label><div class="bbml">${[[1,'24 h'],[3,'3 dias'],[7,'7 dias'],[14,'14 dias'],[30,'30 dias'],[0,'Tudo']].map(([v,l])=>`<button data-act="bbrep" data-v="${v}">${l}</button>`).join('')}</div>`)}
 async function bbReport(days){closeSheet(true);toast('A gerar o PDF…');
   try{await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')}catch(e){return toast('Precisa de internet para gerar o PDF desta vez')}

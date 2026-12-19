@@ -65,7 +65,7 @@ function bbChart(key){const p=BB(),sex=p&&p.extra&&p.extra.sex,b=bbBirth(),g=GRO
   const line=pts.length>1?`<path class="pt" d="${pts.map((q,i)=>(i?'L':'M')+X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)).join('')}"/>`:'';
   return `<svg class="bbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.n} nas curvas da OMS"><g class="gr">${gy}</g><g class="cv">${cv}</g><g class="ax">${gx}</g>${line}${pts.map(q=>`<circle cx="${X(q.d)}" cy="${Y(q.v)}" r="3.5"/>`).join('')}</svg>`}
 function bbGrowSheet(id){const x=id&&S.items.get(id),e=(x&&x.extra)||{},f=v=>v?String(v).replace('.',','):'';
-  sheet(shHead(x?'Editar medição':'📏 Nova medição')+`<label class="f" for="bbgd">Dia</label><input id="bbgd" type="date" value="${ymd(x?ms(x.at):Date.now())}">
+  sheet(shHead(x?'Editar medição':'Nova medição')+`<label class="f" for="bbgd">Dia</label><input id="bbgd" type="date" value="${ymd(x?ms(x.at):Date.now())}">
   <div class="bbg3"><div><label class="f" for="bbgw">Peso (kg)</label><input id="bbgw" inputmode="decimal" value="${f(e.w)}" placeholder="3,45"></div><div><label class="f" for="bbgl">Compr. (cm)</label><input id="bbgl" inputmode="decimal" value="${f(e.l)}" placeholder="51"></div><div><label class="f" for="bbgh">P. cefálico (cm)</label><input id="bbgh" inputmode="decimal" value="${f(e.hc)}" placeholder="35"></div></div>
   <p class="note" style="margin-top:10px">Basta um valor. Usa os do boletim ou da consulta.</p><p class="err" id="bbgerr" role="alert"></p>
   <div class="actions">${x?`<button class="btn r" data-act="bbedel" data-id="${esc(id)}">Apagar</button>`:''}<button class="btn y" data-act="bbgsave" data-id="${esc(id||'')}">Guardar</button></div>`)}
@@ -75,7 +75,7 @@ function bbGrowSave(id){const num=s=>{const v=parseFloat(String(s||'').replace('
   const x=id&&S.items.get(id),n=x?snap(x):{id:rid(),kind:'baby',title:'Medição',alerts:[]};n.at=toIso(fromYmd(d,'12:00'));n.extra={t:'grow',w,l,hc};put(n,true);closeSheet();toast('Medição guardada')}
 
 /* --- diário e fotos (Storage privado: <casa>/<id>-<n>.jpg) --- */
-const BBMK=[['nasceu','🎉','Nascimento'],['sorriso','😊','Primeiro sorriso'],['riso','😂','Primeira gargalhada'],['cabeca','💪','Segura a cabeça'],['rebola','🔄','Rebola'],['banho','🛁','Primeiro banho'],['passeio','🌳','Primeiro passeio'],['dente','🦷','Primeiro dente'],['senta','🪑','Senta-se sem apoio'],['papa','🥣','Primeira papa'],['gatinha','🐾','Gatinha'],['pe','🧍','Põe-se de pé'],['passos','👣','Primeiros passos'],['palavra','💬','Primeira palavra'],['noite','🌙','Dorme a noite toda'],['viagem','✈️','Primeira viagem']];
+const BBMK=[['nasceu','estrela','Nascimento'],['sorriso','sorriso','Primeiro sorriso'],['riso','riso','Primeira gargalhada'],['cabeca','baby','Segura a cabeça'],['rebola','roda','Rebola'],['banho','banho','Primeiro banho'],['passeio','arvore','Primeiro passeio'],['dente','dente','Primeiro dente'],['senta','cadeira','Senta-se sem apoio'],['papa','papa','Primeira papa'],['gatinha','pata','Gatinha'],['pe','depe','Põe-se de pé'],['passos','passos','Primeiros passos'],['palavra','fala','Primeira palavra'],['noite','sono','Dorme a noite toda'],['viagem','aviao','Primeira viagem']];
 const bbDiary=()=>BL().filter(x=>bbt(x)==='diary');
 const bbMk=k=>bbDiary().find(x=>x.extra.mk===k);
 const bbMon=n=>bbDiary().find(x=>x.extra.mon===n);
@@ -83,13 +83,13 @@ S.bbU=S.bbU||{};S.bbUq=S.bbUq||new Set();S.bbUf=S.bbUf||{};
 async function bbUrls(paths){paths=paths.filter(p=>p&&!S.bbUq.has(p)&&!(S.bbU[p]&&S.bbU[p].exp>Date.now()+60000)&&!(S.bbUf[p]>Date.now()-120000));if(!paths.length||!sb||!session)return;paths.forEach(p=>S.bbUq.add(p));
   try{const{data,error}=await sb.storage.from('bebe').createSignedUrls(paths,3600);if(error)throw error;for(const r of data||[])if(r.signedUrl)S.bbU[r.path]={u:r.signedUrl,exp:Date.now()+3500000};else if(r.path)S.bbUf[r.path]=Date.now()}catch(e){paths.forEach(p=>S.bbUf[p]=Date.now());console.warn('fotos',e);return}finally{paths.forEach(p=>S.bbUq.delete(p))}
   if(S.view==='bebe')render(!!$('.sheet-bg'));const sh=$('.sheet [data-bbph]');if(sh)sh.querySelectorAll('img[data-p]').forEach(i=>{const u=S.bbU[i.dataset.p];if(u)i.src=u.u})}
-const bbImg=(p,cls)=>{const u=S.bbU[p];return u?`<img class="${cls||''}" src="${esc(u.u)}" data-p="${esc(p)}" alt="" loading="lazy">`:`<span class="${cls||''} bbph0" data-p="${esc(p)}">📷</span>`};
+const bbImg=(p,cls)=>{const u=S.bbU[p];return u?`<img class="${cls||''}" src="${esc(u.u)}" data-p="${esc(p)}" alt="" loading="lazy">`:`<span class="${cls||''} bbph0" data-p="${esc(p)}">${bbG('foto',20)}</span>`};
 async function bbShrink(file,max){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Não consegui ler esta imagem'));i.src=url});
   const s=Math.min(1,(max||1600)/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))}finally{URL.revokeObjectURL(url)}}
 let BBD=null; // folha do diário aberta: {id, mk, mon, files:[Blob], keep:[caminhos]}
 function bbDiarySheet(o){const x=o.id&&S.items.get(o.id),e=(x&&x.extra)||{};BBD={id:o.id||null,mk:o.mk||e.mk||null,mon:o.mon!=null?o.mon:e.mon!=null?e.mon:null,files:[],keep:[...(e.ph||[])]};
-  const mk=BBD.mk&&BBMK.find(m=>m[0]===BBD.mk),b=bbBirth(),ttl=mk?mk[1]+' '+mk[2]:BBD.mon!=null?'📷 Foto do mês '+(BBD.mon+1):x?'Editar nota':'📝 Nova nota';
+  const mk=BBD.mk&&BBMK.find(m=>m[0]===BBD.mk),b=bbBirth(),ttl=mk?mk[2]:BBD.mon!=null?'Foto do mês '+(BBD.mon+1):x?'Editar nota':'Nova nota';
   const d0=x?ms(x.at):BBD.mon!=null&&b?Math.min(Date.now(),bbAddMo(b,BBD.mon)):Date.now();
   sheet(shHead(ttl)+`<label class="f" for="bbdd">Dia</label><input id="bbdd" type="date" value="${ymd(d0)}">
   <label class="f" for="bbdt">${mk?'Como foi':'Texto'}</label><textarea id="bbdt" rows="3" maxlength="2000" placeholder="${mk?'Opcional':'O que aconteceu hoje?'}">${esc(e.txt||'')}</textarea>
@@ -118,7 +118,7 @@ function bbPhView(p){sheet(shHead('Foto')+`<div class="bbbig" data-bbph="1">${bb
 function vBbSaude(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows();
   const last=k=>gs.find(x=>x.extra[k]>0),prev=k=>gs.filter(x=>x.extra[k]>0)[1];
   let h=`<h2 style="justify-content:space-between"><span>Crescimento</span><button class="link" data-act="bbgrow" style="padding:0 6px;min-height:0">+ Medição</button></h2>`;
-  if(!sex)h+=`<div class="bbal"><span>📈</span><span class="t"><b>Menina ou menino?</b><small>As curvas da OMS são diferentes para cada um</small></span><button class="sbtn" data-act="bbsex" data-k="f">Menina</button><button class="sbtn" data-act="bbsex" data-k="m">Menino</button></div>`;
+  if(!sex)h+=`<div class="bbal">${bbTl('cresc','sh')}<span class="t"><b>Menina ou menino?</b><small>As curvas da OMS são diferentes para cada um</small></span><button class="sbtn" data-act="bbsex" data-k="f">Menina</button><button class="sbtn" data-act="bbsex" data-k="m">Menino</button></div>`;
   h+=`<div class="bbsum bbgr">${Object.entries(GROW).map(([k,g])=>{const x=last(k),pv=prev(k),d=x&&b!=null?Math.round((dayStart(ms(x.at))-b)/DAY):null,pc=x&&sex?bbPct(g.ind,sex,d,+x.extra[k]):null;
     const df=x&&pv?(+x.extra[k]-pv.extra[k]):null,dd=x&&pv?Math.round((ms(x.at)-ms(pv.at))/DAY):0;
     return `<button class="${S.bbG===k?'on':''}" data-act="bbgk" data-k="${k}"><small>${g.n}</small><b>${x?g.f(+x.extra[k])+' '+g.u:'—'}</b><span>${x?esc([bbPctTxt(pc),df!=null&&dd?(df>=0?'+':'−')+(k==='w'?Math.round(Math.abs(df)*1000)+' g':g.f(Math.abs(df))+' cm')+' em '+dd+' d':''].filter(Boolean).join(' · ')||bbDay(ms(x.at))):'sem medições'}</span></button>`}).join('')}</div>`;
@@ -128,7 +128,7 @@ function vBbSaude(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows
   const cut=a=>{const i=a.findIndex(x=>!x.st.c);const from=Math.max(0,i<0?a.length-2:i-1);return S.bbAllC?a:a.slice(from,from+4)};
   h+=`<h2 style="justify-content:space-between"><span>Vacinas <span class="n">${vs.filter(x=>x.st.c).length}/${vs.length}</span></span><button class="link" data-act="bballc" style="padding:0 6px;min-height:0">${S.bbAllC?'Menos':'Ver todas'}</button></h2><div class="list bbcl">${cut(vs).map(x=>bbChkRow(x,b,'v')).join('')}</div>`;
   h+=`<h2>Consultas de saúde infantil <span class="n">${cs.filter(x=>x.st.c).length}/${cs.length}</span></h2><div class="list bbcl">${cut(cs).map(x=>bbChkRow(x,b,'c')).join('')}</div>`;
-  if(bbPre())h=`<div class="bbal"><span>📅</span><span class="t"><b>Datas previstas</b><small>Contadas a partir da data prevista do parto. Quando ela nascer, carrega em "Nasceu!" nos Registos.</small></span></div>`+h;
+  if(bbPre())h=`<div class="bbal">${bbTl('cal','ev')}<span class="t"><b>Datas previstas</b><small>Contadas a partir da data prevista do parto. Quando ela nascer, carrega em «Já nasceu» no Agora.</small></span></div>`+h;
   h+=`<p class="note" style="margin:10px 6px 0">Datas aproximadas, contadas a partir do nascimento, segundo o Programa Nacional de Vacinação e o Programa de Saúde Infantil da DGS. Vale sempre o que o centro de saúde marcar.</p>`;
   return h}
 function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
@@ -137,25 +137,25 @@ function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
   const all_=[...new Set(D.flatMap(x=>x.extra.ph||[]))];bbUrls(all_);
   let h=`<div class="bbda"><button class="btn y" data-act="bbdnew">${bbI('plus')} Nota ou foto</button></div>`;
   h+=`<h2>Mês a mês</h2><div class="bbmon">${ms_.map(n=>{const x=bbMon(n),p=x&&(x.extra.ph||[])[0];return `<button data-act="bbmon" data-n="${n}"${x?` data-id="${esc(x.id)}"`:''}>${p?bbImg(p,'bbmi'):`<span class="bbmi e">${bbI('plus')}</span>`}<small>${n===0?'1.º mês':(n+1)+'.º mês'}</small></button>`}).join('')}</div>`;
-  h+=`<h2>Marcos</h2><div class="bbmks">${BBMK.map(([k,ic,l])=>{const x=bbMk(k);return `<button class="${x?'on':''}" data-act="bbmk" data-k="${k}"${x?` data-id="${esc(x.id)}"`:''}><span>${ic}</span><b>${l}</b>${x?`<small>${bbDay(ms(x.at))}</small>`:''}</button>`}).join('')}</div>`;
+  h+=`<h2>Marcos</h2><div class="bbmks">${BBMK.map(([k,ic,l])=>{const x=bbMk(k);return `<button class="${x?'on':''}" data-act="bbmk" data-k="${k}"${x?` data-id="${esc(x.id)}"`:''}><span>${bbG(ic,22)}</span><b>${l}</b>${x?`<small>${bbDay(ms(x.at))}</small>`:''}</button>`}).join('')}</div>`;
   const tl=D.filter(x=>x.extra.mon==null||x.extra.txt);
-  h+=`<h2>Diário</h2>`+(tl.length?tl.map(x=>{const mk=x.extra.mk&&BBMK.find(m=>m[0]===x.extra.mk),m=mem(x.created_by),ph=x.extra.ph||[];return `<div class="card bbde"><div class="bbdh2"><b>${mk?mk[1]+' '+esc(mk[2]):x.extra.mon!=null?'📷 '+esc(x.title):'📝 '+relDay(ms(x.at),true)}</b><span>${mk||x.extra.mon!=null?esc(bbDay(ms(x.at))):''}${m?avH(m,18):''}</span><button class="sb2" data-act="bbdedit" data-id="${esc(x.id)}" aria-label="Editar">${bbI('edit')}</button></div>${x.extra.txt?`<p>${esc(x.extra.txt)}</p>`:''}${ph.length?`<div class="bbdp n${Math.min(ph.length,4)}">${ph.map(p=>`<button data-act="bbphv" data-p="${esc(p)}">${bbImg(p)}</button>`).join('')}</div>`:''}</div>`}).join(''):'<p class="note" style="margin:0 6px">Ainda vazio. Junta uma nota, uma foto ou marca um marco.</p>');
+  h+=`<h2>Diário</h2>`+(tl.length?tl.map(x=>{const mk=x.extra.mk&&BBMK.find(m=>m[0]===x.extra.mk),m=mem(x.created_by),ph=x.extra.ph||[];return `<div class="card bbde"><div class="bbdh2"><b>${mk?bbG(mk[1],16)+esc(mk[2]):x.extra.mon!=null?bbG('foto',16)+esc(x.title):bbG('nota',16)+relDay(ms(x.at),true)}</b><span>${mk||x.extra.mon!=null?esc(bbDay(ms(x.at))):''}${m?avH(m,18):''}</span><button class="sb2" data-act="bbdedit" data-id="${esc(x.id)}" aria-label="Editar">${bbI('edit')}</button></div>${x.extra.txt?`<p>${esc(x.extra.txt)}</p>`:''}${ph.length?`<div class="bbdp n${Math.min(ph.length,4)}">${ph.map(p=>`<button data-act="bbphv" data-p="${esc(p)}">${bbImg(p)}</button>`).join('')}</div>`:''}</div>`}).join(''):'<p class="note" style="margin:0 6px">Ainda vazio. Junta uma nota, uma foto ou marca um marco.</p>');
   return h}
 function vBbPapeis(){const ps=bbPapers(),b=bbBirth(),done=ps.filter(x=>bbChk(x.k)).length;
   return `<div class="hero" style="margin-bottom:12px"><p class="big">${done}/${ps.length} tratados</p><span class="note">${bbPre()?'Prazos previstos a partir da data prevista do parto; ficam certos quando marcarem o nascimento. ':'Prazos contados a partir do nascimento. '}Confirmados em gov.pt, Segurança Social e Portal das Finanças. Marca o que já está feito: fica visto para os dois.</span><div class="pbar"><i style="width:${Math.round(done/ps.length*100)}%"></i></div></div>
   <div class="list bbcl">${ps.map(x=>bbChkRow(x,b,'p')).join('')}</div>`}
 // avisos que aparecem nos registos: consultas, vacinas e prazos nos próximos 7 dias
 function bbUpcoming(){const b=bbBirth();if(b==null)return [];const out=[];
-  for(const [x,ic] of [...BBC.map(x=>[x,'🩺']),...bbVacs().map(x=>[x,'💉']),...bbPapers().filter(x=>x.dl).map(x=>[x,'📄'])]){const st=bbState(x,b);if(!st.c&&st.dd!=null&&st.dd>=-3&&st.dd<=7)out.push({x,ic,st})}
+  for(const [x,ic] of [...BBC.map(x=>[x,'saude']),...bbVacs().map(x=>[x,'vacina']),...bbPapers().filter(x=>x.dl).map(x=>[x,'doc'])]){const st=bbState(x,b);if(!st.c&&st.dd!=null&&st.dd>=-3&&st.dd<=7)out.push({x,ic,st})}
   return out.sort((a,b)=>a.st.due-b.st.due)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.act.startsWith('bb'))return;const a=b.dataset.act,d=b.dataset;
   switch(a){
-    case 'bbborn':{const p=BB();return sheet(shHead('🎉 '+esc(p.title)+' nasceu!')+`<div class="row2"><div><label class="f" for="bbbd">Dia</label><input id="bbbd" type="date" value="${ymd(Date.now())}"></div><div><label class="f" for="bbbt">Hora (opcional)</label><input id="bbbt" type="time"></div></div><p class="note" style="margin-top:10px">Vacinas, consultas e prazos passam a ser contados a partir deste dia.</p><p class="err" id="bbberr" role="alert"></p><div class="actions"><button class="btn y" data-act="bbbornok">Confirmar</button></div>`)}
+    case 'bbborn':{const p=BB();return sheet(shHead(esc(p.title)+' nasceu!')+`<div class="row2"><div><label class="f" for="bbbd">Dia</label><input id="bbbd" type="date" value="${ymd(Date.now())}"></div><div><label class="f" for="bbbt">Hora (opcional)</label><input id="bbbt" type="time"></div></div><p class="note" style="margin-top:10px">Vacinas, consultas e prazos passam a ser contados a partir deste dia.</p><p class="err" id="bbberr" role="alert"></p><div class="actions"><button class="btn y" data-act="bbbornok">Confirmar</button></div>`)}
     case 'bbbornok':{const dv=$('#bbbd').value,tv=$('#bbbt').value;if(!dv)return $('#bbberr').textContent='Escolhe o dia.';const t=fromYmd(dv,'12:00');if(t>Date.now()+DAY)return $('#bbberr').textContent='O dia não pode ser no futuro.';
       const p=snap(BB());p.at=toIso(t);p.all_day=true;p.extra={...p.extra,born:true,...(tv?{bt:tv}:{})};put(p,true);
       if(!bbMk('nasceu'))put({id:rid(),kind:'baby',title:'Nascimento',at:toIso(t),alerts:[],extra:{t:'diary',mk:'nasceu',txt:tv?'Nasceu às '+tv+'.':'',ph:[]}},true);
-      closeSheet();toast('Parabéns! 🎉 Datas recalculadas a partir de '+bbDay(t));return}
+      closeSheet();toast('Parabéns! Datas recalculadas a partir de '+bbDay(t));return}
     case 'bbtab':S.bbTab=d.k;lset('bbtab',d.k);window.scrollTo(0,0);return render();
     case 'bbsex':{const p=snap(BB());p.extra={...p.extra,sex:d.k};put(p,true);return render()}
     case 'bbgk':S.bbG=d.k;return render();
