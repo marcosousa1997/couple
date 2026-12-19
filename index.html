@@ -442,6 +442,17 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbiv{display:grid;grid-template-columns:44px 1fr 52px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:5px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .bbiv>span{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.bbiv>div{height:12px;background:var(--plane);border-radius:6px;overflow:hidden}.bbiv i{display:block;height:100%;background:var(--bb);border-radius:6px}.bbiv b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .bbivs{margin-top:12px}
+#bbdial .bg{position:fixed;inset:0;background:rgba(20,14,10,.28);z-index:6;animation:bbfade .15s}
+#bbdial .its{pointer-events:none;position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(env(safe-area-inset-bottom) + 166px);z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#bbdial button{pointer-events:auto;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;animation:bbpop .18s both}
+#bbdial button:nth-child(4){animation-delay:.02s}#bbdial button:nth-child(3){animation-delay:.04s}#bbdial button:nth-child(2){animation-delay:.06s}#bbdial button:nth-child(1){animation-delay:.08s}
+#bbdial .l{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+#bbdial .l b{font-size:15.5px;font-weight:600}#bbdial .l small{font-size:12px;color:var(--mute)}
+#bbdial .i{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:24px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.14);flex:none}
+#bbdial .xf .i{background:var(--bbB)}#bbdial .xd .i{background:var(--bbDiB)}#bbdial .xs .i{background:var(--bbSlB)}#bbdial .xh .i{background:var(--plane);color:var(--ink);font-size:22px}
+#bbdial button:active .i{transform:scale(.94)}
+.fab svg{transition:transform .2s}.fab.open svg{transform:rotate(45deg)}.fab.open{z-index:8}
+@keyframes bbfade{from{opacity:0}}@keyframes bbpop{from{opacity:0;transform:translateY(10px) scale(.96)}}
 /* bebé 6.0 */
 :root{--bbSl:var(--tEv);--bbSlB:var(--tEvB);--bbDi:var(--tRe);--bbDiB:var(--tReB)}
 :root.bbn.bbn{color-scheme:dark;--bg:#0e0b09;--card:#1a1411;--ink:#eadfd2;--mute:#a29587;--plane:#251d18;--con:#3a2f28;--line:#2c231d;--acc:#d77a5b;--acct:#e79a80;--onacc:#140f0c;--bb:#86c1cc;--bbB:#172a2e;--bbSl:#96b6e6;--bbSlB:#1b2537;--bbDi:#ddb064;--bbDiB:#2c2417;--tEv:#96b6e6;--tEvB:#1b2537;--tRe:#ddb064;--tReB:#2c2417;--tSh:#bfa2e3;--tShB:#272033;--nav:#070504;--navm:#8f8378;--navon:#d77a5b;--navonfg:#140f0c;--shadow:none;--glow:rgba(215,122,91,.25)}
@@ -935,7 +946,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.6.3';
+const VERSION='5.6.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1646,7 +1657,7 @@ function render(keepSheet){
   $('#topr').innerHTML=v==='hoje'?`<div style="display:flex;gap:8px"><button class="ib" data-act="srch" aria-label="Pesquisar">${IC.search}</button><a class="ib" href="#ajustes" aria-label="Ajustes">${IC.gear}</a></div>`:v==='ajustes'?`<a class="ib" href="#hoje" aria-label="Voltar">${IC.back}</a>`:v==='agenda'?`<div style="display:flex;gap:8px;align-items:center"><button class="hjb" data-act="agtoday">Hoje</button><button class="ib add" data-act="agnew" aria-label="Adicionar">${IC.plus}</button></div>`:v==='compras'?`<div style="display:flex;gap:8px"><button class="catb" data-act="cat">${IC.book.replace('<svg','<svg class="ic"')}Catálogo</button><button class="ib" data-act="cmenu" aria-label="Mais: loja, modelos, exportar">${IC.dots}</button></div>`:v==='bebe'&&BB()?`<div style="display:flex;gap:8px">${bbPre()?'':`<button class="ib" data-act="bbnight" aria-pressed="${bbNight()}" aria-label="${bbNight()?'Desligar o modo noite':'Ligar o modo noite'}">${bbSvg(bbNight()?'sun':'sono',20)}</button>`}<button class="ib" data-act="bbprof" aria-label="Bebé: perfil, medicamentos e stock">${IC.edit}</button></div>`:'';
   document.querySelector('.top').style.alignItems=v==='compras'||v==='agenda'?'center':'';$('#tsub').style.display=v==='compras'?'none':'';
   $('#tsub').textContent=v==='hoje'?cap(DS[lp(Date.now()).wd])+', '+lp(Date.now()).d+' de '+MES[lp(Date.now()).m-1]:v==='ajustes'?syncText():v==='bebe'&&BB()?cap(bbAge(BB())):'';
-  $('#fab').hidden=v==='ajustes'||v==='compras'||v==='agenda'||v==='bebe';
+  $('#fab').hidden=v==='ajustes'||v==='compras'||v==='agenda'||(v==='bebe'&&(!bbOn()||bbPre()));$('#fab').setAttribute('aria-label',v==='bebe'?'Registar (mama, biberão, fralda, sono)':'Adicionar');
   document.body.classList.toggle('nohouse',syncState==='semcasa');
   const scroll=window.scrollY,ae=document.activeElement,aid=ae&&ae.id,val=ae&&ae.value,sel=ae&&ae.selectionStart;
   $('#main').innerHTML=(syncState==='erro'&&pending()?`<div class="syncw">${pending()} alteraç${pending()>1?'ões ainda não chegaram':'ão ainda não chegou'} ao servidor. Ficam guardadas neste telemóvel e são enviadas quando houver ligação.</div>`:'')+(syncState==='semcasa'?vStart():'')+(syncState==='semcasa'?()=>'':{hoje:vHoje,agenda:vAgenda,lembretes:vLem,tarefas:vTar,compras:vCompras,bebe:vBebe,ajustes:vAjustes}[v])();
@@ -3012,13 +3023,15 @@ function bbNight(){const o=lget('bbnight');if(o&&o.until>Date.now())return o.v==
 function bbNightToggle(){const on=!bbNight(),b=new Date();b.setMinutes(0,0,0);do{b.setHours(b.getHours()+1)}while(b.getHours()!==7&&b.getHours()!==21);lset('bbnight',{v:on?'on':'off',until:+b});render();toast(on?'Modo noite ligado':'Modo noite desligado')}
 // barra de registo fixa e modo noite: fora do #main, para não mexerem com a animação das vistas
 function bbChrome(){const show=S.view==='bebe'&&bbOn()&&!bbPre(),root=document.documentElement;
-  root.classList.toggle('bbn',show&&bbNight());root.classList.toggle('bbbar',show);
-  let el=document.getElementById('bbbar');if(!show){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='bbbar';el.setAttribute('role','toolbar');el.setAttribute('aria-label','Registar');document.body.appendChild(el)}
-  const rf=bbRunning('feed'),rs=bbRunning('sleep');
-  const B=(act,ic,l,cls,aria)=>`<button data-act="${act}" class="${cls}" aria-label="${aria}"><span>${ic.length>2?bbSvg(ic):`<i class="bbemo">${ic}</i>`}</span><b>${l}</b></button>`;
-  el.innerHTML=B('bbsh-mama','🤱',rf?'A mamar':'Mama','xf'+(rf?' on':''),'Registar mamada')+B('bbsh-bib','🍼','Biberão','xf','Registar biberão')+B('bbsh-dia','🧷','Fralda','xd','Registar fralda')+B('bbsh-sono','🌙',rs?'Acordou':'Sono','xs'+(rs?' on':''),rs?'Registar que acordou':'Registar sono')+B('bbsh-outros','mais','Mais','xh','Outros registos')}
-
+  root.classList.toggle('bbn',show&&bbNight());const old=document.getElementById('bbbar');if(old)old.remove();if(!show)bbDialClose()}
+// botão + do Bebé: abre as ações por cima dele, com a Mama mais perto do polegar
+function bbDialClose(){const d=document.getElementById('bbdial');if(d)d.remove();const f=$('#fab');if(f)f.classList.remove('open')}
+function bbDial(){if(document.getElementById('bbdial'))return bbDialClose();const rf=bbRunning('feed'),rs=bbRunning('sleep'),nx=bbNextSide(),d=document.createElement('div');d.id='bbdial';
+  const I=(act,ic,l,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span class="l"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><span class="i">${ic}</span></button>`;
+  d.innerHTML=`<div class="bg" data-act="bbdialx"></div><div class="its" role="menu" aria-label="Registar">${I('bbsh-outros','＋','Outros','temperatura, medicamento…','xh')}${I('bbsh-sono','🌙',rs?'Acordou':'Sono',rs?'a dormir desde as '+hm(ms(rs.at)):'','xs')}${I('bbsh-dia','🧷','Fralda','xixi, cocó ou os dois','xd')}${I('bbsh-bib','🍼','Biberão','','xf')}${I('bbsh-mama','🤱',rf?'Mamada a decorrer':'Mama',rf?'ver o cartão':nx?'começar pela '+SIDE[nx].toLowerCase():'','xf')}</div>`;
+  document.body.appendChild(d);const f=$('#fab');if(f)f.classList.add('open')}
+document.addEventListener('click',e=>{if(e.target.closest('#bbdial'))setTimeout(bbDialClose,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bbDialClose()});
 /* --- «Quando?» --- */
 function bbWReset(){S.bbW={off:0,custom:false}}
 function bbWhen(){const w=S.bbW||{};if(w.custom){const d=$('#bbwd'),t=$('#bbwt');if(d&&t&&d.value&&t.value)return fromYmd(d.value,t.value);return w.at||Date.now()}return Date.now()-(w.off||0)*MIN}
@@ -3611,8 +3624,8 @@ document.addEventListener('input',e=>{if(e.target.id==='shopin')suggest(e.target
 document.addEventListener('keydown',e=>{if(e.target.id==='qa'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();qaAdd(false)}});
 document.addEventListener('change',e=>{if(e.target.id==='sumat'){const m=meM();savePrefs({...(m.prefs||{}),sum:true,sumAt:e.target.value})}if(e.target.id==='bkfile'&&e.target.files[0])restoreBk(e.target.files[0])});
 document.addEventListener('change',async e=>{if(e.target.id!=='p_file'||!PF)return;const f=e.target.files&&e.target.files[0];if(!f)return;try{PF.photo=await shrinkPhoto(f);drawProf($('#p_name').value)}catch(err){$('#p_err').textContent=err.message}});
-{let ly=window.scrollY,tk=0;addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=window.scrollY,f=$('#fab');if(!f)return;const d=y-ly;if(Math.abs(d)>6){f.classList.toggle('away',d>0&&y>60);ly=y}f.classList.toggle('mini',y>20)})},{passive:true})}
-$('#fab').addEventListener('click',()=>{const v=S.view;if(v==='agenda'&&S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});pickNew()});
+{let ly=window.scrollY,tk=0;addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=window.scrollY,f=$('#fab');if(!f)return;const d=y-ly;if(Math.abs(d)>6){f.classList.toggle('away',d>0&&y>60&&S.view!=='bebe');ly=y}f.classList.toggle('mini',y>20)})},{passive:true})}
+$('#fab').addEventListener('click',()=>{const v=S.view;if(v==='bebe')return bbDial();if(v==='agenda'&&S.agSel)return editor('event',null,{at:toIso(fromYmd(S.agSel,'20:00'))});pickNew()});
 let PF=null;
 async function savePrefs(pr){const m=mem(S.uid);if(!m)return;const{error}=await sb.from('members').update({prefs:pr}).eq('user_id',S.uid);if(error)return toast('Não consegui guardar ('+error.message+')');m.prefs=pr;persist();render()}
 function confirm2(b,msg){if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent='Toca outra vez para confirmar';setTimeout(()=>{delete b.dataset.ok},4000);return false}

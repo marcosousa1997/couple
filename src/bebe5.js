@@ -23,13 +23,15 @@ function bbNight(){const o=lget('bbnight');if(o&&o.until>Date.now())return o.v==
 function bbNightToggle(){const on=!bbNight(),b=new Date();b.setMinutes(0,0,0);do{b.setHours(b.getHours()+1)}while(b.getHours()!==7&&b.getHours()!==21);lset('bbnight',{v:on?'on':'off',until:+b});render();toast(on?'Modo noite ligado':'Modo noite desligado')}
 // barra de registo fixa e modo noite: fora do #main, para não mexerem com a animação das vistas
 function bbChrome(){const show=S.view==='bebe'&&bbOn()&&!bbPre(),root=document.documentElement;
-  root.classList.toggle('bbn',show&&bbNight());root.classList.toggle('bbbar',show);
-  let el=document.getElementById('bbbar');if(!show){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='bbbar';el.setAttribute('role','toolbar');el.setAttribute('aria-label','Registar');document.body.appendChild(el)}
-  const rf=bbRunning('feed'),rs=bbRunning('sleep');
-  const B=(act,ic,l,cls,aria)=>`<button data-act="${act}" class="${cls}" aria-label="${aria}"><span>${ic.length>2?bbSvg(ic):`<i class="bbemo">${ic}</i>`}</span><b>${l}</b></button>`;
-  el.innerHTML=B('bbsh-mama','🤱',rf?'A mamar':'Mama','xf'+(rf?' on':''),'Registar mamada')+B('bbsh-bib','🍼','Biberão','xf','Registar biberão')+B('bbsh-dia','🧷','Fralda','xd','Registar fralda')+B('bbsh-sono','🌙',rs?'Acordou':'Sono','xs'+(rs?' on':''),rs?'Registar que acordou':'Registar sono')+B('bbsh-outros','mais','Mais','xh','Outros registos')}
-
+  root.classList.toggle('bbn',show&&bbNight());const old=document.getElementById('bbbar');if(old)old.remove();if(!show)bbDialClose()}
+// botão + do Bebé: abre as ações por cima dele, com a Mama mais perto do polegar
+function bbDialClose(){const d=document.getElementById('bbdial');if(d)d.remove();const f=$('#fab');if(f)f.classList.remove('open')}
+function bbDial(){if(document.getElementById('bbdial'))return bbDialClose();const rf=bbRunning('feed'),rs=bbRunning('sleep'),nx=bbNextSide(),d=document.createElement('div');d.id='bbdial';
+  const I=(act,ic,l,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span class="l"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><span class="i">${ic}</span></button>`;
+  d.innerHTML=`<div class="bg" data-act="bbdialx"></div><div class="its" role="menu" aria-label="Registar">${I('bbsh-outros','＋','Outros','temperatura, medicamento…','xh')}${I('bbsh-sono','🌙',rs?'Acordou':'Sono',rs?'a dormir desde as '+hm(ms(rs.at)):'','xs')}${I('bbsh-dia','🧷','Fralda','xixi, cocó ou os dois','xd')}${I('bbsh-bib','🍼','Biberão','','xf')}${I('bbsh-mama','🤱',rf?'Mamada a decorrer':'Mama',rf?'ver o cartão':nx?'começar pela '+SIDE[nx].toLowerCase():'','xf')}</div>`;
+  document.body.appendChild(d);const f=$('#fab');if(f)f.classList.add('open')}
+document.addEventListener('click',e=>{if(e.target.closest('#bbdial'))setTimeout(bbDialClose,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bbDialClose()});
 /* --- «Quando?» --- */
 function bbWReset(){S.bbW={off:0,custom:false}}
 function bbWhen(){const w=S.bbW||{};if(w.custom){const d=$('#bbwd'),t=$('#bbwt');if(d&&t&&d.value&&t.value)return fromYmd(d.value,t.value);return w.at||Date.now()}return Date.now()-(w.off||0)*MIN}
