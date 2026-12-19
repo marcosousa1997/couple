@@ -142,7 +142,7 @@ function vBbAgora(p){const rf=bbRunning('feed'),night=bbNight();let h=bbSndBar()
   let al='',am='';
   for(const s of ((p.extra&&p.extra.stock)||[])){const i=bbStockInfo(s);if(!i.low)continue;const inl=findShop(s.t,null,true);al+=`<div class="bbal">${bbTl('stock','re')}<span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
   for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.when)am+=`<button class="bbal" data-act="bbmedx">${bbTl('med','sh')}<span class="t"><b>${esc(m.n)}</b><small>Última às ${hm(ms(i.last.at))} · próxima a partir das ${hm(i.when)}</small></span>${bbI('chevr')}</button>`}
-  for(const u of bbUpcoming().slice(0,2))al+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='doc'?'papeis':'saude'}">${bbTl(u.ic,u.ic==='doc'?'ta':'sh')}<span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
+  for(const u of bbUpcoming().slice(0,2))al+=`<button class="bbal" data-act="bbtab" data-k="${u.tab||(u.ic==='doc'?'papeis':'saude')}">${bbTl(u.ic,u.ic==='doc'?'ta':'sh')}<span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
   if(night)return h+am+`<p class="note bbnn">Modo noite: escuro e só o essencial. Liga-se sozinho das 21h às 7h.</p><div class="bbpad"></div>`;
   h+=bbStrip();
   const rec=BL().filter(x=>BBLOG.has(bbt(x))&&ms(x.at)>Date.now()-DAY).slice(0,20);
@@ -188,7 +188,7 @@ function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=
 
 /* --- Mais --- */
 function vBbMais(){const R=(act,k,ic,tone,l,sub)=>`<button class="arow" data-act="${act}"${k?` data-k="${k}"`:''}>${bbTl(ic,tone)}<span class="atx"><b>${l}</b><small>${sub}</small></span><span class="av2">${bbI('chevr')}</span></button>`,G=(t,rows)=>`<div class="agl">${t}</div><div class="acd">${rows}</div>`;
-  return G('Acompanhamento',R('bbtab','saude','saude','sh','Saúde','Vacinas, consultas e crescimento')+R('bbtab','diario','diario','re','Diário','Marcos, foto do mês e notas')+R('bbtab','papeis','doc','ta','Papéis','Registo, licenças e abono'))
+  return G('Acompanhamento',R('bbtab','saude','saude','sh','Saúde','Boletim, médicos, consultas e vacinas')+R('bbtab','diario','diario','re','Diário','Marcos, foto do mês e notas')+R('bbtab','papeis','doc','ta','Papéis','Prazos, documentos e números'))
    +G('Em casa',R('bbmedx','','med','sh','Medicamentos','Doses e intervalos')+R('bbstock','','stock','re','Stock','Fraldas e leite')+R('bbpumpx','','pump','bb','Extração e reserva','Leite tirado e guardado'))
    +G('Ferramentas',R('bbsndx','','som','sl','Sons calmantes','Ruído branco, chuva e outros')+R('bbrepx','','pdf','ta','Relatório PDF','Resumo para o médico')+R('bbwid','','tel','ev','Widgets do iPhone','Ecrã bloqueado e Atalhos'))
    +G(esc(BB().title),R('bbprof','','editar','bb','Perfil','Nome, nascimento e separador'))+'<div class="bbpad"></div>'}
