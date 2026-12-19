@@ -69,7 +69,8 @@ const BBG={
   shh:'<path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"/>',
   cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   relogio:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  editar:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+  editar:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const bbG=(k,s)=>`<svg class="ic bbg" width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BBG[k]||BBG.estrela}</svg>`;
 // quadrado com cor, como os ícones das listas da app (Ajustes, Adicionar)
@@ -92,7 +93,7 @@ function bbLabel(x){const e=x.extra||{};switch(e.t){
   case 'sleep':return 'Sono';
   case 'temp':return `${String(e.c).replace('.',',')} °C`;
   case 'med':return `${e.n||'Medicamento'}${e.dose?' · '+e.dose:''}`;
-  case 'pump':return `Extração${e.ml?' · '+e.ml+' ml':''}${e.sd&&BBSD[e.sd]?' · '+BBSD[e.sd]:''}${e.st&&e.st!=='logo'?' · '+BBST[e.st].toLowerCase():''}`}
+  case 'pump':return `${e.src==='copo'?'Leite do copo':'Extração'}${e.ml?' · '+e.ml+' ml':''}${e.sd&&BBSD[e.sd]&&e.src!=='copo'?' · '+BBSD[e.sd]:''}${e.st&&e.st!=='logo'?' · '+BBST[e.st].toLowerCase():''}`}
   return x.title}
 function bbLog(extra,title,at,end){const it={id:rid(),kind:'baby',title:title||'Registo',at:toIso(at||Date.now()),end_at:end?toIso(end):null,alerts:[],extra};put(it,true);if(extra.t==='feed')bbFeedNotifySync();return it}
 function bbUndoNew(it,msg){render();toast(msg,()=>{S.items.delete(it.id);OB[it.id]={op:'del',g:++G};persist();flushSoon();if(bbt(it)==='feed')bbFeedNotifySync();render()})}
@@ -231,6 +232,17 @@ function bbLast(t,f){return BL().find(x=>bbt(x)===t&&(!f||f(x)))}
 // o leite do copo coletor dado no biberão faz parte da mamada: não conta como mamada nova
 const bbIsCup=x=>bbt(x)==='feed'&&(x.extra||{}).src==='copo';
 const bbIsFeed=x=>bbt(x)==='feed'&&!bbIsCup(x);
+// leite do copo guardado na reserva (frigorífico ou congelador)
+function bbCupRes(f){if(!f)return null;return BL().find(y=>bbt(y)==='pump'&&(y.extra||{}).src==='copo'&&y.extra.of===f.id)||null}
+const bbCupDest=f=>bbCupOf(f)?'bib':bbCupRes(f)?'res':'nada';
+const bbIsLinked=x=>(x.extra||{}).src==='copo';
+// aplica o destino do leite do copo: biberão, reserva ou nada; devolve o necessário para desfazer
+function bbCupApply(f,ml,dest,st){const at=(f.end_at?ms(f.end_at):Date.now())+MIN,ch={add:[],old:[]},b=bbCupOf(f),r=bbCupRes(f);
+  const upd=(it,fn)=>{ch.old.push(snap(it));const n=snap(it);fn(n);put(n,true)},del=it=>{ch.old.push(snap(it));S.items.delete(it.id);OB[it.id]={op:'del',g:++G}};
+  if(dest==='bib'&&ml>0){if(b)upd(b,n=>{n.at=toIso(at);n.extra={...n.extra,ml,of:f.id}});else ch.add.push(bbLog({t:'feed',how:'bib',ml,lk:'mat',src:'copo',of:f.id},'Biberão',at))}else if(b)del(b);
+  if(dest==='res'&&ml>0){if(r)upd(r,n=>{n.at=toIso(at);n.extra={...n.extra,ml,st:st||n.extra.st||'frig'}});else ch.add.push(bbLog({t:'pump',ml,sd:'A',st:st||'frig',src:'copo',of:f.id},'Extração',at))}else if(r)del(r);
+  persist();flushSoon();return ch}
+function bbCupUndo(ch){ch.add.forEach(it=>{S.items.delete(it.id);OB[it.id]={op:'del',g:++G}});ch.old.forEach(o=>put(o,true));persist();flushSoon()}
 function bbCupOf(f){if(!f||!f.end_at)return null;const e=ms(f.end_at);return BL().find(y=>bbIsCup(y)&&(y.extra.of===f.id||(!y.extra.of&&ms(y.at)>=e-5*MIN&&ms(y.at)<=e+20*MIN)))||null}
 function bbStat(compact){const now=Date.now(),lf=bbLast('feed'),ld=bbLast('diaper'),ls=bbLast('sleep'),rs=bbRunning('sleep');
   const c=(lb,v,sub,since)=>`<div class="bbst"><small>${lb}</small><b${since?` data-ago="${since}"`:''}>${v}</b><span>${sub}</span></div>`;

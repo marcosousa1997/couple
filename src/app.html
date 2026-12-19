@@ -453,6 +453,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 #bbdial button:active .i{transform:scale(.94)}
 .fab svg{transition:transform .2s}.fab.open svg{transform:rotate(45deg)}.fab.open{z-index:8}
 @keyframes bbfade{from{opacity:0}}@keyframes bbpop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.bbcupd{margin:8px 0 0}.bbcupd[hidden]{display:none}
 /* bebé 6.1: ícones de linha em vez de emojis, como no resto da app */
 .bbico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}.bbico .ic{width:18px;height:18px}
 .t-bb{background:var(--bbB);color:var(--bb)}.t-sl{background:var(--bbSlB);color:var(--bbSl)}.t-xi{background:var(--xiB);color:var(--xi)}.t-co{background:var(--coB);color:var(--co)}
@@ -611,7 +612,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.7.0';
+const VERSION='5.7.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
