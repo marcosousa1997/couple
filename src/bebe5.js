@@ -26,10 +26,7 @@ function bbChrome(){const show=S.view==='bebe'&&bbOn()&&!bbPre(),root=document.d
   root.classList.toggle('bbn',show&&bbNight());root.classList.toggle('bbv',show);const old=document.getElementById('bbbar');if(old)old.remove();if(!show)bbDialClose()}
 // botão + do Bebé: abre as ações por cima dele, com a Mama mais perto do polegar
 function bbDialClose(){const d=document.getElementById('bbdial');if(d)d.remove();const f=$('#fab');if(f)f.classList.remove('open')}
-function bbDial(){if(document.getElementById('bbdial'))return bbDialClose();const rf=bbRunning('feed'),rs=bbRunning('sleep'),nx=bbNextSide(),d=document.createElement('div');d.id='bbdial';
-  const I=(act,ic,l,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span class="l"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span><span class="i">${bbG(ic,22)}</span></button>`;
-  d.innerHTML=`<div class="bg" data-act="bbdialx"></div><div class="its" role="menu" aria-label="Registar">${I('bbsh-outros','mais','Outros','temperatura, medicamento…','xh')}${I('bbsh-sono',rs?'sol':'sono',rs?'Acordou':'Sono',rs?'a dormir desde as '+hm(ms(rs.at)):'','xs')}${I('bbsh-dia','fralda','Fralda','xixi, cocó ou os dois','xd')}${I('bbsh-bib','bib','Biberão','','xf')}${I('bbsh-mama','mama',rf?'Mamada a decorrer':'Mama',rf?'ver o cartão':nx?'começar pela '+SIDE[nx].toLowerCase():'','xf')}</div>`;
-  document.body.appendChild(d);const f=$('#fab');if(f)f.classList.add('open')}
+function bbDial(){bbDialClose();bbRegSheet()}
 document.addEventListener('click',e=>{if(e.target.closest('#bbdial'))setTimeout(bbDialClose,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')bbDialClose()});
 /* --- «Quando?» --- */
@@ -107,7 +104,7 @@ function bbFeedEnd2(){const r=bbRunning('feed');if(!r)return;const now=Date.now(
 /* --- Agora --- */
 function bbStatus(){const pl=bbFeedPlan(),now=Date.now(),e=(BB().extra)||{},nx=bbNextSide(),rs=bbRunning('sleep'),ls=bbLast('sleep');
   let h='<div class="bbsc">';
-  if(!pl)h+=`<div class="bbsct"><b>Ainda sem mamadas</b><small>Usa a barra em baixo para registar a primeira.</small></div>`;
+  if(!pl)h+=`<div class="bbsct"><b>Ainda sem mamadas</b><small>Usa o botão + para registar a primeira.</small></div>`;
   else{const a=ms(pl.lf.at),R=44,C=2*Math.PI*R,left=pl.next?pl.next-now:null,late=left!=null&&left<0,frac=pl.iv?Math.max(0,Math.min(1,(now-a)/pl.iv)):0;
     h+=`<div class="bbscr"><div class="bbrg2${late?' bblate':''}"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="${R}" class="bg"/>${pl.iv?`<circle cx="52" cy="52" r="${R}" class="fg" data-cd0="${a}" data-cd1="${pl.next}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 52 52)"/>`:''}</svg>
       <div>${pl.iv?`<b data-cd="${pl.next}">${late?'+'+bbHM(-left):bbHM(left)}</b><small>${late?'atrasada':'em falta'}</small>`:`<b data-agohm="${a}">${bbHM(now-a)}</b><small>desde a última</small>`}</div></div>
@@ -139,16 +136,11 @@ function bbRow2(x,last){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.
   return `<button class="bbr2" data-act="bbedit" data-id="${esc(x.id)}"><span class="bbtm">${hm(a)}</span><span class="ic2 k-${t==='feed'?'feed':t}">${bbSvg(t==='feed'&&e.how==='bib'?'bib':BBTI[t]||'mais',18)}</span><span class="tx"><b>${esc(ttl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${m?avH(m,22):''}</button>`}
 function vBbAgora(p){const rf=bbRunning('feed'),night=bbNight();let h=bbSndBar()+bbDiaWarn();
   h+=rf?bbLive(rf):bbStatus();
-  let al='',am='';
-  for(const s of ((p.extra&&p.extra.stock)||[])){const i=bbStockInfo(s);if(!i.low)continue;const inl=findShop(s.t,null,true);al+=`<div class="bbal">${bbTl('stock','re')}<span class="t"><b>${esc(s.t)} a acabar</b><small>${esc(bbStockLine(s))}</small></span>${inl?`<em>Na lista</em>`:`<button class="sbtn y" data-act="bbsshop" data-s="${esc(s.id)}">Comprar</button>`}</div>`}
-  for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.when)am+=`<button class="bbal" data-act="bbmedx">${bbTl('med','sh')}<span class="t"><b>${esc(m.n)}</b><small>Última às ${hm(ms(i.last.at))} · próxima a partir das ${hm(i.when)}</small></span>${bbI('chevr')}</button>`}
-  for(const u of bbUpcoming().slice(0,2))al+=`<button class="bbal" data-act="bbtab" data-k="${u.tab||(u.ic==='doc'?'papeis':'saude')}">${bbTl(u.ic,u.ic==='doc'?'ta':'sh')}<span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
-  if(night)return h+am+`<p class="note bbnn">Modo noite: escuro e só o essencial. Liga-se sozinho das 21h às 7h.</p><div class="bbpad"></div>`;
-  h+=bbStrip();
+  if(night)return h+bbNextHTML(true)+`<p class="note bbnn">Modo noite: escuro e só o essencial. Liga-se sozinho das 21h às 7h.</p><div class="bbpad"></div>`;
+  h+=bbHojeRow()+bbNextHTML();
   const rec=BL().filter(x=>BBLOG.has(bbt(x))&&ms(x.at)>Date.now()-DAY).slice(0,20);
-  h+=rec.length?`<div class="bbrec bblist">${bbGroupsHTML(rec,3)}<button class="link" data-act="bbtab" data-k="dia">Ver tudo no Dia</button></div>`:'';
-  h+=am+al;
-  {const R=bbReserve();if(R.tot)h+=`<button class="bbal" data-act="bbpumpx">${bbTl('pump','bb')}<span class="t"><b>Reserva de leite: ${R.tot} ml</b><small>${[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</small></span>${bbI('chevr')}</button>`}
+  if(rec.length)h+=`<div class="bbnxh"><b>Últimos registos</b><button class="link" data-act="bbtab" data-k="dia">Ver em Registos</button></div><div class="bbrec bblist">${bbGroupsHTML(rec,3)}</div>`;
+  setTimeout(bbWidSync,1500);
   return h+'<div class="bbpad"></div>'}
 
 /* --- Dia --- */
@@ -163,7 +155,7 @@ function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY
   <div class="bbtot"><div><small>Mamadas</small><b class="c-fe">${feD.length}</b><span>${feD.filter(x=>x.extra.how==='mama').length} ao peito${ml?' · '+ml+' ml biberão':''}</span></div><div><small>Sono</small><b class="c-sl">${bbDur(slT)}</b><span>${sl.length} ${sl.length===1?'sono':'sonos'}${slL?' · maior '+bbDur(slL):''}</span></div>
   <div><small>${bbG('xixi',13)}Xixi</small><b class="c-di">${diD.filter(x=>x.extra.d!=='coco').length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>${bbG('coco',13)}Cocó</small><b class="c-co">${diD.filter(x=>x.extra.d!=='xixi').length}</b><span>${(()=>{const c=diD.find(x=>x.extra.d!=='xixi');return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
   <div class="seg bbseg bbdv"><button data-act="bbdv" data-k="lista" aria-pressed="${S.bbDv!=='graf'}">Lista</button><button data-act="bbdv" data-k="graf" aria-pressed="${S.bbDv==='graf'}">Gráfico</button></div>`;
-  if(S.bbDv!=='graf'){h+=L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;return h+'<div class="bbpad"></div>'}
+  if(S.bbDv!=='graf'){h+=bbDayStrip(d0)+(L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`);return h+'<div class="bbpad"></div>'}
   h+=bbDayChart(L,d0,off);
   if(!L.length)h+=`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;
   return h+'<div class="bbpad"></div>'}
@@ -187,12 +179,6 @@ function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=
   return h+'<div class="bbpad"></div>'}
 
 /* --- Mais --- */
-function vBbMais(){const R=(act,k,ic,tone,l,sub)=>`<button class="arow" data-act="${act}"${k?` data-k="${k}"`:''}>${bbTl(ic,tone)}<span class="atx"><b>${l}</b><small>${sub}</small></span><span class="av2">${bbI('chevr')}</span></button>`,G=(t,rows)=>`<div class="agl">${t}</div><div class="acd">${rows}</div>`;
-  return G('Acompanhamento',R('bbtab','saude','saude','sh','Saúde','Boletim, médicos, consultas e vacinas')+R('bbtab','diario','diario','re','Diário','Marcos, foto do mês e notas')+R('bbtab','papeis','doc','ta','Papéis','Prazos, documentos e números'))
-   +G('Em casa',R('bbmedx','','med','sh','Medicamentos','Doses e intervalos')+R('bbstock','','stock','re','Stock','Fraldas e leite')+R('bbpumpx','','pump','bb','Extração e reserva','Leite tirado e guardado'))
-   +G('Ferramentas',R('bbsndx','','som','sl','Sons calmantes','Ruído branco, chuva e outros')+R('bbrepx','','pdf','ta','Relatório PDF','Resumo para o médico')+R('bbwid','','tel','ev','Widgets do iPhone','Ecrã bloqueado e Atalhos'))
-   +G(esc(BB().title),R('bbprof','','editar','bb','Perfil','Nome, nascimento e separador'))+'<div class="bbpad"></div>'}
-
 /* --- cliques --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;if(!a.startsWith('bb'))return;
   const press=()=>{b.parentElement.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -200,7 +186,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbnight':return bbNightToggle();
     case 'bbday':S.bbDay=Math.max(0,(S.bbDay||0)+(+d.v));return render();
     case 'bbdv':S.bbDv=d.k;return render();
-    case 'bbsh-mama':{if(bbRunning('feed')){S.bbTab='';render();window.scrollTo({top:0,behavior:'smooth'});return toast('A mamada está a decorrer: está no cartão de cima')}bbWReset();S.bbM=null;return bbShMama()}
+    case 'bbsh-mama':{if(bbRunning('feed')){closeSheet(true);S.bbTab='';render();window.scrollTo({top:0,behavior:'smooth'});return toast('A mamada está a decorrer: está no cartão de cima')}bbWReset();S.bbM=null;return bbShMama()}
     case 'bbsh-bib':bbWReset();S.bbB=null;return bbShBib();
     case 'bbsh-dia':bbWReset();S.bbF=null;return bbShDia();
     case 'bbsh-sono':bbWReset();return bbShSono();
@@ -277,10 +263,11 @@ const BBWID=/*BBWID*/'';
 function bbWidScript(){const m=meM();if(!m||!m.siri_token)return null;return BBWID.replace('__URL__',SB_URL).replace('__KEY__',SB_KEY).replace('__TOKEN__',m.siri_token)}
 function bbWidSheet(){const ok=!!bbWidScript(),P=[['','Estado da mamada; ao tocar abre o painel'],['mama','Começa a mamada, ou termina se já estiver a decorrer'],['lado','Muda de lado (ou começa pelo lado sugerido)'],['parar','Termina a mamada'],['xixi','Regista xixi'],['coco','Regista cocó'],['ambos','Regista xixi e cocó']];
   sheet(shHead('Widgets do iPhone')+`<p class="note" style="margin:6px 0 2px">Mamadas e fraldas no ecrã bloqueado, com a app grátis Scriptable. Cada um copia o script no seu iPhone: os registos ficam com o nome de quem os fez.</p>
+  <p class="note bbwnew">Novo na versão 5.9: símbolos em vez de emojis e «A seguir» no widget grande. Se já tinham o script, copiem-no outra vez e substituam o antigo no Scriptable.</p>
   <ol class="bbsteps"><li><b>Instala o Scriptable</b><a class="sbtn bbsrc" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Abrir na App Store</a></li>
   <li><b>Copia o script</b>${ok?`<button class="btn y" data-act="bbwidcp" style="margin-top:8px;width:100%">Copiar script</button>`:'<small>Falta o link secreto da Siri nesta conta. Abre Ajustes → Siri uma vez e volta aqui.</small>'}</li>
   <li><b>Cola no Scriptable</b><small>Abre o Scriptable, carrega em <b>+</b> (em cima, à direita), cola e dá ao script o nome «Bebé».</small></li>
-  <li><b>Põe os widgets</b><small>Ecrã bloqueado: mantém o dedo no ecrã → Personalizar → Ecrã bloqueado → toca na zona dos widgets → Scriptable. Ecrã principal: o widget médio tem todos os botões. Depois toca no widget e escolhe Script «Bebé» e o Parameter:</small></li></ol>
+  <li><b>Põe os widgets</b><small>Ecrã bloqueado: mantém o dedo no ecrã → Personalizar → Ecrã bloqueado → toca na zona dos widgets → Scriptable. Ecrã principal: o widget médio tem todos os botões; o grande mostra também o resumo de hoje e o que vem a seguir (medicamentos, consultas e prazos). Depois toca no widget e escolhe Script «Bebé» e o Parameter:</small></li></ol>
   <div class="bbwt">${P.map(([k,l])=>`<div><code>${k||'(vazio)'}</code><span>${l}</span></div>`).join('')}</div>
   <p class="note">No ecrã bloqueado, ao tocar o iPhone pede o Face ID e abre o Scriptable: o registo fica feito e aparece um painel com as outras ações e «Desfazer». O tempo da mamada conta sozinho no widget; o resto atualiza-se a cada poucos minutos.</p>
   <p class="note">Sem abrir apps: no app Atalhos cria um atalho com a ação do Scriptable «Run Script» (script «Bebé», parâmetro por exemplo <code>xixi</code>) e põe-no no Centro de Controlo ou no botão de ação.</p>

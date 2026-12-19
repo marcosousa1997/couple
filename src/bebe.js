@@ -188,8 +188,7 @@ function bbProfSheet(){const p=BB();
   <label class="f">Menina ou menino</label><div class="seg bbseg" id="bbpsx">${[['f','Menina'],['m','Menino']].map(([k,l])=>`<button data-act="bbpsx" data-k="${k}" aria-pressed="${!!(p&&p.extra&&p.extra.sex===k)}">${l}</button>`).join('')}</div><p class="note" style="margin-top:6px">Só para as curvas de crescimento da OMS.</p>
   <p class="err" id="bbperr" role="alert"></p>
   <div class="actions"><button class="btn y" data-act="bbpsave">${p?'Guardar':'Ativar'}</button></div>
-  ${p?`<div class="acd" style="margin-top:18px"><button class="arow" data-act="bbmeds0">${'<span class="aic" style="background:var(--bbB);color:var(--bb)">'+bbI('list')+'</span>'}<span class="atx"><b>Medicamentos</b><small>Doses e intervalos</small></span><span class="av2">${bbI('chevr')}</span></button><button class="arow" data-act="bbstock">${'<span class="aic" style="background:var(--tShB);color:var(--tSh)">'+bbI('cart')+'</span>'}<span class="atx"><b>Stock</b><small>Fraldas, leite e o que se gasta</small></span><span class="av2">${bbI('chevr')}</span></button></div>
-  <button class="link" data-act="bbhide" style="margin:14px 2px 0">Esconder o separador neste telemóvel</button>`:''}`)}
+  ${p?`<button class="link" data-act="bbhide" style="margin:14px 2px 0">Esconder o separador neste telemóvel</button>`:''}`)}
 
 /* --- editar um registo --- */
 function bbEdit(id){const x=S.items.get(id);if(!x)return;if(bbt(x)==='feed'&&(x.extra||{}).how==='mama'&&(x.extra.seg||[]).length)return bbFeedEdit(id);const e=x.extra||{},t=e.t,a=ms(x.at),b=x.end_at?ms(x.end_at):null,sd=bbSides(x);
@@ -258,18 +257,25 @@ function bbRow(x){const e=x.extra||{},a=ms(x.at),b=x.end_at?ms(x.end_at):null;
   if(bbt(x)==='temp'&&e.c>=38)sub='febre';
   const m=mem(x.created_by);
   return `<div class="it bbit"><span class="tm">${hm(a)}</span><button class="bd" data-act="bbedit" data-id="${esc(x.id)}"><b>${esc(bbLabel(x))}</b>${sub||x.notes?`<small>${esc([sub,x.notes].filter(Boolean).join(' · '))}</small>`:''}</button>${m?avH(m,20):''}</div>`}
-function bbSubs(){return {saude:['Saúde','mais','Mais'],diario:['Diário','mais','Mais'],papeis:['Papéis','mais','Mais'],boletim:['Boletim digital','saude','Saúde'],medicos:['Médicos','saude','Saúde'],consultas:['Consultas e exames','saude','Saúde'],docs:['Documentos e números','papeis','Papéis']}}
+// sub-páginas: [título, pai, nome do pai]. Dia e Semana são o separador Registos; Saúde é separador próprio
+function bbSubs(){return {diario:['Diário','mais','Mais'],papeis:['Papéis','mais','Mais'],boletim:['Boletim digital','saude','Saúde'],medicos:['Médicos','saude','Saúde'],consultas:['Consultas e exames','saude','Saúde'],cresc:['Crescimento','saude','Saúde'],docs:['Documentos e números','papeis','Papéis']}}
+function bbTopOf(tab,pre){const SUB=bbSubs();let t=tab,n=0;while(SUB[t]&&n++<5){const par=SUB[t][1];if(par==='mais')return pre?t:'mais';t=par}return t==='dia'||t==='semana'?'reg':t}
 function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ainda sem bebé</p><span class="note">Ativa o separador para registar mamadas, fraldas e sono.</span><div class="actions"><button class="btn y" data-act="bbprof">Ativar</button></div></div>`;
-  let tab=S.bbTab!=null?S.bbTab:(S.bbTab=lget('bbtab')||'');const SUB=bbSubs();if(!['','dia','semana','mais'].includes(tab)&&!SUB[tab])tab=S.bbTab='';
-  const pre=bbPre(),sub=SUB[tab],top=sub?(sub[1]==='mais'?tab:sub[1]):tab,view=()=>({saude:vBbSaude,diario:vBbDiario,papeis:vBbPapeis,boletim:vBbBoletim,medicos:vBbMedicos,consultas:vBbConsultas,docs:vBbDocs}[tab])();
-  const back=()=>`<button class="bbback" data-act="bbtab" data-k="${sub[1]}">‹ ${sub[2]} <b>${sub[0]}</b></button>`;
-  if(pre){S.bbTab=tab=sub?tab:'';let h=`<div class="seg bbtabs" role="tablist">${[['','Agora'],['saude','Saúde'],['diario','Diário'],['papeis','Papéis']].map(([k,l])=>`<button role="tab" data-act="bbtab" data-k="${k}" aria-pressed="${(sub?top:tab)===k}">${l}</button>`).join('')}</div>`;
+  let tab=S.bbTab!=null?S.bbTab:(S.bbTab=lget('bbtab')||'');const SUB=bbSubs();if(!['','dia','semana','mais','saude'].includes(tab)&&!SUB[tab])tab=S.bbTab='';
+  const pre=bbPre();if(pre&&['dia','semana','mais'].includes(tab))tab=S.bbTab='';
+  const sub=SUB[tab],view=()=>({saude:vBbSaude,diario:vBbDiario,papeis:vBbPapeis,boletim:vBbBoletim,medicos:vBbMedicos,consultas:vBbConsultas,cresc:vBbCresc,docs:vBbDocs}[tab])();
+  const back=()=>`<button class="bbback" data-act="bbtab" data-k="${sub[1]}">‹ ${sub[2]} <b>${sub[0]}</b></button>`,top=bbTopOf(tab,pre);
+  const tabs=L=>`<div class="seg bbtabs" role="tablist">${L.map(([k,l,go])=>`<button role="tab" data-act="bbtab" data-k="${go!=null?go:k}" aria-pressed="${top===k}">${l}</button>`).join('')}</div>`;
+  if(pre){let h=tabs([['','Agora'],['saude','Saúde'],['diario','Diário'],['papeis','Papéis']]);
+    if(tab==='saude')return h+vBbSaude();
     if(sub)return h+(sub[1]!=='mais'?back():'')+view();
     return h+`<div class="bblive bbpre"><div class="bblh">${bbTl('baby','bb')}<span>${esc(p.title)} ainda não nasceu</span></div><small>Data prevista: ${esc(bbDay(ms(p.at)))}. Vacinas, consultas e prazos estão calculados a partir desta data. Quando nascer, confirma o dia e tudo é recalculado.</small><div class="bbla"><button class="btn y" data-act="bbborn">Já nasceu</button></div></div><p class="note" style="margin:14px 6px 0;text-align:center">Os botões de mamadas, fraldas e sono aparecem quando ela nascer.<br>Entretanto, Saúde e Papéis já mostram as datas previstas.</p>`}
   setTimeout(bbPhotoGC,1500);
-  let h=`<div class="seg bbtabs" role="tablist">${[['','Agora'],['dia','Dia'],['semana','Semana'],['mais','Mais']].map(([k,l])=>`<button role="tab" data-act="bbtab" data-k="${k}" aria-pressed="${(sub?'mais':tab)===k}">${l}</button>`).join('')}</div>`;
+  let h=tabs([['','Agora'],['reg','Registos',lget('bbreg')==='semana'?'semana':'dia'],['saude','Saúde'],['mais','Mais']]);
   if(sub)return h+back()+view()+'<div class="bbpad"></div>';
-  if(tab==='dia')return h+vBbDia();if(tab==='semana')return h+vBbSemana();if(tab==='mais')return h+vBbMais();
+  if(tab==='dia'||tab==='semana')return h+`<div class="seg bbseg bbregs" role="tablist" aria-label="Registos">${[['dia','Dia'],['semana','Semana']].map(([k,l])=>`<button role="tab" data-act="bbtab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`+(tab==='dia'?vBbDia():vBbSemana());
+  if(tab==='saude')return h+vBbSaude()+'<div class="bbpad"></div>';
+  if(tab==='mais')return h+vBbMais();
   return h+vBbAgora(p)}
 // cartão no ecrã Hoje
 function bbHoje(){if(!bbOn()){return BB()||lget('bbintro')?'':`<div class="bbal">${bbTl('baby','bb')}<span class="t"><b>Novo: separador Bebé</b><small>Mamadas, fraldas, sono e medicamentos, a dois</small></span><button class="sbtn y" data-act="bbprof">Ativar</button><button class="sbtn" data-act="bbintrox" aria-label="Agora não">${bbI('x')}</button></div>`}

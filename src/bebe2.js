@@ -36,7 +36,7 @@ function bbState(x,b){const c=bbChk(x.k),due=x.due!==undefined?x.due:b!=null?bbD
 function bbChkRow(x,b,kind){const st=bbState(x,b);
   return `<div class="bbcr ${st.cls}"><button class="ck${st.c?' on':''}" data-act="bbchk" data-k="${esc(x.k)}" data-t="${esc(x.t)}" aria-label="${st.c?'Desmarcar':'Marcar como feito'}">${IC.chk}</button><button class="bd" ${st.ap?`data-act="bbzape" data-id="${esc(st.ap.id)}"`:`data-act="bbchkd" data-k="${esc(x.k)}" data-t="${esc(x.t)}"`}><b>${esc(x.t)}</b><small>${esc(x.s||'')}</small><small class="st">${esc(st.txt)}${st.c&&st.c.notes?' · '+esc(st.c.notes):''}</small></button>${kind==='c'&&!st.c&&!st.ap&&st.due?`<button class="sb2" data-act="bbcal" data-k="${esc(x.k)}" aria-label="Marcar" title="Marcar">${bbI('cal')}</button>`:(kind==='p'||kind==='x')&&x.url?`<a class="sb2" href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(x.src||'site oficial')}" title="${esc(x.src||'Site oficial')}">${bbI('link')}</a>`:''}${kind==='p'&&!st.c?`<button class="sb2" data-act="bbtask" data-k="${esc(x.k)}" aria-label="Criar tarefa" title="Criar tarefa">${bbI('task')}</button>`:''}</div>`}
 function bbChkSheet(k,t){const c=bbChk(k),x=[...BBC,...BBR,...bbVacs(),...bbVacsX(),...bbPapers()].find(y=>y.k===k)||{},st=bbState(x,bbBirth());
-  sheet(shHead(esc(t))+`${x.l||x.s?`<p class="bbinfo">${esc(x.l||x.s)}</p>`:''}${!c&&st.txt?`<p class="note" style="margin:6px 0 0;font-weight:600">${esc(st.txt)}</p>`:''}${x.url?`<a class="sbtn bbsrc" href="${esc(x.url)}" target="_blank" rel="noopener">${bbI('link')}Abrir ${esc(x.src||'site oficial')}</a>`:''}
+  sheet(shHead(esc(t))+`${x.l||x.s?`<p class="bbinfo">${esc(x.l||x.s)}</p>`:''}${!c&&st.txt?`<p class="note" style="margin:6px 0 0;font-weight:600">${esc(st.txt)}</p>`:''}${x.url?`<a class="sbtn bbsrc" href="${esc(x.url)}" target="_blank" rel="noopener">${bbI('link')}Abrir ${esc(x.src||'site oficial')}</a>`:''}${!c&&bbPapers().some(y=>y.k===k)?`<button class="sbtn bbsrc" data-act="bbtask" data-k="${esc(k)}" style="margin-left:6px">${bbI('task')}Criar tarefa</button>`:''}
   <label class="f" for="bbcd">Feito no dia</label><input id="bbcd" type="date" value="${ymd(c?ms(c.at):Date.now())}">
   <label class="f" for="bbcn">Notas</label><input id="bbcn" value="${esc(c?c.notes:'')}" maxlength="200" placeholder="Opcional (ex.: onde, quem, lote)">
   <div class="actions">${c?`<button class="btn r" data-act="bbchkx" data-k="${esc(k)}">Desmarcar</button>`:''}<button class="btn y" data-act="bbchks" data-k="${esc(k)}" data-t="${esc(t)}">Guardar</button></div>`)}
@@ -128,24 +128,21 @@ function bbDiaryDel(id){const x=S.items.get(id);if(!x)return;const ph=(x.extra&&
 function bbPhView(p){sheet(shHead('Foto')+`<div class="bbbig" data-bbph="1">${bbImg(p)}</div>`);bbUrls([p])}
 
 /* --- separadores do Bebé --- */
-function vBbSaude(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows();
+function vBbSaude(){let h='';
+  if(bbPre())h+=`<div class="bbal" style="margin:0 0 12px">${bbTl('cal','ev')}<span class="t"><b>Datas previstas</b><small>Contadas a partir da data prevista do parto. Quando ela nascer, carrega em «Já nasceu» no Agora.</small></span></div>`;
+  h+=bbSaudeProx()+bbSaudeTiles()+bbCalHTML();
+  h+=`<p class="note" style="margin:14px 6px 0">Datas aproximadas, contadas a partir do nascimento, segundo o Programa Nacional de Vacinação e o Programa de Saúde Infantil da DGS; vacinas fora do PNV segundo a DGS, a Sociedade Portuguesa de Pediatria e a DECO. Vale sempre o que o centro de saúde marcar.</p>`;
+  return h}
+function vBbCresc(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows();
   const last=k=>gs.find(x=>x.extra[k]>0),prev=k=>gs.filter(x=>x.extra[k]>0)[1];
-  let h=bbSaudeTop()+`<h2 style="justify-content:space-between"><span>Crescimento</span><button class="link" data-act="bbgrow" style="padding:0 6px;min-height:0">+ Medição</button></h2>`;
+  let h=`<div class="bbnxh" style="margin-top:0"><b>Últimas medições</b><button class="link" data-act="bbgrow">+ Medição</button></div>`;
   if(!sex)h+=`<div class="bbal">${bbTl('cresc','sh')}<span class="t"><b>Menina ou menino?</b><small>As curvas da OMS são diferentes para cada um</small></span><button class="sbtn" data-act="bbsex" data-k="f">Menina</button><button class="sbtn" data-act="bbsex" data-k="m">Menino</button></div>`;
   h+=`<div class="bbsum bbgr">${Object.entries(GROW).map(([k,g])=>{const x=last(k),pv=prev(k),d=x&&b!=null?Math.round((dayStart(ms(x.at))-b)/DAY):null,pc=x&&sex?bbPct(g.ind,sex,d,+x.extra[k]):null;
     const df=x&&pv?(+x.extra[k]-pv.extra[k]):null,dd=x&&pv?Math.round((ms(x.at)-ms(pv.at))/DAY):0;
     return `<button class="${S.bbG===k?'on':''}" data-act="bbgk" data-k="${k}"><small>${g.n}</small><b>${x?g.f(+x.extra[k])+' '+g.u:'—'}</b><span>${x?esc([bbPctTxt(pc),df!=null&&dd?(df>=0?'+':'−')+(k==='w'?Math.round(Math.abs(df)*1000)+' g':g.f(Math.abs(df))+' cm')+' em '+dd+' d':''].filter(Boolean).join(' · ')||bbDay(ms(x.at))):'sem medições'}</span></button>`}).join('')}</div>`;
   if(sex&&gs.length)h+=`<div class="card bbchw">${bbChart(S.bbG||'w')}<p class="note" style="margin:4px 0 0">Curvas da OMS (as do boletim de saúde). Quem avalia o crescimento é o médico ou a enfermeira.</p></div>`;
-  if(gs.length)h+=`<div class="list">${gs.slice(0,6).map(x=>`<div class="it"><span class="tm">${bbDay(ms(x.at))}</span><button class="bd" data-act="bbgrow" data-id="${esc(x.id)}"><b>${esc(Object.entries(GROW).filter(([k])=>x.extra[k]>0).map(([k,g])=>g.f(+x.extra[k])+' '+g.u).join(' · '))}</b></button></div>`).join('')}</div>`;
-  const cs=BBC.map(x=>({...x,st:bbState(x,b)})),vs=bbVacs().map(x=>({...x,st:bbState(x,b)}));
-  const cut=a=>{const i=a.findIndex(x=>!x.st.c);const from=Math.max(0,i<0?a.length-2:i-1);return S.bbAllC?a:a.slice(from,from+4)};
-  h+=`<h2 style="justify-content:space-between"><span>Vacinas <span class="n">${vs.filter(x=>x.st.c).length}/${vs.length}</span></span><button class="link" data-act="bballc" style="padding:0 6px;min-height:0">${S.bbAllC?'Menos':'Ver todas'}</button></h2><div class="list bbcl">${cut(vs).map(x=>bbChkRow(x,b,'v')).join('')}</div>`;
-  const xs=bbVacsX().map(x=>({...x,st:bbState(x,b)})),rs=BBR.map(x=>({...x,st:bbState(x,b)}));
-  h+=`<h2>Vacinas fora do PNV <span class="n">${xs.filter(x=>x.st.c).length}/${xs.length}</span></h2><div class="list bbcl">${xs.map(x=>bbChkRow(x,b,'x')).join('')}</div><p class="note" style="margin:6px 6px 0">Não são obrigatórias. Toca numa para ver o que é, e decidam com o pediatra ou o médico de família.</p>`;
-  h+=`<h2>Consultas de saúde infantil <span class="n">${cs.filter(x=>x.st.c).length}/${cs.length}</span></h2><div class="list bbcl">${cut(cs).map(x=>bbChkRow(x,b,'c')).join('')}</div>`;
-  h+=`<h2>Rastreios <span class="n">${rs.filter(x=>x.st.c).length}/${rs.length}</span></h2><div class="list bbcl">${rs.map(x=>bbChkRow(x,b,'c')).join('')}</div>`;
-  if(bbPre())h=`<div class="bbal">${bbTl('cal','ev')}<span class="t"><b>Datas previstas</b><small>Contadas a partir da data prevista do parto. Quando ela nascer, carrega em «Já nasceu» no Agora.</small></span></div>`+h;
-  h+=`<p class="note" style="margin:10px 6px 0">Datas aproximadas, contadas a partir do nascimento, segundo o Programa Nacional de Vacinação e o Programa de Saúde Infantil da DGS; vacinas fora do PNV segundo a DGS, a Sociedade Portuguesa de Pediatria e a DECO. Vale sempre o que o centro de saúde marcar.</p>`;
+  if(gs.length)h+=`<div class="list">${gs.map(x=>`<div class="it"><span class="tm">${bbDay(ms(x.at))}</span><button class="bd" data-act="bbgrow" data-id="${esc(x.id)}"><b>${esc(Object.entries(GROW).filter(([k])=>x.extra[k]>0).map(([k,g])=>g.f(+x.extra[k])+' '+g.u).join(' · '))}</b></button></div>`).join('')}</div>`;
+  if(!gs.length)h+=`<p class="note" style="margin:10px 6px 0">Junta o peso, o comprimento ou o perímetro cefálico do boletim ou da consulta. As medições das consultas registadas também aparecem aqui.</p>`;
   return h}
 function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
   const mNow=b?Math.max(0,(()=>{let n=0;while(n<36&&bbAddMo(b,n+1)<=now)n++;return n})()):0;
@@ -157,12 +154,6 @@ function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
   const tl=D.filter(x=>x.extra.mon==null||x.extra.txt);
   h+=`<h2>Diário</h2>`+(tl.length?tl.map(x=>{const mk=x.extra.mk&&BBMK.find(m=>m[0]===x.extra.mk),m=mem(x.created_by),ph=x.extra.ph||[];return `<div class="card bbde"><div class="bbdh2"><b>${mk?bbG(mk[1],16)+esc(mk[2]):x.extra.mon!=null?bbG('foto',16)+esc(x.title):bbG('nota',16)+relDay(ms(x.at),true)}</b><span>${mk||x.extra.mon!=null?esc(bbDay(ms(x.at))):''}${m?avH(m,18):''}</span><button class="sb2" data-act="bbdedit" data-id="${esc(x.id)}" aria-label="Editar">${bbI('edit')}</button></div>${x.extra.txt?`<p>${esc(x.extra.txt)}</p>`:''}${ph.length?`<div class="bbdp n${Math.min(ph.length,4)}">${ph.map(p=>`<button data-act="bbphv" data-p="${esc(p)}">${bbImg(p)}</button>`).join('')}</div>`:''}</div>`}).join(''):'<p class="note" style="margin:0 6px">Ainda vazio. Junta uma nota, uma foto ou marca um marco.</p>');
   return h}
-function vBbPapeis(){const ps=bbPapers(),b=bbBirth(),done=ps.filter(x=>bbChk(x.k)).length,my=bbMyPapers(),md=my.filter(x=>x.extra.done).length,ids=bbPx().ids||{},nid=BBIDS.filter(([k])=>ids[k]).length,nf=bbFiles().length;
-  return `<div class="acd" style="margin-bottom:12px"><button class="arow" data-act="bbtab" data-k="docs">${bbTl('cartao','ta')}<span class="atx"><b>Documentos e números</b><small class="bbzsm">${nid||nf?[nid?nid+(nid===1?' número':' números'):'',nf?nf+(nf===1?' ficheiro':' ficheiros'):''].filter(Boolean).join(' · '):'CC, utente, NISS, NIF e ficheiros'}</small></span><span class="av2">${bbI('chevr')}</span></button></div>
-  <div class="hero" style="margin-bottom:12px"><p class="big">${done}/${ps.length} tratados</p><span class="note">${bbPre()?'Prazos previstos a partir da data prevista do parto; ficam certos quando marcarem o nascimento. ':'Prazos contados a partir do nascimento. '}Confirmados em gov.pt, Segurança Social e Portal das Finanças. Marca o que já está feito: fica visto para os dois.</span><div class="pbar"><i style="width:${Math.round(done/ps.length*100)}%"></i></div></div>
-  <div class="list bbcl">${ps.map(x=>bbChkRow(x,b,'p')).join('')}</div>
-  <h2 style="justify-content:space-between"><span>Os vossos papéis${my.length?` <span class="n">${md}/${my.length}</span>`:''}</span><button class="link" data-act="bbzpn" style="padding:0 6px;min-height:0">+ Papel</button></h2>
-  ${my.length?`<div class="list bbcl">${my.map(bbPaperRow).join('')}</div>`:`<button class="bbzempty" data-act="bbzpn">Juntem outros papéis, com prazo, link e notas</button>`}<div class="bbpad"></div>`}
 // avisos que aparecem nos registos: consultas, vacinas e prazos nos próximos 7 dias
 function bbUpcoming(){const b=bbBirth();if(b==null)return [];const out=[];
   for(const [x,ic] of [...BBC.map(x=>[x,'saude']),...BBR.map(x=>[x,'saude']),...bbVacs().map(x=>[x,'vacina']),...bbVacsX().map(x=>[x,'vacina']),...bbPapers().filter(x=>x.dl).map(x=>[x,'doc'])]){const st=bbState(x,b);if(!st.c&&!st.ap&&st.dd!=null&&st.dd>=-3&&st.dd<=7)out.push({x,ic,st})}
@@ -177,7 +168,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
       const p=snap(BB());p.at=toIso(t);p.all_day=true;p.extra={...p.extra,born:true,...(tv?{bt:tv}:{})};put(p,true);
       if(!bbMk('nasceu'))put({id:rid(),kind:'baby',title:'Nascimento',at:toIso(t),alerts:[],extra:{t:'diary',mk:'nasceu',txt:tv?'Nasceu às '+tv+'.':'',ph:[]}},true);
       closeSheet();toast('Parabéns! Datas recalculadas a partir de '+bbDay(t));return}
-    case 'bbtab':S.bbTab=d.k;lset('bbtab',d.k);window.scrollTo(0,0);return render();
+    case 'bbtab':S.bbTab=d.k;lset('bbtab',d.k);if(d.k==='dia'||d.k==='semana')lset('bbreg',d.k);if(b.closest('.sheet'))closeSheet(true);window.scrollTo(0,0);return render();
     case 'bbsex':{const p=snap(BB());p.extra={...p.extra,sex:d.k};put(p,true);return render()}
     case 'bbgk':S.bbG=d.k;return render();
     case 'bbgrow':return bbGrowSheet(d.id);

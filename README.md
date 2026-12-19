@@ -40,6 +40,7 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 - **Atualização 5.5** (widgets do iPhone com o Scriptable): correr `supabase/009_bebe_widget.sql`. O script copia-se na app em Bebé → Mais → Widgets do iPhone e usa o link secreto da Siri de quem o copia.
 - **Atualização 5.6** (corrigir uma mamada num só ecrã, lista do Dia com mamadas, xixis e cocós, o biberão do copo coletor deixa de contar como mamada): correr `supabase/010_bebe_copo.sql`.
 - **Atualização 5.7** (Bebé com os ícones de linha da app em vez de emojis, Mais em listas como os Ajustes, pílulas e rótulos iguais aos do resto da app, listas de Papéis e Saúde corrigidas): só a app; não há SQL.
+- **Atualização 5.9.0** (nova arrumação do Bebé: separadores Agora · Registos · Saúde · Mais, «A seguir» no Agora, calendário de saúde único, Papéis por prazo, botão + com uma folha só, Sons no topo; widgets com símbolos em vez de emojis e «A seguir» no grande): correr `supabase/012_bebe_seguir.sql` e copiar o script dos widgets outra vez.
 - **Atualização 5.8.0** (Saúde e Papéis: médicos com foto e telefone, consultas e exames marcados e registados com anexos, boletim digital como o BSIJ, vacinas fora do PNV e rastreios, papéis à mão, documentos e números): correr `supabase/011_bebe_pdf.sql` (o armazenamento do bebé passa a aceitar PDF até 10 MB).
 - **Atualização 5.7.1** (leite do copo coletor: no biberão, na reserva — frigorífico ou congelador — ou não usado): só a app; não há SQL.
 

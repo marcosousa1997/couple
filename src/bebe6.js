@@ -35,7 +35,7 @@ function bbApRow(x){const e=x.extra,t=ms(x.at),p=lp(t),d=bbDocBy(e.doc),past=day
   const meas=g?Object.entries(GROW).filter(([k])=>g.extra[k]>0).map(([k,gg])=>gg.f(+g.extra[k])+' '+gg.u).join(' · '):'';
   const sub=[x.all_day?'':hm(t),x.location||(d&&d.loc)||'',d&&!x.title.includes(d.n)?d.n:''].filter(Boolean).join(' · ');
   const st=e.done?['ok','Feita'+(meas?' · '+meas:'')+((e.ph||[]).length?' · '+(e.ph.length===1?'1 anexo':e.ph.length+' anexos'):'')]:past?['late','Já foi? Toca para registar']:[dayStart(t)-dayStart(Date.now())<=2*DAY?'soon':'',(BBAT[e.ty]||BBAT.cons)[0]+(x.extra.ev?' · na agenda':'')];
-  return `<div class="bbzap ${st[0]}"><span class="bbzdt"><b>${p.d}</b><small>${MC[p.m-1]}${p.y!==lp(Date.now()).y?' '+String(p.y).slice(2):''}</small></span><button class="bd" data-act="bbzape" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}<small class="st">${esc(st[1])}</small></button>${d&&d.tel&&!e.done?`<a class="sb2" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('tel',16)}</a>`:''}</div>`}
+  return `<div class="bbzap ${st[0]}"><span class="bbzdt"><b>${p.d}</b><small>${MC[p.m-1]}${p.y!==lp(Date.now()).y?' '+String(p.y).slice(2):''}</small></span><button class="bd" data-act="bbzape" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}<small class="st">${esc(st[1])}</small></button>${d&&d.tel&&!e.done?`<a class="sb2" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('fone',16)}</a>`:''}</div>`}
 
 function vBbConsultas(){const A=bbAppts(),t0=dayStart(Date.now()),asc=(a,b)=>ms(a.at)-ms(b.at),desc=(a,b)=>ms(b.at)-ms(a.at);
   const fut=A.filter(x=>!x.extra.done&&ms(x.at)>=t0).sort(asc),pend=A.filter(x=>!x.extra.done&&ms(x.at)<t0).sort(desc),done=A.filter(x=>x.extra.done).sort(desc);
@@ -120,14 +120,14 @@ const BBESP=['Pediatria','Medicina Geral e Familiar','Enfermagem de saúde infan
 let BBDP=null; // ficha em edição: {id, ph, file:{b,u}, del}
 function vBbMedicos(){const ds=bbDocs(),nx=bbApptNext();bbUrls(ds.map(d=>d.ph).filter(Boolean));
   let h=`<div class="bbda"><button class="btn y" data-act="bbzdoc">${bbI('plus')} Médico ou enfermeiro</button></div>`;
-  if(ds.length)h+=`<div class="acd">${ds.map(d=>{const a=nx.find(y=>y.extra.doc===d.id);return `<div class="arow bbzdr"><button class="bbzdb" data-act="bbzdocv" data-id="${esc(d.id)}">${bbAv(d)}<span class="atx"><b>${esc(d.n)}</b><small class="bbzsm">${esc([d.esp,d.loc].filter(Boolean).join(' · ')||'Toca para completar')}</small>${a?`<small class="bbznx">${bbG('cal',13)}${esc(bbApWhen(a))}</small>`:''}</span></button>${d.tel?`<a class="sb2 bbzcall" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('tel',17)}</a>`:''}</div>`}).join('')}</div>`;
+  if(ds.length)h+=`<div class="acd">${ds.map(d=>{const a=nx.find(y=>y.extra.doc===d.id);return `<div class="arow bbzdr"><button class="bbzdb" data-act="bbzdocv" data-id="${esc(d.id)}">${bbAv(d)}<span class="atx"><b>${esc(d.n)}</b><small class="bbzsm">${esc([d.esp,d.loc].filter(Boolean).join(' · ')||'Toca para completar')}</small>${a?`<small class="bbznx">${bbG('cal',13)}${esc(bbApWhen(a))}</small>`:''}</span></button>${d.tel?`<a class="sb2 bbzcall" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('fone',17)}</a>`:''}</div>`}).join('')}</div>`;
   else h+=`<p class="note" style="margin:12px 6px">Junta a pediatra, a médica e a enfermeira de família e outros que acompanhem a ${esc(BB().title)}: foto, especialidade, onde dão consulta e telefone para ligar com um toque.</p>`;
-  h+=`<div class="agl">Números úteis</div><div class="acd">${[['SNS 24','Aconselhamento de saúde, 24 horas','808242424','808 24 24 24','tel','ev'],['Centro Antivenenos','Intoxicações · grátis, 24 horas','800250250','800 250 250','aviso','ta'],['Emergência','INEM, bombeiros, polícia','112','112','sos','co']].map(([n,s,t,tl,ic,tn])=>`<a class="arow" href="tel:${t}">${bbTl(ic,tn)}<span class="atx"><b>${n}</b><small>${s}</small></span><span class="bbzph">${tl}</span></a>`).join('')}</div>`;
+  h+=`<div class="agl">Números úteis</div><div class="acd">${[['SNS 24','Aconselhamento de saúde, 24 horas','808242424','808 24 24 24','fone','ev'],['Centro Antivenenos','Intoxicações · grátis, 24 horas','800250250','800 250 250','aviso','ta'],['Emergência','INEM, bombeiros, polícia','112','112','sos','co']].map(([n,s,t,tl,ic,tn])=>`<a class="arow" href="tel:${t}">${bbTl(ic,tn)}<span class="atx"><b>${n}</b><small>${s}</small></span><span class="bbzph">${tl}</span></a>`).join('')}</div>`;
   return h+'<div class="bbpad"></div>'}
 function bbDocView(id){const d=bbDocBy(id);if(!d)return;const A=bbAppts().filter(x=>x.extra.doc===id),t0=dayStart(Date.now());
   const fut=A.filter(x=>!x.extra.done&&ms(x.at)>=t0).sort((a,b)=>ms(a.at)-ms(b.at)),past=A.filter(x=>!fut.includes(x)).sort((a,b)=>ms(b.at)-ms(a.at));
   sheet(shHead('Ficha')+`<div class="bbzdh">${bbAv(d,1)}<b>${esc(d.n)}</b>${d.esp?`<small>${esc(d.esp)}</small>`:''}${d.loc?`<small>${esc(d.loc)}</small>`:''}</div>
-  ${d.tel||d.tel2?`<div class="bbzbtns">${d.tel?`<a class="btn y bbzbtn" href="${esc(bbTelH(d.tel))}">${bbG('tel',18)}Ligar · ${esc(d.tel)}</a>`:''}${d.tel2?`<a class="btn bbzbtn" href="${esc(bbTelH(d.tel2))}">${bbG('tel',18)}${esc(d.tel2)}</a>`:''}</div>`:''}
+  ${d.tel||d.tel2?`<div class="bbzbtns">${d.tel?`<a class="btn y bbzbtn" href="${esc(bbTelH(d.tel))}">${bbG('fone',18)}Ligar · ${esc(d.tel)}</a>`:''}${d.tel2?`<a class="btn bbzbtn" href="${esc(bbTelH(d.tel2))}">${bbG('fone',18)}${esc(d.tel2)}</a>`:''}</div>`:''}
   <div class="bbzbtns"><button class="sbtn" data-act="bbzapn" data-doc="${esc(id)}">${bbI('plus')}Marcar consulta</button><button class="sbtn" data-act="bbzdoc" data-id="${esc(id)}">${bbI('edit')}Editar</button></div>
   ${d.nt?`<p class="bbinfo" style="white-space:pre-line">${esc(d.nt)}</p>`:''}
   ${fut.length?`<h2>Marcadas</h2><div class="list bbzl">${fut.map(bbApRow).join('')}</div>`:''}${past.length?`<h2>Anteriores</h2><div class="list bbzl">${past.slice(0,12).map(bbApRow).join('')}</div>`:''}
@@ -221,11 +221,6 @@ function vBbBoletim(){const p=BB(),e=bbPx(),b=bbBolVals(),ids=e.ids||{},born=bbB
   h+=`<p class="note" style="margin:10px 6px 0">Segue as partes do Boletim de Saúde Infantil e Juvenil em papel. O oficial é o e-Boletim, na Área do Cidadão do SNS; este serve para terem tudo à mão.</p>`;
   return h+'<div class="bbpad"></div>'}
 const bbBorn=()=>{const p=BB();return !!(p&&p.extra&&p.extra.born)};
-
-/* --- topo da Saúde --- */
-function bbSaudeTop(){const R=(k,ic,tn,l,sub)=>`<button class="arow" data-act="bbtab" data-k="${k}">${bbTl(ic,tn)}<span class="atx"><b>${l}</b><small class="bbzsm">${esc(sub)}</small></span><span class="av2">${bbI('chevr')}</span></button>`;
-  const b=bbBolVals(),nf=BOLS.filter(s=>s.show(b).some(r=>r[1]!=null&&r[1]!=='')).length,ds=bbDocs(),nx=bbApptNext()[0];
-  return `<div class="acd" style="margin-bottom:4px">${R('boletim','bol','sh','Boletim digital',nf?nf+' de '+BOLS.length+' partes preenchidas':'Nascimento, rastreios, alergias…')}${R('medicos','esteto','ev','Médicos',ds.length?ds.map(d=>d.n).join(', '):'Fichas com foto e telefone')}${R('consultas','cal','bb','Consultas e exames',nx?'Próxima: '+nx.title+' · '+bbApWhen(nx):'Marcar e registar')}</div>`}
 
 /* --- papéis à mão (itens t:'paper') --- */
 const bbMyPapers=()=>all('baby').filter(x=>bbt(x)==='paper').sort((a,b)=>(!!a.extra.done-!!b.extra.done)||((a.at?ms(a.at):9e15)-(b.at?ms(b.at):9e15)));
