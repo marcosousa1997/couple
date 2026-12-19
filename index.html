@@ -403,7 +403,12 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbfx{width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}.bbfr .bbadjl{text-align:center}
 .bbfadd{display:block;margin:2px 0 4px;font-size:14.5px}
 .bbr3{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
-.bbr3+.bbr3,.bbgap+.bbr3{border-top:1px solid var(--line)}
+.bbr3+.bbr3,.bbgap+.bbr3,.bblist>.bbgrp+.bbgrp{border-top:1px solid var(--line)}
+.bbsubs{display:flex;flex-direction:column;gap:4px;margin:-2px 14px 10px 70px}
+.bbsub{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:7px 10px;text-align:left;font:inherit;cursor:pointer;background:var(--plane);color:var(--ink)}
+.bbsub.k-diaper.xixi{background:var(--xiB)}.bbsub.k-diaper.coco,.bbsub.k-diaper.ambos{background:var(--coB)}.bbsub.k-temp,.bbsub.k-med{background:var(--tShB)}
+.bbsub .t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;width:40px;flex:none}.bbsub .e{font-size:16px;width:22px;text-align:center;flex:none;letter-spacing:-3px}
+.bbsub .l{display:flex;flex-direction:column;min-width:0}.bbsub .l b{font-size:14px;font-weight:600;color:var(--ink)}.bbsub .l small{font-size:12px;color:var(--mute)}
 .bbr3 .tm{width:44px;flex:none;display:flex;flex-direction:column;padding-top:2px}.bbr3 .tm b{font-size:14.5px;font-variant-numeric:tabular-nums}.bbr3 .tm small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bbr3 .ic2{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}.bbr3 .ic2 svg{width:18px;height:18px}
 .bbr3 .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:1px}.bbr3 .tx>b{font-size:15.5px;font-weight:600}.bbr3 .tx small{color:var(--mute);font-size:13px}
@@ -908,7 +913,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.6.0';
+const VERSION='5.6.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -3102,8 +3107,8 @@ function vBbAgora(p){const rf=bbRunning('feed'),night=bbNight();let h=bbSndBar()
   for(const u of bbUpcoming().slice(0,2))al+=`<button class="bbal" data-act="bbtab" data-k="${u.ic==='📄'?'papeis':'saude'}"><span>${u.ic}</span><span class="t"><b>${esc(u.x.t)}</b><small>${esc(u.st.txt)}</small></span>${bbI('chevr')}</button>`;
   if(night)return h+am+`<p class="note bbnn">Modo noite: escuro e só o essencial. Liga-se sozinho das 21h às 7h.</p><div class="bbpad"></div>`;
   h+=bbStrip();
-  const rec=BL().filter(x=>BBLOG.has(bbt(x))&&!bbIsCup(x)).slice(0,4);
-  h+=rec.length?`<div class="bbrec">${rec.map(x=>bbRow3(x)).join('')}<button class="link" data-act="bbtab" data-k="dia">Ver tudo no Dia</button></div>`:'';
+  const rec=BL().filter(x=>BBLOG.has(bbt(x))&&ms(x.at)>Date.now()-DAY).slice(0,20);
+  h+=rec.length?`<div class="bbrec bblist">${bbGroupsHTML(rec,3)}<button class="link" data-act="bbtab" data-k="dia">Ver tudo no Dia</button></div>`:'';
   h+=am+al;
   {const R=bbReserve();if(R.tot)h+=`<button class="bbal" data-act="bbpumpx"><span>🫙</span><span class="t"><b>Reserva de leite: ${R.tot} ml</b><small>${[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</small></span>${bbI('chevr')}</button>`}
   return h+'<div class="bbpad"></div>'}
@@ -3341,12 +3346,25 @@ function bbRow3(x){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.end_a
   else{cls=t;ic=`<span class="bbemo">${{temp:'🌡️',med:'💊',pump:'🫙'}[t]||'📝'}</span>`;ttl=bbTxt(x)}
   if(x.notes)sub+=`<small>${esc(x.notes)}</small>`;
   return `<button class="bbr3" data-act="bbedit" data-id="${esc(x.id)}"><span class="tm"><b>${hm(a)}</b>${tm2?`<small>${tm2}</small>`:''}</span><span class="ic2 k-${cls}">${ic}</span><span class="tx"><b>${esc(ttl)}</b>${sub}</span>${m?avH(m,22):''}</button>`}
-function bbDayList(L){const fe=L.filter(bbIsFeed).sort((p,q)=>ms(p.at)-ms(q.at)),gap={};
+// agrupa por mamada: fraldas, temperatura e medicamentos até 1 hora antes ou depois de uma mamada ficam no cartão dela
+const BBJOIN=new Set(['diaper','temp','med']);
+function bbGroups(L){const now=Date.now(),fe=L.filter(bbIsFeed),span=f=>[ms(f.at),f.end_at?ms(f.end_at):f.extra.how==='bib'?ms(f.at)+10*MIN:now],G=fe.map(f=>({f,t:ms(f.at),sub:[]})),out=[...G];
+  for(const x of L){if(bbIsFeed(x)||bbIsCup(x))continue;const a=ms(x.at);
+    if(BBJOIN.has(bbt(x))){let best=null,bd=Infinity;for(const g of G){const [p,q]=span(g.f),d=a<p?p-a:a>q?a-q:0;if(d<bd){bd=d;best=g}}if(best&&bd<=60*MIN){best.sub.push(x);continue}}
+    out.push({x,t:a})}
+  out.forEach(g=>g.sub&&g.sub.sort((p,q)=>ms(p.at)-ms(q.at)));return out.sort((p,q)=>q.t-p.t)}
+function bbSubRow(x){const e=x.extra||{},t=bbt(x);let ic,l,s='';
+  if(t==='diaper'){const k=BBDE[e.d]||BBDE.xixi,c=e.cor&&BBCOR.find(z=>z[0]===e.cor);ic=k[0];l=k[1];s=[c?`<i class="bbdot" style="background:${c[2]}"></i>${esc(c[1])}`:'',e.tex?esc((BBTEX.find(z=>z[0]===e.tex)||[0,e.tex])[1]):'',(e.ph||[]).length?'📷':''].filter(Boolean).join(' · ')}
+  else if(t==='temp'){ic='🌡️';l=String(e.c).replace('.',',')+' °C';if(e.c>=38)s='febre'}
+  else{ic='💊';l=e.n||'Medicamento';s=e.dose?esc(e.dose):''}
+  if(x.notes)s=[s,esc(x.notes)].filter(Boolean).join(' · ');
+  return `<button class="bbsub k-${t==='diaper'?'diaper '+(e.d||'xixi'):t}" data-act="bbedit" data-id="${esc(x.id)}"><span class="t">${hm(ms(x.at))}</span><span class="e">${ic}</span><span class="l"><b>${esc(l)}</b>${s?`<small>${s}</small>`:''}</span></button>`}
+function bbGroupsHTML(L,lim){const fe=L.filter(bbIsFeed).sort((p,q)=>ms(p.at)-ms(q.at)),gap={};
   fe.forEach((x,i)=>{if(i)gap[x.id]=ms(x.at)-ms(fe[i-1].at)});
-  // a primeira mamada do dia também mostra o intervalo desde a última do dia anterior
   if(fe.length){const pv=BL().find(y=>bbIsFeed(y)&&ms(y.at)<ms(fe[0].at));if(pv)gap[fe[0].id]=ms(fe[0].at)-ms(pv.at)}
-  const rows=L.filter(x=>!bbIsCup(x)).sort((p,q)=>ms(q.at)-ms(p.at));
-  return `<div class="bbrec bblist">${rows.map(x=>bbRow3(x)+(gap[x.id]?`<div class="bbgap"><span>${bbDur(gap[x.id])} desde a mamada anterior</span></div>`:'')).join('')}</div>`}
+  let G=bbGroups(L);if(lim)G=G.slice(0,lim);
+  return G.map(g=>g.f?`<div class="bbgrp">${bbRow3(g.f)}${g.sub.length?`<div class="bbsubs">${g.sub.map(bbSubRow).join('')}</div>`:''}${gap[g.f.id]?`<div class="bbgap"><span>${bbDur(gap[g.f.id])} desde a mamada anterior</span></div>`:''}</div>`:`<div class="bbgrp">${bbRow3(g.x)}</div>`).join('')}
+function bbDayList(L){return `<div class="bbrec bblist">${bbGroupsHTML(L)}</div>`}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{

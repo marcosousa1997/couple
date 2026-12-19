@@ -403,7 +403,12 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbfx{width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}.bbfr .bbadjl{text-align:center}
 .bbfadd{display:block;margin:2px 0 4px;font-size:14.5px}
 .bbr3{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
-.bbr3+.bbr3,.bbgap+.bbr3{border-top:1px solid var(--line)}
+.bbr3+.bbr3,.bbgap+.bbr3,.bblist>.bbgrp+.bbgrp{border-top:1px solid var(--line)}
+.bbsubs{display:flex;flex-direction:column;gap:4px;margin:-2px 14px 10px 70px}
+.bbsub{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:7px 10px;text-align:left;font:inherit;cursor:pointer;background:var(--plane);color:var(--ink)}
+.bbsub.k-diaper.xixi{background:var(--xiB)}.bbsub.k-diaper.coco,.bbsub.k-diaper.ambos{background:var(--coB)}.bbsub.k-temp,.bbsub.k-med{background:var(--tShB)}
+.bbsub .t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;width:40px;flex:none}.bbsub .e{font-size:16px;width:22px;text-align:center;flex:none;letter-spacing:-3px}
+.bbsub .l{display:flex;flex-direction:column;min-width:0}.bbsub .l b{font-size:14px;font-weight:600;color:var(--ink)}.bbsub .l small{font-size:12px;color:var(--mute)}
 .bbr3 .tm{width:44px;flex:none;display:flex;flex-direction:column;padding-top:2px}.bbr3 .tm b{font-size:14.5px;font-variant-numeric:tabular-nums}.bbr3 .tm small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bbr3 .ic2{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}.bbr3 .ic2 svg{width:18px;height:18px}
 .bbr3 .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:1px}.bbr3 .tx>b{font-size:15.5px;font-weight:600}.bbr3 .tx small{color:var(--mute);font-size:13px}
@@ -560,7 +565,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.6.0';
+const VERSION='5.6.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
