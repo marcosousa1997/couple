@@ -125,7 +125,7 @@ function bbStrip(){const now=Date.now(),W0=now-12*3600000,P=t=>Math.max(0,Math.m
   <div class="r3">${di.map(x=>`<i style="left:${P(ms(x.at))}%;background:${x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]}"></i>`).join('')}</div></div>
   <div class="bbstm">${marks.map(t=>`<span style="left:${P(t)}%">${new Date(t).getHours()}h</span>`).join('')}</div>
   <div class="bbstl"><span><i class="fe"></i>Mamadas</span><span><i class="sl"></i>Sono</span><span><i class="di"></i>Fraldas</span></div></button>`}
-const BBTI={feed:'mama',diaper:'dia',sleep:'sono',temp:'temp',med:'med',pump:'pump'};
+const BBTI={feed:'mama',diaper:'dia',sleep:'sono',temp:'temp',med:'med',pump:'pump',bath:'banho'};
 function bbRow2(x,last){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.end_at):null,m=mem(x.created_by);let sub='';
   if(t==='feed'&&e.how==='mama'){const d=bbSegDur(x);sub=b?bbDur(d.E+d.D)+(d.E&&d.D?` · esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)}`:''):'a decorrer';if(e.cup)sub+=' · copo '+e.cup+' ml'}
   else if(t==='feed')sub=e.src==='copo'?'leite do copo coletor':e.res?'da reserva':e.lk==='mat'?'leite materno':'fórmula';
@@ -146,7 +146,7 @@ function vBbAgora(p){const rf=bbRunning('feed'),night=bbNight();let h=bbSndBar()
 /* --- Dia --- */
 function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY,now=Date.now(),b=bbBirth(),PX=30,NH=off?24:Math.min(24,Math.max(6,Math.ceil((now-d0)/3600000)+1));
   const ov=x=>{const a=ms(x.at),z=x.end_at?ms(x.end_at):(bbt(x)==='feed'&&x.extra.how==='bib'?a+10*MIN:(bbt(x)==='sleep'||bbt(x)==='feed'?now:a));return z>=d0&&a<d1};
-  const L=BL().filter(x=>BBLOG.has(bbt(x))&&ov(x)),fe=L.filter(x=>bbIsFeed(x)),sl=L.filter(x=>bbt(x)==='sleep'),di=L.filter(x=>bbt(x)==='diaper'),ot=L.filter(x=>['temp','med','pump'].includes(bbt(x)));
+  const L=BL().filter(x=>BBLOG.has(bbt(x))&&ov(x)),fe=L.filter(x=>bbIsFeed(x)),sl=L.filter(x=>bbt(x)==='sleep'),di=L.filter(x=>bbt(x)==='diaper'),ot=L.filter(x=>['temp','med','pump','bath'].includes(bbt(x)));
   const inDay=x=>ms(x.at)>=d0&&ms(x.at)<d1,feD=fe.filter(inDay),diD=di.filter(inDay),ml=feD.filter(x=>x.extra.how==='bib').reduce((s,x)=>s+(+x.extra.ml||0),0);
   const clip=(a,z)=>Math.max(0,Math.min(z,Math.min(d1,now))-Math.max(a,d0)),slT=sl.reduce((s,x)=>s+clip(ms(x.at),x.end_at?ms(x.end_at):now),0),slL=sl.reduce((m,x)=>Math.max(m,(x.end_at?ms(x.end_at):now)-ms(x.at)),0);
   const Y=t=>(Math.max(0,bbMinOf(Math.max(t,d0),d0))/60*PX).toFixed(1),H=(a,z,mn)=>Math.max(mn||14,bbMinOf(Math.min(z,d1),Math.max(a,d0))/60*PX).toFixed(1);
@@ -360,7 +360,7 @@ function bbRow3(x){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.end_a
   else if(t==='diaper'){const k=BBDE[e.d]||BBDE.xixi;cls='diaper '+(e.d||'xixi');ic=bbG(k[0],18);ttl=k[1];const c=e.cor&&BBCOR.find(z=>z[0]===e.cor);
     sub=c||e.tex||(e.ph||[]).length?`<small>${c?`<i class="bbdot" style="background:${c[2]}"></i>${esc(c[1])}`:''}${e.tex?(c?' · ':'')+esc((BBTEX.find(z=>z[0]===e.tex)||[0,e.tex])[1]):''}${(e.ph||[]).length?' · com foto':''}</small>`:''}
   else if(t==='sleep'){cls='sleep';ic=bbG('sono',18);ttl=b?'Sono · '+bbDur(b-a):'A dormir';if(b)tm2=hm(b)}
-  else{cls=t;ic=bbG({temp:'temp',med:'med',pump:'pump'}[t]||'nota',18);ttl=bbTxt(x)}
+  else{cls=t;ic=bbG({temp:'temp',med:'med',pump:'pump',bath:'banho'}[t]||'nota',18);ttl=bbTxt(x)}
   if(x.notes)sub+=`<small>${esc(x.notes)}</small>`;
   return `<button class="bbr3" data-act="bbedit" data-id="${esc(x.id)}"><span class="bbtm"><b>${hm(a)}</b>${tm2?`<small>${tm2}</small>`:''}</span><span class="ic2 k-${cls}">${ic}</span><span class="tx"><b>${esc(ttl)}</b>${sub}</span>${m?avH(m,22):''}</button>`}
 // agrupa por mamada: fraldas, temperatura e medicamentos até 1 hora antes ou depois de uma mamada ficam no cartão dela

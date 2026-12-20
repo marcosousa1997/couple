@@ -1,13 +1,24 @@
 /* ===== 5.9.0: nova arrumação — Agora · Registos · Saúde · Mais ===== */
 Object.assign(BBG,{fone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
-  certo:'<path d="M20 6 9 17l-5-5"/>'});
+  certo:'<path d="M20 6 9 17l-5-5"/>',
+  banho:'<path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.7 3 4 3.7 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M10 5 8 7M2 12h20M7 19v2M17 19v2"/>'});
+const BBBATH=[['banho','Banho'],['esp','Esponja']];
+function bbBathLast(){const l=BL().find(x=>bbt(x)==='bath');if(!l)return '';const t=ms(l.at),d=Math.round((dayStart(Date.now())-dayStart(t))/DAY);return d===0?'hoje às '+hm(t):d===1?'ontem às '+hm(t):'há '+d+' dias · '+bbDay(t)}
+function bbBathSheet(){const last=bbBathLast();
+  sheet(shHead('Banho')+`${last?`<p class="note" style="margin:0 0 6px">Último banho: ${esc(last)}</p>`:''}<label class="f">Como foi</label><div class="seg bbseg" id="bbbk">${BBBATH.map(([k,l],i)=>`<button data-act="bbbathk" data-k="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
+  <label class="f" for="bbbh">Hora</label><input id="bbbh" type="time" value="${hm(Date.now())}">
+  <label class="f" for="bbbn">Notas</label><input id="bbbn" maxlength="140" placeholder="Ex.: cabelo lavado, creme, coto do umbigo">
+  <div class="actions"><button class="btn y" data-act="bbbathsave">Guardar</button></div>`)}
+function bbBathSave(){const v=$('#bbbh').value||hm(Date.now());let t=fromYmd(ymd(Date.now()),v);if(t>Date.now()+5*MIN)t-=DAY;
+  const k=($('#bbbk [aria-pressed=true]')||{dataset:{k:'banho'}}).dataset.k,it=bbLog({t:'bath',k},'Banho',t),nt=$('#bbbn').value.trim();if(nt){it.notes=nt;put(it,true)}
+  closeSheet(true);bbUndoNew(it,(k==='esp'?'Banho de esponja':'Banho')+' registado')}
 
 /* --- botão +: uma folha com tudo --- */
 function bbRegSheet(){const rf=bbRunning('feed'),rs=bbRunning('sleep'),ls=bbLast('sleep'),nx=bbNextSide(),now=Date.now(),lb=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'&&!bbIsLinked(x));
   const B=(act,ic,tone,l,s)=>`<button class="bbrsb t-${tone}" data-act="${act}"><span class="i">${bbG(ic,26)}</span><b>${l}</b><small>${esc(s)}</small></button>`;
   const T=(act,ic,tone,l)=>`<button class="bbrss" data-act="${act}">${bbTl(ic,tone,18)}<b>${l}</b></button>`;
   sheet(shHead('Registar')+`<div class="bbrsg">${B('bbsh-mama','mama','bb',rf?'Mamada a decorrer':'Mama',rf?'Ver o cartão':nx?'Começar pela '+SIDE[nx].toLowerCase():'Começar')}${B('bbsh-bib','bib','ev','Biberão',lb&&lb.extra.ml?'Último: '+lb.extra.ml+' ml':'Fórmula ou leite materno')}${B('bbsh-dia','fralda','xi','Fralda','Xixi, cocó ou os dois')}${B('bbsh-sono',rs?'sol':'sono','sl',rs?'Acordou':'Sono',rs?'A dormir desde as '+hm(ms(rs.at)):ls&&ls.end_at?bbSexA()+' há '+bbDur(now-ms(ls.end_at)):'Começar o sono')}</div>
-  <p class="bbrsh">Outros registos</p><div class="bbrs3">${T('bbtemp','temp','sh','Temperatura')}${T('bbmedx','med','sh','Medicamento')}${T('bbpumpx','pump','bb','Extração')}${T('bbgrow','regua','ta','Medição')}${T('bbzapn','esteto','ev','Consulta ou exame')}${T('bbdnew','foto','re','Nota ou foto')}</div>`)}
+  <p class="bbrsh">Outros registos</p><div class="bbrs3">${T('bbbath','banho','ev','Banho')}${T('bbtemp','temp','sh','Temperatura')}${T('bbmedx','med','sh','Medicamento')}${T('bbpumpx','pump','bb','Extração')}${T('bbgrow','regua','ta','Medição')}${T('bbzapn','esteto','ev','Consulta ou exame')}${T('bbdnew','foto','re','Nota ou foto')}</div>`)}
 
 /* --- Agora: números de hoje e «A seguir» --- */
 function bbHojeRow(){const t=bbToday(),t0=dayStart(Date.now()),xi=BL().filter(x=>bbt(x)==='diaper'&&ms(x.at)>=t0&&x.extra.d!=='coco').length;
@@ -140,6 +151,9 @@ function vBbPapeis(){const b=bbBirth(),ids=bbPx().ids||{},F=bbFiles(),t0=dayStar
 /* --- cliques --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
   switch(a){
+    case 'bbbath':return bbBathSheet();
+    case 'bbbathk':b.parentElement.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b));return;
+    case 'bbbathsave':return bbBathSave();
     case 'bbnxall':S.bbNxAll=!S.bbNxAll;return render();
     case 'bbcalf':S.bbCalF=d.k;return render();
     case 'bbcalall':S.bbCalAll=!S.bbCalAll;return render();

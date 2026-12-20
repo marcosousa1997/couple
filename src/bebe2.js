@@ -6,7 +6,7 @@
    Fontes: consultas = Programa Nacional de Saúde Infantil e Juvenil (DGS, 2013); vacinas = esquema geral do PNV 2025 (DGS);
    curvas = Padrões de Crescimento da OMS (adotados pela DGS no PNSIJ), 0 a 24 meses, uma linha por semana. */
 const WHO=/*WHO*/;
-const BBLOG=new Set(['feed','diaper','sleep','temp','med','pump']);
+const BBLOG=new Set(['feed','diaper','sleep','temp','med','pump','bath']);
 const bbBirth=()=>{const p=BB();return p&&p.at?dayStart(ms(p.at)):null};
 const bbAddMo=(t,n)=>{const p=lp(t),y=p.y+Math.floor((p.m-1+n)/12),m=((p.m-1+n)%12+12)%12+1;return lt(y,m,Math.min(p.d,REC.dim(y,m)),12)};
 const bbDue=(b,x)=>x.m!=null?bbAddMo(b,x.m):addDays(b,x.d||0)+12*3600000;

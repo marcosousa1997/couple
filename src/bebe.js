@@ -92,6 +92,7 @@ function bbLabel(x){const e=x.extra||{};switch(e.t){
   case 'diaper':{const d=DIAP[e.d]||DIAP.xixi;return d[1]+(e.cor?' · '+bbCorN(e.cor):'')+(e.tex?' · '+e.tex:'')+((e.ph||[]).length?' · com foto':'')}
   case 'sleep':return 'Sono';
   case 'temp':return `${String(e.c).replace('.',',')} °C`;
+  case 'bath':return e.k==='esp'?'Banho de esponja':'Banho';
   case 'med':return `${e.n||'Medicamento'}${e.dose?' · '+e.dose:''}`;
   case 'pump':return `${e.src==='copo'?'Leite do copo':'Extração'}${e.ml?' · '+e.ml+' ml':''}${e.sd&&BBSD[e.sd]&&e.src!=='copo'?' · '+BBSD[e.sd]:''}${e.st&&e.st!=='logo'?' · '+BBST[e.st].toLowerCase():''}`}
   return x.title}
@@ -196,6 +197,7 @@ function bbEdit(id){const x=S.items.get(id);if(!x)return;if(bbt(x)==='feed'&&(x.
   const f=t==='feed'&&e.how==='bib'?`<div class="row2"><div><label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"></div><div><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${(e.lk||'form')===k}">${l}</button>`).join('')}</div></div></div>`
     :t==='pump'?`<label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"><label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbest" data-k="${k}" aria-pressed="${(e.st||'logo')===k}">${l}</button>`).join('')}</div>`
     :t==='diaper'?`<label class="f">Tipo</label><div class="seg bbseg">${Object.entries(DIAP).map(([k,v])=>`<button data-act="bbed" data-k="${k}" aria-pressed="${e.d===k}">${v[1]}</button>`).join('')}</div><button class="sbtn bbsrc" data-act="bbddet" data-id="${esc(id)}">${bbG('coco',16)}Cor, textura e foto${e.cor?' · '+bbCorN(e.cor):''}${(e.ph||[]).length?' · com foto':''}</button>`
+    :t==='bath'?`<label class="f">Como foi</label><div class="seg bbseg" id="bbebk">${BBBATH.map(([k,l])=>`<button data-act="bbbathk" data-k="${k}" aria-pressed="${(e.k||'banho')===k}">${l}</button>`).join('')}</div>`
     :t==='temp'?`<label class="f" for="bbec">Temperatura (°C)</label><input id="bbec" type="number" inputmode="decimal" step="0.1" min="34" max="43" value="${e.c}">`
     :t==='med'?`<label class="f" for="bbedo">Dose</label><input id="bbedo" value="${esc(e.dose||'')}" maxlength="40">`:'';
   const hasEnd=t==='sleep'||(t==='feed'&&e.how==='mama');
@@ -208,6 +210,7 @@ function bbEditSave(id){const x=S.items.get(id);if(!x)return;const n=snap(x),e=n
   const a=fromYmd($('#bbed1').value,$('#bbet1').value);if(!$('#bbed1').value||!$('#bbet1').value||isNaN(a)){err.textContent='Escolhe o dia e a hora.';return}
   if(a>Date.now()+5*MIN){err.textContent='A hora não pode ser no futuro.';return}
   const dt=a-ms(n.at);n.at=toIso(a);
+  if(e.t==='bath'){const bk=document.querySelector('#bbebk [aria-pressed=true]');if(bk)e.k=bk.dataset.k}
   const t2=$('#bbet2');if(t2){if(t2.value){let b=fromYmd($('#bbed1').value,t2.value);if(b<=a)b+=DAY;if(b>Date.now()+5*MIN){err.textContent='A hora do fim não pode ser no futuro.';return}n.end_at=toIso(b)}else n.end_at=x.end_at?toIso(Math.max(ms(x.end_at)+dt,a+MIN)):null}
   if(e.seg){const pk=(document.querySelector('#bbes [aria-pressed=true]')||{}).dataset,k=pk&&pk.k;const end=n.end_at?ms(n.end_at):Date.now();
     if(k&&k!==bbSides(x).join(''))e.seg=k.length===1?[{s:k,a:n.at}]:[{s:k[0],a:n.at},{s:k[1],a:toIso(a+(end-a)/2)}];else e.seg=e.seg.map(y=>({...y,a:toIso(ms(y.a)+dt)}))}
