@@ -27,7 +27,7 @@ const BBG={
   bib:'<path d="M8 2h8M9 2v2.8a4 4 0 0 1-.7 2.2l-.6 1A4 4 0 0 0 7 10.2V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.8a4 4 0 0 0-.7-2.2l-.6-1A4 4 0 0 1 15 4.8V2"/><path d="M7 15a6.5 6.5 0 0 1 5 0 6.5 6.5 0 0 0 5 0"/>',
   fralda:'<path d="M3 7h18v2a9 9 0 0 1-18 0V7zM8 7v3M16 7v3"/>',
   xixi:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
-  coco:'<path d="M7 20h10a3 3 0 0 0 .8-5.9A2.5 2.5 0 0 0 15.5 10h-.3A2.5 2.5 0 0 0 13 6.5c0-1.4.8-2.6 1.5-3.5-2.8 0-5.5 1.5-6 3.8A2.5 2.5 0 0 0 8.5 10a2.5 2.5 0 0 0-2.3 4.1A3 3 0 0 0 7 20Z"/>',
+  coco:'<path d="M10 12h.01M14 12h.01M10 16a3.5 3.5 0 0 0 4 0"/><path d="M11 4c2 0 3.5 1.5 3.5 4h.164a2.5 2.5 0 0 1 2.196 3.32 3 3 0 0 1 1.615 3.063 3 3 0 0 1-1.299 5.607L17 20H7a3 3 0 0 1-1.474-5.613 3 3 0 0 1 1.615-3.062A2.5 2.5 0 0 1 9.336 8H9.5C11 8 12 6 11 4z"/>',
   sono:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   temp:'<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
@@ -236,14 +236,21 @@ const bbIsCup=x=>bbt(x)==='feed'&&(x.extra||{}).src==='copo';
 const bbIsFeed=x=>bbt(x)==='feed'&&!bbIsCup(x);
 // leite do copo guardado na reserva (frigorífico ou congelador)
 function bbCupRes(f){if(!f)return null;return BL().find(y=>bbt(y)==='pump'&&(y.extra||{}).src==='copo'&&y.extra.of===f.id)||null}
-const bbCupDest=f=>bbCupOf(f)?'bib':bbCupRes(f)?'res':'nada';
+// '' = ainda ninguém disse o que se fez ao leite; 'nada' = não foi usado (extra.cupn)
+const bbCupDest=f=>bbCupOf(f)?'bib':bbCupRes(f)?'res':(f.extra||{}).cupn?'nada':'';
 const bbIsLinked=x=>(x.extra||{}).src==='copo';
 // aplica o destino do leite do copo: biberão, reserva ou nada; devolve o necessário para desfazer
 function bbCupApply(f,ml,dest,st){const at=(f.end_at?ms(f.end_at):Date.now())+MIN,ch={add:[],old:[]},b=bbCupOf(f),r=bbCupRes(f);
   const upd=(it,fn)=>{ch.old.push(snap(it));const n=snap(it);fn(n);put(n,true)},del=it=>{ch.old.push(snap(it));S.items.delete(it.id);OB[it.id]={op:'del',g:++G}};
   if(dest==='bib'&&ml>0){if(b)upd(b,n=>{n.at=toIso(at);n.extra={...n.extra,ml,of:f.id}});else ch.add.push(bbLog({t:'feed',how:'bib',ml,lk:'mat',src:'copo',of:f.id},'Biberão',at))}else if(b)del(b);
   if(dest==='res'&&ml>0){if(r)upd(r,n=>{n.at=toIso(at);n.extra={...n.extra,ml,st:st||n.extra.st||'frig'}});else ch.add.push(bbLog({t:'pump',ml,sd:'A',st:st||'frig',src:'copo',of:f.id},'Extração',at))}else if(r)del(r);
+  const no=dest==='nada'&&ml>0;if(!!(f.extra||{}).cupn!==no)upd(f,n=>{n.extra={...n.extra};if(no)n.extra.cupn=1;else delete n.extra.cupn});
   persist();flushSoon();return ch}
+// minutos de cada lado, pela ordem, e o total: a soma dos lados dá sempre o total mostrado
+function bbFeedMins(x){const e=x.extra||{},s=e.seg||[],now=Date.now(),b=x.end_at?ms(x.end_at):now;
+  const per=s.map((y,i)=>{const a=ms(y.a),p=i+1<s.length?ms(s[i+1].a):b;let v=p-a;for(const q of e.pz||[])v-=Math.max(0,Math.min(p,q.b?ms(q.b):b)-Math.max(a,ms(q.a)));return [y.s,Math.round(Math.max(0,v)/MIN)]});
+  const o={E:0,D:0};per.forEach(([k,v])=>{o[k]+=v});return {per,tot:s.length?o.E+o.D:Math.round((b-ms(x.at))/MIN),E:o.E,D:o.D}}
+const bbMinT=m=>bbDur(m*MIN);
 function bbCupUndo(ch){ch.add.forEach(it=>{S.items.delete(it.id);OB[it.id]={op:'del',g:++G}});ch.old.forEach(o=>put(o,true));persist();flushSoon()}
 function bbCupOf(f){if(!f||!f.end_at)return null;const e=ms(f.end_at);return BL().find(y=>bbIsCup(y)&&(y.extra.of===f.id||(!y.extra.of&&ms(y.at)>=e-5*MIN&&ms(y.at)<=e+20*MIN)))||null}
 function bbStat(compact){const now=Date.now(),lf=bbLast('feed'),ld=bbLast('diaper'),ls=bbLast('sleep'),rs=bbRunning('sleep');
