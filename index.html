@@ -1108,7 +1108,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.11.1';
+const VERSION='5.11.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1241,12 +1241,12 @@ function habToggle(t){
   S.items.delete(it.id);OB[it.id]={op:'del',g:++G};persist();flushSoon();render(true);habSheet(k);
   toast(it.title+' tirado da lista',()=>{S.items.set(old.id,old);OB[old.id]={op:'up',g:++G};persist();flushSoon();render(true);if($('#habf'))habSheet()});
 }
-const cntOf=r=>{const u=r.unidade;return{id:r.ext_id,pid:r.id,name:r.nome,brand:r.marca||'',price:+r.preco,old:r.pvpr&&+r.pvpr>+r.preco?+r.pvpr:null,promo:r.promo||null,unit:u?String(u.preco.toFixed(2)).replace('.',',')+'€/'+u.por:'',size:r.emb||'',img:r.imagem||'',url:r.url||'',until:r.valido_ate||null,at:r.lido_em}};
+const cntOf=r=>{const u=r.unidade;return{id:r.ext_id,pid:r.id,name:r.nome,brand:r.marca||'',price:nP(r.preco),old:r.pvpr&&+r.pvpr>+r.preco?+r.pvpr:null,promo:r.promo||null,unit:u?String(u.preco.toFixed(2)).replace('.',',')+'€/'+u.por:'',size:r.emb||'',img:r.imagem||'',url:r.url||'',until:r.valido_ate||null,at:r.lido_em}};
 async function loadHabRecent(title){
   if(!sb)return;
   try{const{data}=await sb.from('products').select('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em').eq('loja','continente').order('lido_em',{ascending:false}).limit(24);
     const el=$('#hrec');if(!el||!data||!data.length)return;S.hrec=data;S.hrecT=title;
-    el.innerHTML='<div class="cap2">'+IC.search.replace('<svg','<svg class="ic"')+'Ligar a um produto guardado</div><div class="rs2">'+data.map((r,i)=>`<button type="button" class="rc2" data-act="hlink" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="im1"></span>'}<b>${esc(r.nome)}</b><small>${eur(+r.preco)}</small></button>`).join('')+'</div><p class="note" style="margin-top:6px">Não está aqui? Toca na lupa, escolhe o produto no Continente e partilha a página com o atalho. Depois volta a abrir este cartão.</p>'}catch(_){}
+    el.innerHTML='<div class="cap2">'+IC.search.replace('<svg','<svg class="ic"')+'Ligar a um produto guardado</div><div class="rs2">'+data.map((r,i)=>`<button type="button" class="rc2" data-act="hlink" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="im1"></span>'}<b>${esc(r.nome)}</b><small>${eur(nP(r.preco))}</small></button>`).join('')+'</div><p class="note" style="margin-top:6px">Não está aqui? Toca na lupa, escolhe o produto no Continente e partilha a página com o atalho. Depois volta a abrir este cartão.</p>'}catch(_){}
 }
 /* ---------- preços: histórico, vigilância da lista e histórico das compras ---------- */
 S.ph=S.ph||{};S.phReq=new Set();
@@ -1366,12 +1366,12 @@ function catRows(q){
   const subAll=rows;
   if(sub)rows=rows.filter(x=>x.r.subcat===sub);
   rows=rows.slice();
-  if(so==='preco')rows.sort((a,b)=>(+a.r.preco||0)-(+b.r.preco||0));else if(so==='az')rows.sort((a,b)=>a.r.nome.localeCompare(b.r.nome,'pt'));
+  if(so==='preco')rows.sort((a,b)=>(+a.r.preco||1e9)-(+b.r.preco||1e9));else if(so==='az')rows.sort((a,b)=>a.r.nome.localeCompare(b.r.nome,'pt'));
   S.catRowsNow=rows;
   const lim=S.catLim||40,shown=rows.slice(0,lim);
   const L=x=>{const c=norm(x.r.nome).trim().charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:'#'};
   const row=(x,j)=>{const{r,i}=x;
-    return `<div class="crw" style="animation-delay:${Math.min(j,12)*25}ms" data-act="catdet" data-i="${i}">${r.imagem?`<img class="cim" src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="cim">${I('store')}</span>`}<div class="ctx"><b>${esc(r.nome)}</b><small>${esc(r.emb||'')}${r.promo?`<em class="cpm">−${r.promo}%</em>`:''}${catFav(r)?` <span class="cst">${I('star')}</span>`:''}</small></div><div class="cpr">${eur(+r.preco)}${r.pvpr&&+r.pvpr>+r.preco?`<s>${eur(+r.pvpr)}</s>`:''}</div>${catBtn(r,i)}</div>`};
+    return `<div class="crw" style="animation-delay:${Math.min(j,12)*25}ms" data-act="catdet" data-i="${i}">${r.imagem?`<img class="cim" src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="cim">${I('store')}</span>`}<div class="ctx"><b>${esc(r.nome)}</b><small>${esc(r.emb||'')}${r.promo?`<em class="cpm">−${r.promo}%</em>`:''}${catFav(r)?` <span class="cst">${I('star')}</span>`:''}</small></div><div class="cpr">${eur(nP(r.preco))}${r.pvpr&&+r.pvpr>+r.preco?`<s>${eur(+r.pvpr)}</s>`:''}</div>${catBtn(r,i)}</div>`};
   let last='',body='';
   shown.forEach((x,j)=>{if(so==='az'){const H=L(x);if(H!==last){last=H;body+=`<div class="clet" id="cl-${H}">${H}</div>`}}body+=row(x,j)});
   const title=vOn?v:(n?'Pesquisa':fl.has('fav')?'Favoritos':fl.has('promo')?'Promoções':fl.has('lista')?'Na lista':'Produtos');
@@ -1387,7 +1387,7 @@ function catDetail(i){
   const q=S.catDQ||1;
   w.querySelector('.cdp').innerHTML=`<div class="grab" data-act="catdx"></div><div class="chero">${r.imagem?`<img src="${esc(r.imagem.replace(/\?.*$/,'')+'')}" alt="" referrerpolicy="no-referrer">`:`<span>${SECI[sec]||'📦'}</span>`}<button class="ib2 l${fav?' on':''}" data-act="catstar" data-i="${i}" aria-label="Favorito">${I('star')}</button><button class="ib2 r" data-act="catdx" aria-label="Fechar">${I('x')}</button></div>
   <h3 class="cdn">${esc(r.nome)}</h3>${r.marca?`<div class="note">${esc(r.marca)}</div>`:''}
-  <div class="cbig"><b>${eur(+r.preco)}</b>${r.pvpr&&+r.pvpr>+r.preco?`<s>${eur(+r.pvpr)}</s>`:''}${r.promo?`<em class="cpm">−${r.promo}%</em>`:''}${r.unidade&&r.unidade.preco?`<span>${String(r.unidade.preco.toFixed(2)).replace('.',',')} €/${esc(r.unidade.por)}</span>`:''}</div>
+  <div class="cbig"><b>${eur(nP(r.preco))||'Sem preço'}</b>${r.pvpr&&+r.pvpr>+r.preco?`<s>${eur(+r.pvpr)}</s>`:''}${r.promo?`<em class="cpm">−${r.promo}%</em>`:''}${r.unidade&&r.unidade.preco?`<span>${String(r.unidade.preco.toFixed(2)).replace('.',',')} €/${esc(r.unidade.por)}</span>`:''}</div>
   ${catHist(r)}
   <div class="ckv"><div>Embalagem<b>${esc(r.emb||'—')}</b></div><div>Corredor<b>${esc(r.subcat||sec)}</b></div><div>Visto<b>${r.lido_em?ageD(r.lido_em):'—'}</b></div></div>
   ${r.valido_ate?`<p class="note" style="margin:0 0 8px">Promoção válida até ${esc(r.valido_ate)}</p>`:''}
@@ -1400,13 +1400,13 @@ function catDetail(i){
 }
 function catHist(r){const h=S.ph[r.id];if(!h){loadPH([r.id],()=>{if(S.catDI!=null&&(S.cat||[])[S.catDI]===r)catDetail(S.catDI)});return ''}
   if(h.length<2)return '<p class="note" style="margin:0 0 10px">Ainda sem histórico de preço. A app guarda o preço sempre que o produto é lido.</p>';
-  const st=pstat(r.id,+r.preco),D=DAY,now=Date.now(),d0=Math.max(ms(h[0].lido_em),now-90*D),pts=[];
+  const st=pstat(r.id,nP(r.preco)),D=DAY,now=Date.now(),d0=Math.max(ms(h[0].lido_em),now-90*D),pts=[];
   for(let d=Math.floor(d0/D)*D;d<=now;d+=D){let p=null;for(const x of h){if(ms(x.lido_em)<d+D)p=+x.preco;else break}if(p!=null)pts.push({t:p})}
   return `<div class="chist">${spark(pts,120,30)}<div><b>${st&&st.min?'No mínimo':st&&st.dear?'Acima do habitual':'Preço habitual'}</b><small>Habitual ${eur(st.med)} · mín. ${eur(st.mn)} · máx. ${eur(st.mx)}</small></div></div>`}
 const catPanItem=r=>{const c=cntOf(r);return all('pantry').find(p=>(c&&p.extra&&p.extra.cnt&&p.extra.cnt.pid===c.pid)||habKey(p.title)===habKey(r.nome))};
 function catDetClose(){const w=$('#cdx');S.catDI=null;S.catEd=null;S.catDel=null;S.catDQ=1;if(!w)return;w.classList.remove('on');setTimeout(()=>w.remove(),320)}
 function catPatch(i){const r=(S.cat||[])[i],el=document.querySelector(`.cad[data-ci="${i}"],.hp[data-act="catpan"][data-i="${i}"]`);if(r&&el)el.outerHTML=catBtn(r,i,true)}
-const CATV=2; // sobe quando mudam secao/subcat na base: obriga a descarregar o catálogo todo outra vez
+const CATV=3; // sobe quando mudam secao/subcat na base: obriga a descarregar o catálogo todo outra vez
 async function catCacheGet(){try{const c=await caches.open('cpl-cat'),r=await c.match('./__catalogo.json');return r?await r.json():null}catch(_){return null}}
 async function catCacheSet(){try{const c=await caches.open('cpl-cat');await c.put('./__catalogo.json',new Response(JSON.stringify({rows:S.cat,at:S.catAt,full:S.catFull,v:CATV}),{headers:{'Content-Type':'application/json'}}))}catch(_){}}
 async function catSheet(target,pan){
@@ -1654,7 +1654,7 @@ function gsRun(q){const el=$('#gsr');if(!el)return;const n=norm(q).trim(),I=k=>I
   for(const[k,l]of grp){const xs=vis.filter(x=>x.kind===k).sort((a,b)=>ord(a)-ord(b)||(ms(a.at)||9e15)-(ms(b.at)||9e15));if(!xs.length)continue;tot+=xs.length;
     h+=`<div class="hg clab">${l} <span class="n">${xs.length}</span></div>${xs.slice(0,6).map(x=>`<button class="gsr${x.done_at?' dn':''}" data-act="${k==='pantry'?'panopen':'open'}" data-id="${esc(x.id)}"><span class="gsi" style="color:${KIND[k].c}">${I(KIND[k].ic)}</span><span><b>${hl(x.title,ws)}</b><small>${esc(when(x))}${x.location?' · '+esc(x.location):''}</small></span></button>`).join('')}${xs.length>6?`<p class="note">e mais ${xs.length-6}</p>`:''}`}
   const cat=(S.cat||[]).filter(r=>hit(r.nome+' '+(r.marca||''))).slice(0,6);
-  if(cat.length){tot+=cat.length;h+=`<div class="hg clab">Catálogo do Continente</div>${cat.map(r=>`<button class="gsr" data-act="gscat" data-q="${esc(q)}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gsi">${I('store')}</span>`}<span><b>${hl(r.nome,ws)}</b><small>${esc([r.emb,r.preco!=null?eur(+r.preco):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')}`}
+  if(cat.length){tot+=cat.length;h+=`<div class="hg clab">Catálogo do Continente</div>${cat.map(r=>`<button class="gsr" data-act="gscat" data-q="${esc(q)}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gsi">${I('store')}</span>`}<span><b>${hl(r.nome,ws)}</b><small>${esc([r.emb,r.preco!=null?eur(nP(r.preco)):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')}`}
   el.innerHTML=tot?h:`<p class="note" style="margin-top:14px">Nada encontrado para «${esc(q)}».</p><button class="btn" data-act="gsadd" data-q="${esc(q)}" style="width:100%">${I('plus')} Criar «${esc(q)}»</button>`}
 // destaca as palavras encontradas (sem acentos)
 function hl(t,ws){const s=String(t||''),ns=norm(s);const mk=new Array(s.length).fill(0);for(const w of ws){let i=ns.indexOf(w);while(w&&i>=0){for(let k=i;k<i+w.length;k++)mk[k]=1;i=ns.indexOf(w,i+w.length)}}
@@ -2112,6 +2112,7 @@ async function exportPdf(withPics){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Lista de compras'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('PDF guardado');
 }
+const nP=v=>v==null?null:+v; // preço desconhecido fica vazio, não 0,00 €
 const eur=n=>n==null?'':new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n);
 // quantidade: «2», «3 latas», «2 × 500 gr» contam unidades; «500 gr» conta como 1 embalagem
 const qtyStep=(q,d)=>{q=String(q||'').trim();
@@ -2362,14 +2363,14 @@ async function loadRecent(){
   const el=$('#recp');if(!el||!sb||!E)return;
   try{const{data}=await sb.from('products').select('id,ext_id,nome,marca,emb,imagem,url,preco,pvpr,promo,unidade,valido_ate,lido_em').eq('loja','continente').order('lido_em',{ascending:false}).limit(24);
     const e2=$('#recp');if(!e2||!E||!data||!data.length)return;E.rec=data;
-    e2.innerHTML='<div class="cap2">'+IC.search.replace('<svg','<svg class="ic"')+'Guardados recentemente</div><div class="rs2">'+data.map((r,i)=>`<button type="button" class="rc2" data-act="crec" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="im1"></span>'}<b>${esc(r.nome)}</b><small>${eur(+r.preco)}</small></button>`).join('')+'</div>'}catch(_){}
+    e2.innerHTML='<div class="cap2">'+IC.search.replace('<svg','<svg class="ic"')+'Guardados recentemente</div><div class="rs2">'+data.map((r,i)=>`<button type="button" class="rc2" data-act="crec" data-i="${i}">${r.imagem?`<img src="${esc(r.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="im1"></span>'}<b>${esc(r.nome)}</b><small>${eur(nP(r.preco))}</small></button>`).join('')+'</div>'}catch(_){}
 }
 // histórico de preços do produto ligado (últimas leituras)
 async function loadPhist(){
   const el=$('#phist');if(!el||!el.dataset.pid)return;
   try{const{data}=await sb.from('price_history').select('preco,pvpr,promo,lido_em').eq('product_id',el.dataset.pid).order('lido_em',{ascending:false}).limit(6);
     const e2=$('#phist');if(!e2||!data||data.length<2)return;
-    e2.innerHTML='<b>Histórico</b>'+data.map(r=>`<div><span>${esc(new Date(r.lido_em).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}))}</span><span>${eur(+r.preco)}${r.promo?` · −${r.promo}%`:''}</span></div>`).join('')}catch(_){}
+    e2.innerHTML='<b>Histórico</b>'+data.map(r=>`<div><span>${esc(new Date(r.lido_em).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}))}</span><span>${eur(nP(r.preco))}${r.promo?` · −${r.promo}%`:''}</span></div>`).join('')}catch(_){}
 }
 const HELPTXT='<p class="hlp">Toca na lupa para abrir o Continente. Escolhe o produto exato e partilha a página com o atalho <b>Juntar às compras</b>: o preço, a foto e a promoção ficam neste artigo. O símbolo de atualizar abre a página do produto para renovar o preço.</p>';
 function editorBody(){
@@ -4308,7 +4309,7 @@ document.addEventListener('click',async e=>{
     if(a==='sdone'){readEditor();const x=E.sub[+b.dataset.i];x.d=!x.d;if(!E.isNew){const it=S.items.get(E.it.id);if(it){it.extra={...(it.extra||{}),sub:E.sub.filter(y=>y.t.trim()).map(y=>({...y}))};put(it,true)}}return drawEditor()}
     if(a==='sdel'){readEditor();E.sub.splice(+b.dataset.i,1);return drawEditor()}
     if(a==='cfind'){readEditor();return cSearch((E.cnt&&E.cnt.name)||E.title)}
-    if(a==='crec'){readEditor();const r=(E.rec||[])[+b.dataset.i];if(!r)return;const u=r.unidade;E.cnt={id:r.ext_id,pid:r.id,name:r.nome,brand:r.marca||'',price:+r.preco,old:r.pvpr&&+r.pvpr>+r.preco?+r.pvpr:null,promo:r.promo||null,unit:u?String(u.preco.toFixed(2)).replace('.',',')+'€/'+u.por:'',size:r.emb||'',img:r.imagem||'',url:r.url||'',until:r.valido_ate||null,at:r.lido_em};E.rec=null;return drawEditor()}
+    if(a==='crec'){readEditor();const r=(E.rec||[])[+b.dataset.i];if(!r)return;const u=r.unidade;E.cnt={id:r.ext_id,pid:r.id,name:r.nome,brand:r.marca||'',price:nP(r.preco),old:r.pvpr&&+r.pvpr>+r.preco?+r.pvpr:null,promo:r.promo||null,unit:u?String(u.preco.toFixed(2)).replace('.',',')+'€/'+u.por:'',size:r.emb||'',img:r.imagem||'',url:r.url||'',until:r.valido_ate||null,at:r.lido_em};E.rec=null;return drawEditor()}
     if(a==='cpick'){readEditor();const r=E.res[+b.dataset.i];E.cnt={id:r.id,name:r.name,brand:r.brand,price:r.price,old:r.old,unit:r.unit,size:r.size,img:r.img,url:r.url,at:new Date().toISOString()};E.res=null;return drawEditor()}
     if(a==='qstep'){readEditor();const d=+b.dataset.d;E.qty=qtyStep(E.qty,d);if(E.qty===null)E.qty='';const q=$('#e_qty');if(q)q.value=E.qty;return}
     if(a==='chelp'){readEditor();E.help=!E.help;return drawEditor()}
