@@ -41,6 +41,7 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 - **Atualização 5.6** (corrigir uma mamada num só ecrã, lista do Dia com mamadas, xixis e cocós, o biberão do copo coletor deixa de contar como mamada): correr `supabase/010_bebe_copo.sql`.
 - **Atualização 5.7** (Bebé com os ícones de linha da app em vez de emojis, Mais em listas como os Ajustes, pílulas e rótulos iguais aos do resto da app, listas de Papéis e Saúde corrigidas): só a app; não há SQL.
 - **Atualização 5.11.2** (preços: o depósito das garrafas e latas deixa de ser lido como preço): voltar a publicar a função `couple` (`supabase/functions/couple/index.ts`); não há SQL.
+- **Atualização 5.13.0** (fralda «Seca»: trocada sem nada ou estragada, desconta no stock sem contar como xixi nem cocó): só a app; não há SQL.
 - **Atualização 5.12.0** (reserva de leite: vê-se cada leite guardado, com data e limite de 4 dias no frigorífico, e dá para acertar ou dizer que já não há; apagar uma mamada apaga também o leite do copo ligado a ela): só a app; não há SQL.
 - **Atualização 5.11.0** (registos em cartões: anel com os minutos de cada mama, leite do copo em ml com o destino, xixi e cocó com símbolos lado a lado; total sempre igual à soma dos lados; topo tapado ao deslizar): só a app; não há SQL.
 - **Atualização 5.10.0** (registo do banho: banho ou esponja, hora e notas; aparece no Dia e no gráfico): só a app; não há SQL.

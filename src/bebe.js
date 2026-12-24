@@ -2,7 +2,7 @@
    Registos: items kind 'baby', com extra.t = feed | diaper | sleep | temp | med
      feed:   at = início, end_at = fim (null enquanto decorre), extra.how = 'mama' | 'bib'
              mama: extra.seg = [{s:'E'|'D', a:iso}]   biberão: extra.ml, extra.lk = 'mat' | 'form'
-     diaper: extra.d = 'xixi' | 'coco' | 'ambos'
+     diaper: extra.d = 'xixi' | 'coco' | 'ambos' | 'seca' (trocada sem nada ou estragada: só conta para o stock)
      sleep:  at = adormeceu, end_at = acordou (null enquanto dorme)
      temp:   extra.c = graus
      med:    extra.m = id do medicamento, extra.n = nome, extra.dose = texto
@@ -18,7 +18,8 @@ const bbAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/MIN));return m<1?'a
 const bbDur=d=>{const m=Math.max(0,Math.round(d/MIN));return m<60?`${m} min`:`${Math.floor(m/60)}h${pad(m%60)}`};
 const bbClk=d=>{const s=Math.max(0,Math.floor(d/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60)};
 const SIDE={E:'Esquerda',D:'Direita'},SIDEs={E:'esq.',D:'dir.'};
-const DIAP={xixi:['xixi','Xixi'],coco:['coco','Cocó'],ambos:['fralda','Xixi e cocó']};
+const DIAP={xixi:['xixi','Xixi'],coco:['coco','Cocó'],ambos:['fralda','Xixi e cocó'],seca:['fralda','Fralda seca']};
+const bbWet=x=>['xixi','ambos'].includes((x.extra||{}).d),bbPoo=x=>['coco','ambos'].includes((x.extra||{}).d);
 const bbI=k=>IC[k].replace('<svg','<svg class="ic"');
 /* ícones do Bebé no mesmo estilo de linha da app (24×24, traço 2) */
 const BBG={
@@ -111,7 +112,7 @@ function bbMama(side){
 }
 function bbFeedEnd(){const n=bbStop('feed');if(!n)return;render();const d=bbSegDur(n);toast('Mamada de '+bbDur(ms(n.end_at)-ms(n.at))+(d.E&&d.D?` (esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)})`:''))}
 function bbSleep(){if(bbRunning('sleep')){const n=bbStop('sleep');render();if(n)toast('Dormiu '+bbDur(ms(n.end_at)-ms(n.at)));return}const it=bbLog({t:'sleep'},'Sono');bbUndoNew(it,'A dormir')}
-function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda'),a=bbStockCheck(true);bbUndoNew(it,DIAP[d][1]+' registado'+bbShopTxt(a));if(d!=='xixi'&&lget('bbdask')!=='0')bbDiaDet(it.id)}
+function bbDiaper(d){const it=bbLog({t:'diaper',d},'Fralda'),a=bbStockCheck(true);bbUndoNew(it,DIAP[d][1]+' registado'+bbShopTxt(a));if(bbPoo(it)&&lget('bbdask')!=='0')bbDiaDet(it.id)}
 
 /* --- folhas --- */
 function bbBottleSheet(){const lk=lget('bblk')||'form',last=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'),dm=last&&last.extra.ml;
@@ -167,7 +168,7 @@ function bbToShop(sid,quiet){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(
 function bbStockCheck(silent){const p=BB(),out=[];if(!p)return out;for(const s of (p.extra&&p.extra.stock)||[]){if(!s.auto)continue;const i=bbStockInfo(s);if(i.low&&!(s.added&&Date.now()-ms(s.added)<2*DAY)&&bbToShop(s.id,true))out.push(s.t)}if(out.length&&!silent)toast('Falta pouco: «'+out[0]+'» juntado às compras');return out}
 const bbShopTxt=a=>a.length?' · «'+a[0]+'» juntado às compras':'';
 function bbStockSheet(){const p=BB(),ss=(p.extra&&p.extra.stock)||[];
-  sheet(shHead('Stock do bebé')+(ss.length?ss.map(s=>{const i=bbStockInfo(s),inl=findShop(s.t,null,true);return `<div class="bbmr"><div class="bbmt"><b>${esc(s.t)}${i.low?' <em class="bblow">a acabar</em>':''}</b><small>${esc(bbStockLine(s))}</small><small>${s.use==='fralda'?'Desconta cada fralda registada':s.use==='bib'?'Desconta cada biberão de fórmula':'Gasta '+String(s.per||0).replace('.',',')+' por dia'}${s.auto?' · junta sozinho às compras':''}</small></div>
+  sheet(shHead('Stock do bebé')+(ss.length?ss.map(s=>{const i=bbStockInfo(s),inl=findShop(s.t,null,true);return `<div class="bbmr"><div class="bbmt"><b>${esc(s.t)}${i.low?' <em class="bblow">a acabar</em>':''}</b><small>${esc(bbStockLine(s))}</small><small>${s.use==='fralda'?'Desconta cada fralda registada, também as secas':s.use==='bib'?'Desconta cada biberão de fórmula':'Gasta '+String(s.per||0).replace('.',',')+' por dia'}${s.auto?' · junta sozinho às compras':''}</small></div>
     <div class="bbma"><button class="sbtn" data-act="bbsed" data-s="${esc(s.id)}" aria-label="Editar">${bbI('edit')}</button><button class="sbtn" data-act="bbsshop" data-s="${esc(s.id)}" ${inl?'disabled':''}>${bbI('cart')}${inl?'Na lista':'Comprar'}</button><button class="sbtn y" data-act="bbsadd" data-s="${esc(s.id)}">Chegou</button></div></div>`}).join(''):'<p class="note" style="margin:14px 0">Diz quantas fraldas (ou biberões de leite) têm em casa. A app desconta o que registam e avisa quando estiver a acabar.</p>')+
   `<div id="bbsc"></div><div class="actions"><button class="btn" data-act="bbsed" style="flex:1">${bbI('plus')} Juntar artigo</button></div>`)}
 function bbStockEdit(id){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=>x.id===id),nw=!s,x=s||{use:'fralda',warn:4,auto:true},i=s?bbStockInfo(s):{left:''};
@@ -196,7 +197,7 @@ function bbEdit(id){const x=S.items.get(id);if(!x)return;if(bbt(x)==='feed'&&(x.
   const sideOpt=t==='feed'&&e.how==='mama'?`<label class="f">Lado</label><div class="seg bbseg" id="bbes">${[['E','Esq.'],['D','Dir.'],['ED','Esq. → dir.'],['DE','Dir. → esq.']].map(([k,l])=>`<button data-act="bbes" data-k="${k}" aria-pressed="${sd.join('')===k}">${l}</button>`).join('')}</div>`+`<button class="sbtn bbsrc" data-act="bbadj" data-id="${esc(id)}">${bbI('clock')}Acertar o tempo de cada lado</button><label class="f" for="bbecup">Copo coletor (ml)</label><input id="bbecup" type="number" inputmode="numeric" min="0" value="${e.cup||''}" placeholder="0">`:'';
   const f=t==='feed'&&e.how==='bib'?`<div class="row2"><div><label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"></div><div><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${(e.lk||'form')===k}">${l}</button>`).join('')}</div></div></div>`
     :t==='pump'?`<label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"><label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbest" data-k="${k}" aria-pressed="${(e.st||'logo')===k}">${l}</button>`).join('')}</div>`
-    :t==='diaper'?`<label class="f">Tipo</label><div class="seg bbseg">${Object.entries(DIAP).map(([k,v])=>`<button data-act="bbed" data-k="${k}" aria-pressed="${e.d===k}">${v[1]}</button>`).join('')}</div><button class="sbtn bbsrc" data-act="bbddet" data-id="${esc(id)}">${bbG('coco',16)}Cor, textura e foto${e.cor?' · '+bbCorN(e.cor):''}${(e.ph||[]).length?' · com foto':''}</button>`
+    :t==='diaper'?`<label class="f">Tipo</label><div class="seg bbseg">${Object.entries(DIAP).map(([k,v])=>`<button data-act="bbed" data-k="${k}" aria-pressed="${e.d===k}">${{ambos:'Os dois',seca:'Seca'}[k]||v[1]}</button>`).join('')}</div><button class="sbtn bbsrc"${bbPoo(x)?'':' hidden'} data-act="bbddet" data-id="${esc(id)}">${bbG('coco',16)}Cor, textura e foto${e.cor?' · '+bbCorN(e.cor):''}${(e.ph||[]).length?' · com foto':''}</button>`
     :t==='bath'?`<label class="f">Como foi</label><div class="seg bbseg" id="bbebk">${BBBATH.map(([k,l])=>`<button data-act="bbbathk" data-k="${k}" aria-pressed="${(e.k||'banho')===k}">${l}</button>`).join('')}</div>`
     :t==='temp'?`<label class="f" for="bbec">Temperatura (°C)</label><input id="bbec" type="number" inputmode="decimal" step="0.1" min="34" max="43" value="${e.c}">`
     :t==='med'?`<label class="f" for="bbedo">Dose</label><input id="bbedo" value="${esc(e.dose||'')}" maxlength="40">`:'';
@@ -229,7 +230,7 @@ function bbToday(){const t0=dayStart(Date.now()),now=Date.now(),L=BL().filter(x=
   const fe=L.filter(x=>bbIsFeed(x)&&ms(x.at)>=t0),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=t0);
   const sl=L.filter(x=>bbt(x)==='sleep').reduce((s,x)=>s+Math.max(0,Math.min(x.end_at?ms(x.end_at):now,now)-Math.max(ms(x.at),t0)),0);
   const ml=fe.reduce((s,x)=>s+((x.extra.how==='bib'&&x.extra.ml)||0),0);
-  return {fe:fe.length,ml,di:di.length,co:di.filter(x=>x.extra.d!=='xixi').length,sl}}
+  return {fe:fe.length,ml,di:di.length,co:di.filter(bbPoo).length,sl}}
 function bbLast(t,f){return BL().find(x=>bbt(x)===t&&(!f||f(x)))}
 // o leite do copo coletor dado no biberão faz parte da mamada: não conta como mamada nova
 const bbIsCup=x=>bbt(x)==='feed'&&(x.extra||{}).src==='copo';
@@ -341,7 +342,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbsshop':{const inSheet=!!b.closest('.sheet');bbToShop(d.s);return inSheet?bbStockSheet():null}
     case 'bball':S.bbAll=!S.bbAll;return render();
     case 'bbedit':return bbEdit(d.id);
-    case 'bbes':case 'bbelk':case 'bbed':case 'bbpsx':case 'bbest':return press();
+    case 'bbed':{press();const bt=document.querySelector('.sheet [data-act=bbddet]');if(bt)bt.hidden=!['coco','ambos'].includes(d.k);return}
+    case 'bbes':case 'bbelk':case 'bbpsx':case 'bbest':return press();
     case 'bbpbn':{press();const l=$('#bbpdl');if(l)l.textContent=d.k==='1'?'Data de nascimento':'Data prevista do parto';return}
     case 'bbesave':return bbEditSave(d.id);
     case 'bbedel':{const x=S.items.get(d.id),lk=x&&bbt(x)==='feed'&&x.extra.how==='mama'?BL().filter(y=>(y.extra||{}).src==='copo'&&y.extra.of===d.id).map(y=>y.id):[];closeSheet(true);

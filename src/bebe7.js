@@ -17,11 +17,11 @@ function bbBathSave(){const v=$('#bbbh').value||hm(Date.now());let t=fromYmd(ymd
 function bbRegSheet(){const rf=bbRunning('feed'),rs=bbRunning('sleep'),ls=bbLast('sleep'),nx=bbNextSide(),now=Date.now(),lb=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'&&!bbIsLinked(x));
   const B=(act,ic,tone,l,s)=>`<button class="bbrsb t-${tone}" data-act="${act}"><span class="i">${bbG(ic,26)}</span><b>${l}</b><small>${esc(s)}</small></button>`;
   const T=(act,ic,tone,l)=>`<button class="bbrss" data-act="${act}">${bbTl(ic,tone,18)}<b>${l}</b></button>`;
-  sheet(shHead('Registar')+`<div class="bbrsg">${B('bbsh-mama','mama','bb',rf?'Mamada a decorrer':'Mama',rf?'Ver o cartão':nx?'Começar pela '+SIDE[nx].toLowerCase():'Começar')}${B('bbsh-bib','bib','ev','Biberão',lb&&lb.extra.ml?'Último: '+lb.extra.ml+' ml':'Fórmula ou leite materno')}${B('bbsh-dia','fralda','xi','Fralda','Xixi, cocó ou os dois')}${B('bbsh-sono',rs?'sol':'sono','sl',rs?'Acordou':'Sono',rs?'A dormir desde as '+hm(ms(rs.at)):ls&&ls.end_at?bbSexA()+' há '+bbDur(now-ms(ls.end_at)):'Começar o sono')}</div>
+  sheet(shHead('Registar')+`<div class="bbrsg">${B('bbsh-mama','mama','bb',rf?'Mamada a decorrer':'Mama',rf?'Ver o cartão':nx?'Começar pela '+SIDE[nx].toLowerCase():'Começar')}${B('bbsh-bib','bib','ev','Biberão',lb&&lb.extra.ml?'Último: '+lb.extra.ml+' ml':'Fórmula ou leite materno')}${B('bbsh-dia','fralda','xi','Fralda','Xixi, cocó, os dois ou seca')}${B('bbsh-sono',rs?'sol':'sono','sl',rs?'Acordou':'Sono',rs?'A dormir desde as '+hm(ms(rs.at)):ls&&ls.end_at?bbSexA()+' há '+bbDur(now-ms(ls.end_at)):'Começar o sono')}</div>
   <p class="bbrsh">Outros registos</p><div class="bbrs3">${T('bbbath','banho','ev','Banho')}${T('bbtemp','temp','sh','Temperatura')}${T('bbmedx','med','sh','Medicamento')}${T('bbpumpx','pump','bb','Extração')}${T('bbgrow','regua','ta','Medição')}${T('bbzapn','esteto','ev','Consulta ou exame')}${T('bbdnew','foto','re','Nota ou foto')}</div>`)}
 
 /* --- Agora: números de hoje e «A seguir» --- */
-function bbHojeRow(){const t=bbToday(),t0=dayStart(Date.now()),xi=BL().filter(x=>bbt(x)==='diaper'&&ms(x.at)>=t0&&x.extra.d!=='coco').length;
+function bbHojeRow(){const t=bbToday(),t0=dayStart(Date.now()),xi=BL().filter(x=>bbt(x)==='diaper'&&ms(x.at)>=t0&&bbWet(x)).length;
   return `<button class="bbtd" data-act="bbtab" data-k="dia" aria-label="Ver o dia em Registos"><span><b class="c-fe">${t.fe}</b><small>${t.fe===1?'mamada':'mamadas'}</small></span><span><b class="c-sl">${t.sl?bbDur(t.sl):'0'}</b><small>sono</small></span><span><b class="c-di">${xi}</b><small>xixi</small></span><span><b class="c-co">${t.co}</b><small>cocó</small></span></button>`}
 const bbWk=t=>{const r=relDay(t);return r==='Hoje'||r==='Amanhã'?r:cap(DSS[lp(t).wd])+' '+lp(t).d};
 // lista única: medicamentos, consultas, plano da DGS, prazos, stock e reserva — cada linha com a sua ação
@@ -64,7 +64,7 @@ function bbDayStrip(d0){const now=Date.now(),W0=d0,W1=d0+DAY,P=t=>Math.max(0,Mat
   return `<div class="bbstr bbstd"><div class="bbstt">
   <div class="r1">${fe.map(x=>blk(Math.max(ms(x.at),W0),Math.min(endOf(x),W1),x.extra.how==='bib'?'bi':'fe')).join('')}${nowM}</div>
   <div class="r2">${sl.map(x=>blk(Math.max(ms(x.at),W0),Math.min(x.end_at?ms(x.end_at):now,W1),'sl')).join('')}${nowM}</div>
-  <div class="r3">${di.map(x=>`<i style="left:${P(ms(x.at))}%;background:${x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]}"></i>`).join('')}</div></div>
+  <div class="r3">${di.map(x=>`<i style="left:${P(ms(x.at))}%;background:${x.extra.d==='seca'?'var(--con)':x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]}"></i>`).join('')}</div></div>
   <div class="bbstm">${[0,6,12,18].map(hh=>`<span style="left:${(hh/24*100).toFixed(2)}%">${hh}h</span>`).join('')}</div>
   <div class="bbstl"><span><i class="fe"></i>Mamadas</span><span><i class="sl"></i>Sono</span><span><i class="di"></i>Fraldas</span></div></div>`}
 
