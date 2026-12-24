@@ -126,9 +126,9 @@ function bbPapSoon(){const b=bbBirth(),t0=dayStart(Date.now());let n=0;
   for(const p of bbMyPapers()){if(p.extra.done||!p.at)continue;if(Math.round((dayStart(ms(p.at))-t0)/DAY)<=7)n++}
   return n}
 function vBbMais(){const R=(act,k,ic,tone,l,sub,badge)=>`<button class="arow" data-act="${act}"${k?` data-k="${k}"`:''}>${bbTl(ic,tone)}<span class="atx"><b>${l}</b><small>${sub}</small></span>${badge?`<span class="bbbdg">${badge}</span>`:''}<span class="av2">${bbI('chevr')}</span></button>`,G=(t,rows)=>`<div class="agl">${t}</div><div class="acd">${rows}</div>`;
-  const n=bbPapSoon(),p=BB(),low=((p.extra&&p.extra.stock)||[]).find(s=>bbStockInfo(s).low),R2=bbReserve();
+  const n=bbPapSoon(),p=BB(),stk=(p.extra&&p.extra.stock)||[],low=stk.find(s=>bbStockInfo(s).low),R2=bbReserve();
   return G('Acompanhamento',R('bbtab','diario','diario','re','Diário','Marcos, foto do mês e notas')+R('bbtab','papeis','doc','ta','Papéis',n?n+(n===1?' prazo':' prazos')+' esta semana · documentos e números':'Prazos, documentos e números',n))
-   +G('Em casa',R('bbstock','','stock','re','Stock',low?esc(low.t)+' a acabar':'Fraldas e leite')+R('bbpumpx','','pump','bb','Extração e reserva',R2.tot?R2.tot+' ml guardados':'Leite tirado e guardado'))
+   +G('Em casa',R('bbstock','','stock','re','Stock',low?esc(low.t)+' a acabar':stk.length?esc(bbStockLine(stk[0])):'Fraldas e leite')+R('bbpumpx','','pump','bb','Extração e reserva',R2.tot?R2.tot+' ml guardados':'Leite tirado e guardado'))
    +G('Ferramentas',R('bbrepx','','pdf','ta','Relatório PDF','Resumo para o médico')+R('bbwid','','tel','ev','Widgets do iPhone','Ecrã bloqueado e Atalhos')+R('bbsndx','','som','sl','Sons calmantes','Também no topo, ao lado da lua'))
    +G(esc(p.title),R('bbprof','','editar','bb','Perfil','Nome, nascimento e separador'))+'<div class="bbpad"></div>'}
 

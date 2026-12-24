@@ -152,11 +152,11 @@ function bbMedRem(mid){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id
   put({id:rid(),kind:'reminder',title:`${m.n}: já pode dar a ${p.title}`,at:toIso(i.when),alerts:[],extra:{bbmed:m.id}},true);toast('Avisa os dois às '+hm(i.when));bbMedSheet()}
 
 /* --- stock (fraldas, leite, toalhitas…) --- */
-function bbStockInfo(s){const since=ms(s.at),now=Date.now(),D7=now-7*DAY;
+function bbStockInfo(s){const since=ms(s.at),now=Date.now(),W=s.use==='fralda'?3:7,D7=now-W*DAY; // as fraldas mudam depressa: conta o ritmo dos últimos 3 dias
   const evs=s.use==='fralda'?BL().filter(x=>bbt(x)==='diaper'):s.use==='bib'?BL().filter(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&x.extra.lk!=='mat'):[];
   const used=s.use==='dia'?(s.per||0)*(now-since)/DAY:evs.filter(x=>ms(x.at)>=since).length;
-  let rate=s.use==='dia'?(s.per||0):0;if(s.use!=='dia'){const r=evs.filter(x=>ms(x.at)>=D7),first=evs.length?ms(evs[evs.length-1].at):now,span=Math.max(1,Math.min(7,(now-Math.max(first,D7))/DAY));rate=r.length>=3?r.length/span:0}
-  const left=Math.max(0,Math.round((s.n||0)-used)),days=rate?left/rate:null;return {left,rate,days,low:days!=null&&days<=(s.warn||4)||(s.n>0&&left===0)}}
+  let rate=s.use==='dia'?(s.per||0):0;if(s.use!=='dia'){const r=evs.filter(x=>ms(x.at)>=D7),first=evs.length?ms(evs[evs.length-1].at):now,span=Math.max(1,Math.min(W,(now-Math.max(first,D7))/DAY));rate=r.length>=3?r.length/span:0}
+  const left=Math.max(0,Math.round((s.n||0)-used)),days=rate?left/rate:null;return {left,rate,days,today:evs.filter(x=>ms(x.at)>=dayStart(now)).length,end:days!=null?now+days*DAY:null,low:days!=null&&days<=(s.warn||4)||(s.n>0&&left===0)}}
 const bbUnit=s=>s.use==='fralda'?'fraldas':s.use==='bib'?'biberões':'unid.';
 function bbStockLine(s){const i=bbStockInfo(s);return `${i.left} ${bbUnit(s)}${i.days!=null?' · dá para '+(i.days<1?'menos de 1 dia':Math.floor(i.days)+(Math.floor(i.days)===1?' dia':' dias')):''}`}
 function bbToShop(sid,quiet){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=>x.id===sid);if(!s)return false;
@@ -167,10 +167,22 @@ function bbToShop(sid,quiet){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(
 // junta sozinho às compras quando falta pouco (se o artigo tiver essa opção), no máximo uma vez a cada 2 dias
 function bbStockCheck(silent){const p=BB(),out=[];if(!p)return out;for(const s of (p.extra&&p.extra.stock)||[]){if(!s.auto)continue;const i=bbStockInfo(s);if(i.low&&!(s.added&&Date.now()-ms(s.added)<2*DAY)&&bbToShop(s.id,true))out.push(s.t)}if(out.length&&!silent)toast('Falta pouco: «'+out[0]+'» juntado às compras');return out}
 const bbShopTxt=a=>a.length?' · «'+a[0]+'» juntado às compras':'';
-function bbStockSheet(){const p=BB(),ss=(p.extra&&p.extra.stock)||[];
-  sheet(shHead('Stock do bebé')+(ss.length?ss.map(s=>{const i=bbStockInfo(s),inl=findShop(s.t,null,true);return `<div class="bbmr"><div class="bbmt"><b>${esc(s.t)}${i.low?' <em class="bblow">a acabar</em>':''}</b><small>${esc(bbStockLine(s))}</small><small>${s.use==='fralda'?'Desconta cada fralda registada, também as secas':s.use==='bib'?'Desconta cada biberão de fórmula':'Gasta '+String(s.per||0).replace('.',',')+' por dia'}${s.auto?' · junta sozinho às compras':''}</small></div>
-    <div class="bbma"><button class="sbtn" data-act="bbsed" data-s="${esc(s.id)}" aria-label="Editar">${bbI('edit')}</button><button class="sbtn" data-act="bbsshop" data-s="${esc(s.id)}" ${inl?'disabled':''}>${bbI('cart')}${inl?'Na lista':'Comprar'}</button><button class="sbtn y" data-act="bbsadd" data-s="${esc(s.id)}">Chegou</button></div></div>`}).join(''):'<p class="note" style="margin:14px 0">Diz quantas fraldas (ou biberões de leite) têm em casa. A app desconta o que registam e avisa quando estiver a acabar.</p>')+
-  `<div id="bbsc"></div><div class="actions"><button class="btn" data-act="bbsed" style="flex:1">${bbI('plus')} Juntar artigo</button></div>`)}
+const bbStD=t=>{const p=lp(t),r=relDay(t);return r==='Hoje'||r==='Amanhã'?r.toLowerCase():DSS[p.wd]+', '+p.d+' '+MC[p.m-1]};
+const bbStN=v=>String(Math.round(v*10)/10).replace('.',',');
+// anel: quanto resta desde a última contagem
+function bbStRing(s,i){const n=Math.max(s.n||0,i.left,1),f=Math.min(100,i.left/n*100),C=2*Math.PI*36;
+  return `<span class="bbsxr${i.low?' low':''}" aria-hidden="true"><svg viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="36"/><g transform="rotate(-90 42 42)">${f>0?`<circle class="on" cx="42" cy="42" r="36" stroke-dasharray="${(C*f/100).toFixed(1)} ${C.toFixed(1)}"/>`:''}</g></svg><b>${i.left}</b><small>${bbUnit(s)}</small></span>`}
+function bbStCard(s){const i=bbStockInfo(s),inl=findShop(s.t,null,true),D=i.days==null?null:Math.floor(i.days),wa=i.end!=null?i.end-(s.warn||4)*DAY:null;
+  const h=!i.left?'Acabou':D==null?'Ainda sem ritmo':D<1?'Dá para menos de 1 dia':'Dá para '+D+(D===1?' dia':' dias');
+  const sub=!i.left?'Acerta a quantidade se ainda houver':D==null?'Ao fim de 3 registos a app diz até quando dá':'Até '+bbStD(i.end);
+  const c=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+  return `<div class="bbsxc" data-sid="${esc(s.id)}"><div class="bbsxt">${bbStRing(s,i)}<div class="tx"><b>${esc(s.t)}</b><span class="${i.low?'low':''}">${h}</span><small>${sub}</small></div><button class="bbsxe" data-act="bbsed" data-s="${esc(s.id)}" aria-label="Editar ${esc(s.t)}">${bbI('edit')}</button></div>
+    <div class="bbsxs">${s.use==='dia'?'':c('Hoje',i.today)}${c('Por dia',i.rate?(s.use==='dia'?'':'≈ ')+bbStN(i.rate):'—')}${c(s.auto?'Entra na lista':'Aviso',inl?'já está':i.low?'agora':wa!=null?bbStD(wa):'—')}</div>
+    <div class="bbsxa"><button class="btn" data-act="bbsshop" data-s="${esc(s.id)}" ${inl?'disabled':''}>${bbI(inl?'chk':'cart')}${inl?'Nas compras':'Pôr nas compras'}</button><button class="btn y" data-act="bbsadd" data-s="${esc(s.id)}">${bbI('plus')}Comprei</button></div></div>`}
+function bbStockSheet(){const p=BB(),ss=((p.extra&&p.extra.stock)||[]).map(s=>[s,bbStockInfo(s)]).sort((a,b)=>(b[1].low-a[1].low)||((a[1].days??1e9)-(b[1].days??1e9))).map(x=>x[0]);
+  const u=k=>ss.some(s=>s.use===k),nt=[u('fralda')?'Cada fralda registada desconta uma, também as secas.':'',u('bib')?'Cada biberão de fórmula registado desconta um.':''].filter(Boolean).join(' ');
+  sheet(shHead('Stock do bebé')+(ss.length?ss.map(bbStCard).join(''):`<div class="bbsx0">${bbG('stock',30)}<b>Ainda não há nada no stock</b><span>Diz quantas fraldas têm em casa. A app desconta as que registam e avisa antes de acabarem.</span></div>`)+
+  `<button class="btn bbsxn${ss.length?'':' y'}" data-act="bbsed">${bbI('plus')}${ss.length?'Juntar outro artigo':'Juntar artigo'}</button>${nt?`<p class="note bbsxf">${nt}</p>`:''}`)}
 function bbStockEdit(id){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=>x.id===id),nw=!s,x=s||{use:'fralda',warn:4,auto:true},i=s?bbStockInfo(s):{left:''};
   sheet(shHead(nw?'Novo artigo':'Editar artigo')+`<label class="f" for="bbst">Nome (como na lista de compras)</label><input id="bbst" value="${esc(x.t||'')}" placeholder="Ex.: Fraldas Dodot T2" maxlength="60">
   <label class="f">Gasta-se com</label><div class="seg bbseg">${[['fralda','Fraldas'],['bib','Biberões'],['dia','Por dia']].map(([k,l])=>`<button data-act="bbsuse" data-k="${k}" aria-pressed="${x.use===k}">${l}</button>`).join('')}</div>
@@ -178,8 +190,11 @@ function bbStockEdit(id){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=>x
   <label class="tgl"><span>Juntar sozinho às compras<small>Quando faltar pouco</small></span><input type="checkbox" id="bbsa"${x.auto?' checked':''}><i></i></label>
   <p class="note" id="bbsnt">${x.use==='bib'?'Para leite em pó, conta em biberões (ex.: uma lata que dá para 30 biberões = 30).':''}</p><p class="err" id="bbserr" role="alert"></p>
   <div class="actions">${nw?'':`<button class="btn r" data-act="bbsdel" data-s="${esc(s.id)}">Apagar</button>`}<button class="btn y" data-act="bbssave" data-s="${esc(nw?'':s.id)}" data-u="${esc(x.use)}">Guardar</button></div>`)}
-function bbStockArrive(id){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=>x.id===id);if(!s)return;
-  const c=$('#bbsc');if(!c)return;c.innerHTML=`<div class="card" style="box-shadow:none;background:var(--plane);margin-top:12px"><b>Chegaram mais ${esc(s.t)}</b><div class="addbar" style="margin:10px 0 0"><input id="bbsq" type="number" inputmode="numeric" min="1" max="5000" placeholder="Quantas ${bbUnit(s)}"><button class="btn y" data-act="bbsaddgo" data-s="${esc(id)}">Somar</button></div></div>`;setTimeout(()=>{const q=$('#bbsq');if(q)q.focus()},50)}
+function bbStockArrive(id){const p=BB(),s=((p.extra&&p.extra.stock)||[]).find(x=>x.id===id),c=document.querySelector(`.bbsxc[data-sid="${CSS.escape(id)}"]`);if(!s||!c)return;
+  const i=bbStockInfo(s),U=bbUnit(s),box=c.querySelector('.bbsxa');box.className='bbsxq';
+  box.innerHTML=`<label for="bbsq">${s.use==='bib'?'Quantos biberões dá o que compraste?':'Quantas compraste?'}</label><div class="r"><input id="bbsq" type="number" inputmode="numeric" min="1" max="5000" value="${s.pk||''}" placeholder="Ex.: ${s.use==='bib'?30:44}"><button class="btn y" data-act="bbsaddgo" data-s="${esc(id)}">Somar</button></div><small id="bbsqt"></small>`;
+  const q=$('#bbsq'),t=$('#bbsqt'),f=()=>{const v=parseInt(q.value);t.textContent=v>0?`${i.left} + ${v} = ${i.left+v} ${U}${i.rate?' · dá para '+Math.floor((i.left+v)/i.rate)+' dias':''}`:'Agora há '+i.left+' '+U};
+  q.oninput=f;f();setTimeout(()=>{q.focus();q.select();box.scrollIntoView({block:'nearest'})},50)}
 
 /* --- perfil --- */
 function bbProfSheet(){const p=BB();
@@ -337,8 +352,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
       p.extra.stock=d.s?ss.map(x=>x.id===d.s?s:x):[...ss,s];bbSaveProf(p);toast('Stock guardado');return bbStockSheet()}
     case 'bbsdel':{const p=snap(BB());p.extra.stock=(p.extra.stock||[]).filter(x=>x.id!==d.s);bbSaveProf(p);toast('Artigo apagado');return bbStockSheet()}
     case 'bbsadd':return bbStockArrive(d.s);
-    case 'bbsaddgo':{const q=parseInt($('#bbsq').value);if(!(q>0)){toast('Diz quantas chegaram');return}const p=snap(BB());
-      p.extra.stock=(p.extra.stock||[]).map(x=>x.id===d.s?{...x,n:bbStockInfo(x).left+q,at:toIso(Date.now()),added:null}:x);bbSaveProf(p);toast('Somado ao stock');return bbStockSheet()}
+    case 'bbsaddgo':{const q=parseInt($('#bbsq').value);if(!(q>0)){toast('Diz quantas compraste');return}const p=snap(BB()),old=(p.extra.stock||[]).find(x=>x.id===d.s);if(!old)return;
+      p.extra.stock=(p.extra.stock||[]).map(x=>x.id===d.s?{...x,n:bbStockInfo(x).left+q,at:toIso(Date.now()),added:null,pk:q}:x);bbSaveProf(p);bbStockSheet();toast('Mais '+q+' '+bbUnit(old)+' no stock',()=>{const z=snap(BB());z.extra.stock=(z.extra.stock||[]).map(x=>x.id===d.s?old:x);bbSaveProf(z);if($('.bbsxc'))bbStockSheet();else render()});return}
     case 'bbsshop':{const inSheet=!!b.closest('.sheet');bbToShop(d.s);return inSheet?bbStockSheet():null}
     case 'bball':S.bbAll=!S.bbAll;return render();
     case 'bbedit':return bbEdit(d.id);

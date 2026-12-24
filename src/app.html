@@ -130,7 +130,7 @@ input.ttl:focus{outline:0;border-color:var(--acc)}
 .btn.y{background:var(--acc);color:var(--onacc)}
 .btn.r{background:none;color:var(--bad)}
 .btn:disabled{opacity:.5}
-.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.actions .btn.y{flex:1}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.actions>.btn:has(>.ic){display:flex;align-items:center;justify-content:center;gap:8px}.actions>.btn>.ic{flex:none}.actions .btn.y{flex:1}
 .note{font-size:13px;color:var(--mute)}
 .err{color:var(--bad);font-size:14px}
 /* calendário do mês */
@@ -462,6 +462,20 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .chips .chip .ic{width:15px;height:15px;vertical-align:-3px;margin-right:5px}
 .bbv .toast{bottom:calc(env(safe-area-inset-bottom) + 168px)}
 /* bebé 6.4: registos em cartões, com anel dos minutos por lado e o leite do copo à vista */
+.bbsxc{background:var(--plane);border-radius:20px;padding:14px;margin-top:12px}
+.bbsxt{display:flex;align-items:center;gap:14px}.bbsxt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bbsxt .tx b{font-size:14px;font-weight:600;color:var(--mute);overflow-wrap:anywhere}.bbsxt .tx span{font-size:18px;font-weight:700;line-height:1.25}.bbsxt .tx span.low{color:var(--bad)}.bbsxt .tx small{font-size:14px;color:var(--mute);line-height:1.35}
+.bbsxe{align-self:flex-start;flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border:0;border-radius:14px;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}.bbsxe .ic{width:20px;height:20px}
+.bbsxr{position:relative;width:84px;height:84px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bbsxr svg{position:absolute;inset:0;width:84px;height:84px}.bbsxr circle{fill:none;stroke-width:8}.bbsxr .tr{stroke:var(--con)}.bbsxr .on{stroke:var(--tTa);stroke-linecap:butt}.bbsxr.low .on{stroke:var(--bad)}
+.bbsxr b{position:relative;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}.bbsxr small{position:relative;font-size:11px;color:var(--mute);margin-top:3px}
+.bbsxs{display:flex;margin-top:14px;background:var(--card);border-radius:14px;padding:10px 4px}.bbsxs>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;padding:0 10px}.bbsxs>div+div{border-left:1px solid var(--line)}.bbsxs>div:last-child{flex:1.5 1 0}
+.bbsxs small{font-size:12px;color:var(--mute);white-space:nowrap}.bbsxs b{font-size:16px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bbsxa{display:flex;gap:8px;margin-top:12px}.bbsxa .btn,.btn.bbsxn{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.bbsxa .btn{flex:1 1 auto;padding:0 12px;font-size:15px;min-height:48px;background:var(--card)}.bbsxa .btn.y{background:var(--acc)}.bbsxa .btn .ic,.bbsxn .ic{width:19px;height:19px}
+.bbsxq{margin-top:12px}.bbsxq label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.bbsxq .r{display:flex;gap:8px}.bbsxq input{flex:1;min-width:0;background:var(--card)}.bbsxq .btn{flex:none}.bbsxq small{display:block;margin-top:8px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.btn.bbsxn{width:100%;margin-top:12px;background:none;box-shadow:inset 0 0 0 1.5px var(--con)}.btn.bbsxn.y{background:var(--acc);box-shadow:none}.bbsxf{margin:12px 2px 0;text-align:center}
+@media(max-width:350px){.bbsxc{padding:12px}.bbsxt{gap:10px}.bbsxr,.bbsxr svg{width:70px;height:70px}.bbsxr b{font-size:21px}.bbsxt .tx span{font-size:16px}.bbsxs>div{padding:0 7px}.bbsxs b{font-size:14.5px}.bbsxa{gap:6px}.bbsxa .btn{font-size:14px;padding:0 8px;gap:5px}}
+.bbsx0{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--plane);border-radius:20px;padding:24px 20px;margin-top:12px}.bbsx0 .ic{color:var(--tRe);width:30px;height:30px}.bbsx0 span{font-size:14px;color:var(--mute);line-height:1.45}
 .bbca{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px 12px}
 .bbca+.bbca{margin-top:8px}
 .bbca button{font:inherit;color:var(--ink);cursor:pointer;border:0;background:none;text-align:left}
@@ -760,7 +774,7 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.13.0';
+const VERSION='5.14.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
