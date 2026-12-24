@@ -43,13 +43,30 @@ function bbNap(){if(bbRunning('sleep'))return '';const ls=bbLast('sleep');if(!ls
 
 /* --- extração de leite e reserva --- */
 const BBST={frig:'Frigorífico',cong:'Congelador',logo:'Usado logo'},BBSD={E:'esq.',D:'dir.',A:'ambas'};
-function bbReserve(){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra.st!=='logo'&&x.extra.ml>0).sort((a,b)=>ms(a.at)-ms(b.at)).map(x=>({x,left:+x.extra.ml}));
+// extra.out = ml que saíram da reserva sem passar por um biberão (acertado à mão)
+const BBFRIG=4*DAY; // SNS 24: leite materno no frigorífico (4 ºC) até 4 dias
+function bbReserve(){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra.st!=='logo'&&x.extra.ml>0).sort((a,b)=>ms(a.at)-ms(b.at)).map(x=>({x,left:Math.max(0,+x.extra.ml-(+x.extra.out||0))}));
   let use=BL().filter(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&x.extra.lk==='mat'&&x.extra.res&&x.extra.ml>0).reduce((s,x)=>s+(+x.extra.ml),0);
   for(const q of P){const t=Math.min(q.left,use);q.left-=t;use-=t;if(!use)break}
-  const L=P.filter(q=>q.left>0),tot=L.reduce((s,q)=>s+q.left,0),by={frig:0,cong:0};L.forEach(q=>by[q.x.extra.st]+=q.left);
-  return {tot,by,oldest:L.length?ms(L[0].x.at):null,n:L.length}}
+  const L=P.filter(q=>q.left>0),tot=L.reduce((s,q)=>s+q.left,0),by={frig:0,cong:0};L.forEach(q=>{by[q.x.extra.st]+=q.left;q.lim=q.x.extra.st==='frig'?ms(q.x.at)+BBFRIG:null});
+  return {tot,by,oldest:L.length?ms(L[0].x.at):null,n:L.length,L}}
+const bbLim=q=>q.lim==null?'':q.lim<Date.now()?'passou os 4 dias':'usar até '+relDay(q.lim).toLowerCase()+' às '+hm(q.lim);
+function bbResSheet(id){const q=bbReserve().L.find(y=>y.x.id===id);if(!q)return;const x=q.x;
+  sheet(shHead('Acertar a reserva')+`<p class="note" style="margin:0 0 4px">${x.extra.src==='copo'?'Leite do copo':'Extração'} de ${esc(bbDay(ms(x.at)))}, às ${hm(ms(x.at))}. A app conta ${q.left} ml.</p>
+  <label class="f" for="bbrsl">Quanto há agora (ml)</label><input id="bbrsl" type="number" inputmode="numeric" min="0" max="600" value="${q.left}">
+  <label class="f">Onde está</label><div class="seg bbseg" id="bbrss">${['frig','cong'].map(k=>`<button data-act="bbresst" data-k="${k}" aria-pressed="${x.extra.st===k}">${BBST[k]}</button>`).join('')}</div>
+  <p class="err" id="bbrse" role="alert"></p><div class="actions"><button class="btn" data-act="bbresok" data-id="${esc(id)}" data-v="0">Já não há</button><button class="btn y" data-act="bbresok" data-id="${esc(id)}">Guardar</button></div>`)}
+function bbResSave(id,v){const q=bbReserve().L.find(y=>y.x.id===id);if(!q)return closeSheet(true);const raw=v!=null?v:($('#bbrsl')||{}).value,n=raw===''?NaN:Math.round(+raw);
+  if(!(n>=0&&n<=600)){$('#bbrse').textContent='Escreve uma quantidade entre 0 e 600 ml.';return}
+  const st=($('#bbrss [aria-pressed=true]')||{dataset:{}}).dataset.k||q.x.extra.st,old=snap(q.x),it=snap(q.x);
+  it.extra={...it.extra,st,out:(+it.extra.out||0)+q.left-n};if(!it.extra.out)delete it.extra.out;put(it,true);closeSheet(true);render();const R=bbReserve();
+  toast(R.tot?'Reserva: '+R.tot+' ml':'Reserva vazia',()=>{put(old,true);render()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
+  switch(d.act){case 'bbreslot':return bbResSheet(d.id);
+    case 'bbresst':b.parentElement.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b));return;
+    case 'bbresok':return bbResSave(d.id,d.v)}});
 function bbPumpSheet(){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',R=bbReserve(),last=bbLast('pump');
-  sheet(shHead('Extração de leite')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:R.by.cong?' · congelador':' · frigorífico'}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</span></div>`:'')+
+  sheet(shHead('Extração e reserva')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:''}</span>${R.L.map(q=>`<div class="bbrsr"><span class="q">${q.left} ml</span><span class="i"><span>${BBST[q.x.extra.st]} · ${esc(bbDay(ms(q.x.at)))}, ${hm(ms(q.x.at))}</span>${q.lim?`<small class="${q.lim<Date.now()?'late':''}">${esc(bbLim(q))}</small>`:''}</span><button class="sbtn" data-act="bbreslot" data-id="${esc(q.x.id)}">Acertar</button></div>`).join('')}</div>${R.by.frig?`<p class="note" style="margin:6px 2px 0">No frigorífico, o <a href="https://www.sns24.gov.pt/pt/tema/saude-da-mulher/amamentacao/" target="_blank" rel="noopener">SNS 24</a> indica até 4 dias.</p>`:''}`:'')+
   `<label class="f">Lado</label><div class="seg bbseg">${Object.entries(BBSD).map(([k,l])=>`<button data-act="bbpsd" data-k="${k}" aria-pressed="${sd===k}">${l==='ambas'?'Ambas':l==='esq.'?'Esquerda':'Direita'}</button>`).join('')}</div>
   <label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbpst" data-k="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
   <label class="f">Quantidade (ml)</label><div class="bbml">${[30,60,90,120,150,180].map(v=>`<button class="${last&&last.extra.ml===v?'on':''}" data-act="bbpump" data-v="${v}">${v}</button>`).join('')}</div>

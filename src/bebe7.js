@@ -39,7 +39,9 @@ function bbNextItems(){const p=BB(),e=(p&&p.extra)||{},now=Date.now(),t0=dayStar
     out.push({o:st.due,wk:'doc',d:1,k:'doc',tone:'ta',w1:st.dd<0?'Atraso':bbWk(st.due),w2:'prazo',t:pp.title,s:st.txt,late:st.dd<0,btn:['Ver','bbzpe',{id:pp.id}]})}
   for(const s of e.stock||[]){const i=bbStockInfo(s);if(!i.low)continue;const inl=findShop(s.t,null,true),dd=i.days!=null?Math.floor(i.days):null;
     out.push({o:now+(i.days!=null?i.days*DAY:0),k:'stock',tone:'re',w1:dd==null?'Stock':dd<1?'Hoje':dd+(dd===1?' dia':' dias'),w2:'stock',t:s.t+' a acabar',s:bbStockLine(s),btn:inl?['Na lista','',{}]:['Comprar','bbsshop',{s:s.id}]})}
-  const R=bbReserve();if(R.tot)out.push({o:9e15,k:'pump',tone:'bb',w1:R.tot+' ml',w2:'reserva',t:'Reserva de leite',s:[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')+(R.oldest?' · mais antigo de '+bbDay(R.oldest):''),btn:['Ver','bbpumpx',{}]});
+  const R=bbReserve(),so=R.L.find(q=>q.lim&&q.lim-now<DAY);
+  if(so)out.push({o:so.lim,k:'pump',tone:'bb',w1:so.lim<now?'Passou':relDay(so.lim),w2:so.lim<now?'4 dias':hm(so.lim),late:so.lim<now,t:'Leite no frigorífico · '+so.left+' ml',s:'De '+bbDay(ms(so.x.at))+' às '+hm(ms(so.x.at))+' · '+bbLim(so),btn:['Ver','bbpumpx',{}]});
+  else if(R.tot)out.push({o:9e15,k:'pump',tone:'bb',w1:R.tot+' ml',w2:'reserva',t:'Reserva de leite',s:[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')+(R.oldest?' · mais antigo de '+bbDay(R.oldest):''),btn:['Ver','bbpumpx',{}]});
   return out.sort((a,c)=>a.o-c.o)}
 function bbNextHTML(night){let L=bbNextItems();if(night)L=L.filter(x=>x.k==='med');if(!L.length)return '';
   const all=!!S.bbNxAll,show=all?L:L.slice(0,4);

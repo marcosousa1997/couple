@@ -374,7 +374,7 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbrt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.bbrt b{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--bb);line-height:1.05}.bbcd.late .bbrt b{color:var(--acc)}.bbrt small{font-size:11.5px;color:var(--mute)}.bbrt span{font-size:12px;color:var(--ink);font-weight:600;margin-top:1px}
 .bbcdi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bbcdi b{font-weight:600;font-size:15px}.bbcdi small{font-size:12.5px;color:var(--mute);line-height:1.35}.bbcda{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bbcdi .sbtn{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;font-size:13px}.bbcdi .sbtn .ic{width:15px;height:15px}.bbcdi .sbtn.on{background:var(--bb);color:var(--card)}.bbcdi>.sbtn{align-self:flex-start;margin-top:8px}
 .bbnap{background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);margin-bottom:10px}.bbnt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.bbnt span{font-size:14px}.bbnt b{font-variant-numeric:tabular-nums}.bbnt small{font-size:12.5px;color:var(--mute)}.bbnb{height:6px;border-radius:3px;background:var(--tEvB);margin-top:8px;overflow:hidden}.bbnb i{display:block;height:100%;background:var(--tEv);border-radius:3px}
-.bbq.bbkr{background:var(--plane)}.bbres{background:var(--bbB);border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column}.bbres b{font-size:22px;font-family:'Plus Jakarta Sans',Inter,sans-serif;color:var(--bb)}.bbres span{font-size:13px;color:var(--mute)}
+.bbq.bbkr{background:var(--plane)}.bbres{background:var(--bbB);border-radius:16px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column}.bbres b{font-size:22px;font-family:'Plus Jakarta Sans',Inter,sans-serif;color:var(--bb)}.bbres span{font-size:13px;color:var(--mute)}.bbrsr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.bbrsr .q{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;min-width:50px}.bbrsr .i{flex:1;min-width:0;display:flex;flex-direction:column}.bbrsr small{font-size:12px;color:var(--mute)}.bbrsr small.late{color:var(--bad);font-weight:600}.bbrsr .sbtn{flex:none;background:var(--card);min-height:40px}
 .bbsn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.bbsn button{border:0;border-radius:16px;background:var(--plane);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink);font:inherit;min-height:88px;justify-content:center}.bbsn span{font-size:26px}.bbsn b{font-size:13px;font-weight:500}.bbsn small{font-size:11px;color:var(--bb);font-weight:600}.bbsn button.on{background:var(--bbB);box-shadow:inset 0 0 0 2px var(--bb)}
 .bbsb{margin:0 0 10px;background:var(--tEvB)}
 .bbq.bbkf{background:var(--bbB)}.bbq.bbkd{background:var(--tReB)}.bbq.bbks{background:var(--tEvB)}.bbq.bbkh{background:var(--tShB)}.bbq.bbkf small,.bbq.bbkd small,.bbq.bbks small,.bbq.bbkh small{color:var(--ink);opacity:.75}.bbq.sug{box-shadow:inset 0 0 0 2.5px var(--bb)}
@@ -1108,7 +1108,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.11.2';
+const VERSION='5.12.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2726,7 +2726,8 @@ const bbIsFeed=x=>bbt(x)==='feed'&&!bbIsCup(x);
 function bbCupRes(f){if(!f)return null;return BL().find(y=>bbt(y)==='pump'&&(y.extra||{}).src==='copo'&&y.extra.of===f.id)||null}
 // '' = ainda ninguém disse o que se fez ao leite; 'nada' = não foi usado (extra.cupn)
 const bbCupDest=f=>bbCupOf(f)?'bib':bbCupRes(f)?'res':(f.extra||{}).cupn?'nada':'';
-const bbIsLinked=x=>(x.extra||{}).src==='copo';
+// escondido na lista porque aparece no cartão da mamada; se a mamada foi apagada, volta a aparecer sozinho
+const bbIsLinked=x=>{const e=x.extra||{};return e.src==='copo'&&(!e.of||S.items.has(e.of))};
 // aplica o destino do leite do copo: biberão, reserva ou nada; devolve o necessário para desfazer
 function bbCupApply(f,ml,dest,st){const at=(f.end_at?ms(f.end_at):Date.now())+MIN,ch={add:[],old:[]},b=bbCupOf(f),r=bbCupRes(f);
   const upd=(it,fn)=>{ch.old.push(snap(it));const n=snap(it);fn(n);put(n,true)},del=it=>{ch.old.push(snap(it));S.items.delete(it.id);OB[it.id]={op:'del',g:++G}};
@@ -2831,7 +2832,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbes':case 'bbelk':case 'bbed':case 'bbpsx':case 'bbest':return press();
     case 'bbpbn':{press();const l=$('#bbpdl');if(l)l.textContent=d.k==='1'?'Data de nascimento':'Data prevista do parto';return}
     case 'bbesave':return bbEditSave(d.id);
-    case 'bbedel':closeSheet(true);return delItem(d.id);
+    case 'bbedel':{const x=S.items.get(d.id),lk=x&&bbt(x)==='feed'&&x.extra.how==='mama'?BL().filter(y=>(y.extra||{}).src==='copo'&&y.extra.of===d.id).map(y=>y.id):[];closeSheet(true);
+      if(!lk.length)return delItem(d.id);bbDelUndo([d.id,...lk],'Mamada apagada, com o leite do copo');return bbFeedNotifySync()}
   }
 });
 // relógios a contar sem redesenhar o ecrã
@@ -3082,13 +3084,30 @@ function bbNap(){if(bbRunning('sleep'))return '';const ls=bbLast('sleep');if(!ls
 
 /* --- extração de leite e reserva --- */
 const BBST={frig:'Frigorífico',cong:'Congelador',logo:'Usado logo'},BBSD={E:'esq.',D:'dir.',A:'ambas'};
-function bbReserve(){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra.st!=='logo'&&x.extra.ml>0).sort((a,b)=>ms(a.at)-ms(b.at)).map(x=>({x,left:+x.extra.ml}));
+// extra.out = ml que saíram da reserva sem passar por um biberão (acertado à mão)
+const BBFRIG=4*DAY; // SNS 24: leite materno no frigorífico (4 ºC) até 4 dias
+function bbReserve(){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra.st!=='logo'&&x.extra.ml>0).sort((a,b)=>ms(a.at)-ms(b.at)).map(x=>({x,left:Math.max(0,+x.extra.ml-(+x.extra.out||0))}));
   let use=BL().filter(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&x.extra.lk==='mat'&&x.extra.res&&x.extra.ml>0).reduce((s,x)=>s+(+x.extra.ml),0);
   for(const q of P){const t=Math.min(q.left,use);q.left-=t;use-=t;if(!use)break}
-  const L=P.filter(q=>q.left>0),tot=L.reduce((s,q)=>s+q.left,0),by={frig:0,cong:0};L.forEach(q=>by[q.x.extra.st]+=q.left);
-  return {tot,by,oldest:L.length?ms(L[0].x.at):null,n:L.length}}
+  const L=P.filter(q=>q.left>0),tot=L.reduce((s,q)=>s+q.left,0),by={frig:0,cong:0};L.forEach(q=>{by[q.x.extra.st]+=q.left;q.lim=q.x.extra.st==='frig'?ms(q.x.at)+BBFRIG:null});
+  return {tot,by,oldest:L.length?ms(L[0].x.at):null,n:L.length,L}}
+const bbLim=q=>q.lim==null?'':q.lim<Date.now()?'passou os 4 dias':'usar até '+relDay(q.lim).toLowerCase()+' às '+hm(q.lim);
+function bbResSheet(id){const q=bbReserve().L.find(y=>y.x.id===id);if(!q)return;const x=q.x;
+  sheet(shHead('Acertar a reserva')+`<p class="note" style="margin:0 0 4px">${x.extra.src==='copo'?'Leite do copo':'Extração'} de ${esc(bbDay(ms(x.at)))}, às ${hm(ms(x.at))}. A app conta ${q.left} ml.</p>
+  <label class="f" for="bbrsl">Quanto há agora (ml)</label><input id="bbrsl" type="number" inputmode="numeric" min="0" max="600" value="${q.left}">
+  <label class="f">Onde está</label><div class="seg bbseg" id="bbrss">${['frig','cong'].map(k=>`<button data-act="bbresst" data-k="${k}" aria-pressed="${x.extra.st===k}">${BBST[k]}</button>`).join('')}</div>
+  <p class="err" id="bbrse" role="alert"></p><div class="actions"><button class="btn" data-act="bbresok" data-id="${esc(id)}" data-v="0">Já não há</button><button class="btn y" data-act="bbresok" data-id="${esc(id)}">Guardar</button></div>`)}
+function bbResSave(id,v){const q=bbReserve().L.find(y=>y.x.id===id);if(!q)return closeSheet(true);const raw=v!=null?v:($('#bbrsl')||{}).value,n=raw===''?NaN:Math.round(+raw);
+  if(!(n>=0&&n<=600)){$('#bbrse').textContent='Escreve uma quantidade entre 0 e 600 ml.';return}
+  const st=($('#bbrss [aria-pressed=true]')||{dataset:{}}).dataset.k||q.x.extra.st,old=snap(q.x),it=snap(q.x);
+  it.extra={...it.extra,st,out:(+it.extra.out||0)+q.left-n};if(!it.extra.out)delete it.extra.out;put(it,true);closeSheet(true);render();const R=bbReserve();
+  toast(R.tot?'Reserva: '+R.tot+' ml':'Reserva vazia',()=>{put(old,true);render()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
+  switch(d.act){case 'bbreslot':return bbResSheet(d.id);
+    case 'bbresst':b.parentElement.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b));return;
+    case 'bbresok':return bbResSave(d.id,d.v)}});
 function bbPumpSheet(){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',R=bbReserve(),last=bbLast('pump');
-  sheet(shHead('Extração de leite')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:R.by.cong?' · congelador':' · frigorífico'}${R.oldest?' · mais antigo de '+bbDay(R.oldest):''}</span></div>`:'')+
+  sheet(shHead('Extração e reserva')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:''}</span>${R.L.map(q=>`<div class="bbrsr"><span class="q">${q.left} ml</span><span class="i"><span>${BBST[q.x.extra.st]} · ${esc(bbDay(ms(q.x.at)))}, ${hm(ms(q.x.at))}</span>${q.lim?`<small class="${q.lim<Date.now()?'late':''}">${esc(bbLim(q))}</small>`:''}</span><button class="sbtn" data-act="bbreslot" data-id="${esc(q.x.id)}">Acertar</button></div>`).join('')}</div>${R.by.frig?`<p class="note" style="margin:6px 2px 0">No frigorífico, o <a href="https://www.sns24.gov.pt/pt/tema/saude-da-mulher/amamentacao/" target="_blank" rel="noopener">SNS 24</a> indica até 4 dias.</p>`:''}`:'')+
   `<label class="f">Lado</label><div class="seg bbseg">${Object.entries(BBSD).map(([k,l])=>`<button data-act="bbpsd" data-k="${k}" aria-pressed="${sd===k}">${l==='ambas'?'Ambas':l==='esq.'?'Esquerda':'Direita'}</button>`).join('')}</div>
   <label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbpst" data-k="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
   <label class="f">Quantidade (ml)</label><div class="bbml">${[30,60,90,120,150,180].map(v=>`<button class="${last&&last.extra.ml===v?'on':''}" data-act="bbpump" data-v="${v}">${v}</button>`).join('')}</div>
@@ -3645,6 +3664,7 @@ function bbSoloCard(x){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.e
     if(t==='sleep'){l=b?'Sono':'A dormir';v=bbDur((b||Date.now())-a);if(b)tm=hm(b)}
     else if(t==='temp'){l=e.c>=38?'Temperatura · febre':'Temperatura';v=String(e.c).replace('.',',')+' °C'}
     else if(t==='pump'){l='Extração'+(e.sd&&BBSD[e.sd]?' · '+BBSD[e.sd]:'')+(e.st&&e.st!=='logo'?' · '+BBST[e.st].toLowerCase():'');v=e.ml?e.ml+' ml':''}
+    else if(t==='feed'){L=`<span class="bbca-c sm k-feed">${bbG('bib',20)}</span>`;l='Biberão com leite do copo · mamada apagada';v=(e.ml||'?')+' ml'}
     else l=esc(bbTxt(x));
     if(x.notes)l+=' · '+esc(x.notes)}
   return `<div class="bbca solo"><button class="bbca-m" data-act="bbedit" data-id="${esc(x.id)}">${L}<span class="tx"><span class="t"><b>${hm(a)}</b>${tm?`<small>– ${tm}</small>`:''}</span><small>${l}</small></span>${v?`<b class="v">${v}</b>`:''}</button></div>`}
@@ -4056,7 +4076,9 @@ function bbNextItems(){const p=BB(),e=(p&&p.extra)||{},now=Date.now(),t0=dayStar
     out.push({o:st.due,wk:'doc',d:1,k:'doc',tone:'ta',w1:st.dd<0?'Atraso':bbWk(st.due),w2:'prazo',t:pp.title,s:st.txt,late:st.dd<0,btn:['Ver','bbzpe',{id:pp.id}]})}
   for(const s of e.stock||[]){const i=bbStockInfo(s);if(!i.low)continue;const inl=findShop(s.t,null,true),dd=i.days!=null?Math.floor(i.days):null;
     out.push({o:now+(i.days!=null?i.days*DAY:0),k:'stock',tone:'re',w1:dd==null?'Stock':dd<1?'Hoje':dd+(dd===1?' dia':' dias'),w2:'stock',t:s.t+' a acabar',s:bbStockLine(s),btn:inl?['Na lista','',{}]:['Comprar','bbsshop',{s:s.id}]})}
-  const R=bbReserve();if(R.tot)out.push({o:9e15,k:'pump',tone:'bb',w1:R.tot+' ml',w2:'reserva',t:'Reserva de leite',s:[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')+(R.oldest?' · mais antigo de '+bbDay(R.oldest):''),btn:['Ver','bbpumpx',{}]});
+  const R=bbReserve(),so=R.L.find(q=>q.lim&&q.lim-now<DAY);
+  if(so)out.push({o:so.lim,k:'pump',tone:'bb',w1:so.lim<now?'Passou':relDay(so.lim),w2:so.lim<now?'4 dias':hm(so.lim),late:so.lim<now,t:'Leite no frigorífico · '+so.left+' ml',s:'De '+bbDay(ms(so.x.at))+' às '+hm(ms(so.x.at))+' · '+bbLim(so),btn:['Ver','bbpumpx',{}]});
+  else if(R.tot)out.push({o:9e15,k:'pump',tone:'bb',w1:R.tot+' ml',w2:'reserva',t:'Reserva de leite',s:[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')+(R.oldest?' · mais antigo de '+bbDay(R.oldest):''),btn:['Ver','bbpumpx',{}]});
   return out.sort((a,c)=>a.o-c.o)}
 function bbNextHTML(night){let L=bbNextItems();if(night)L=L.filter(x=>x.k==='med');if(!L.length)return '';
   const all=!!S.bbNxAll,show=all?L:L.slice(0,4);

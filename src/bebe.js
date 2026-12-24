@@ -238,7 +238,8 @@ const bbIsFeed=x=>bbt(x)==='feed'&&!bbIsCup(x);
 function bbCupRes(f){if(!f)return null;return BL().find(y=>bbt(y)==='pump'&&(y.extra||{}).src==='copo'&&y.extra.of===f.id)||null}
 // '' = ainda ninguém disse o que se fez ao leite; 'nada' = não foi usado (extra.cupn)
 const bbCupDest=f=>bbCupOf(f)?'bib':bbCupRes(f)?'res':(f.extra||{}).cupn?'nada':'';
-const bbIsLinked=x=>(x.extra||{}).src==='copo';
+// escondido na lista porque aparece no cartão da mamada; se a mamada foi apagada, volta a aparecer sozinho
+const bbIsLinked=x=>{const e=x.extra||{};return e.src==='copo'&&(!e.of||S.items.has(e.of))};
 // aplica o destino do leite do copo: biberão, reserva ou nada; devolve o necessário para desfazer
 function bbCupApply(f,ml,dest,st){const at=(f.end_at?ms(f.end_at):Date.now())+MIN,ch={add:[],old:[]},b=bbCupOf(f),r=bbCupRes(f);
   const upd=(it,fn)=>{ch.old.push(snap(it));const n=snap(it);fn(n);put(n,true)},del=it=>{ch.old.push(snap(it));S.items.delete(it.id);OB[it.id]={op:'del',g:++G}};
@@ -343,7 +344,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbes':case 'bbelk':case 'bbed':case 'bbpsx':case 'bbest':return press();
     case 'bbpbn':{press();const l=$('#bbpdl');if(l)l.textContent=d.k==='1'?'Data de nascimento':'Data prevista do parto';return}
     case 'bbesave':return bbEditSave(d.id);
-    case 'bbedel':closeSheet(true);return delItem(d.id);
+    case 'bbedel':{const x=S.items.get(d.id),lk=x&&bbt(x)==='feed'&&x.extra.how==='mama'?BL().filter(y=>(y.extra||{}).src==='copo'&&y.extra.of===d.id).map(y=>y.id):[];closeSheet(true);
+      if(!lk.length)return delItem(d.id);bbDelUndo([d.id,...lk],'Mamada apagada, com o leite do copo');return bbFeedNotifySync()}
   }
 });
 // relógios a contar sem redesenhar o ecrã

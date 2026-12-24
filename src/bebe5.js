@@ -384,6 +384,7 @@ function bbSoloCard(x){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.e
     if(t==='sleep'){l=b?'Sono':'A dormir';v=bbDur((b||Date.now())-a);if(b)tm=hm(b)}
     else if(t==='temp'){l=e.c>=38?'Temperatura · febre':'Temperatura';v=String(e.c).replace('.',',')+' °C'}
     else if(t==='pump'){l='Extração'+(e.sd&&BBSD[e.sd]?' · '+BBSD[e.sd]:'')+(e.st&&e.st!=='logo'?' · '+BBST[e.st].toLowerCase():'');v=e.ml?e.ml+' ml':''}
+    else if(t==='feed'){L=`<span class="bbca-c sm k-feed">${bbG('bib',20)}</span>`;l='Biberão com leite do copo · mamada apagada';v=(e.ml||'?')+' ml'}
     else l=esc(bbTxt(x));
     if(x.notes)l+=' · '+esc(x.notes)}
   return `<div class="bbca solo"><button class="bbca-m" data-act="bbedit" data-id="${esc(x.id)}">${L}<span class="tx"><span class="t"><b>${hm(a)}</b>${tm?`<small>– ${tm}</small>`:''}</span><small>${l}</small></span>${v?`<b class="v">${v}</b>`:''}</button></div>`}
