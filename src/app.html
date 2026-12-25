@@ -439,6 +439,11 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .fab svg{transition:transform .2s}.fab.open svg{transform:rotate(45deg)}.fab.open{z-index:8}
 @keyframes bbfade{from{opacity:0}}@keyframes bbpop{from{opacity:0;transform:translateY(10px) scale(.96)}}
 .bbcupd{margin:8px 0 0}.bbcupd[hidden]{display:none}
+.bbadjv input{color:var(--ink)}.bbkp4{grid-auto-columns:auto}.bbkp4 button{padding:0 3px;font-size:13.5px}.bbkp4 button:disabled{opacity:.45}.bbkp .bbadjv input{width:66px}
+.bbkpd{margin-top:8px;padding:4px 8px 4px 14px;background:var(--plane);border-radius:16px}.bbkpd .bbstp>span{display:flex;align-items:center;gap:8px;font-weight:600}.bbkpd .bbstp .ic{color:var(--bb)}.bbkpd .bbstp+.bbstp{border-top:1px solid var(--line)}.bbkpd .bbfm>button,.bbkpd .bbadjv input{background:var(--card)}
+.actions.bbkpst{position:sticky;bottom:calc(-1*(env(safe-area-inset-bottom) + 22px));z-index:2;background:var(--card);margin:10px -20px calc(-1*(env(safe-area-inset-bottom) + 22px));padding:10px 20px calc(env(safe-area-inset-bottom) + 22px)}
+.bbca .bbca-l.two{padding-top:7px;padding-bottom:7px}.bbca-l.two em{text-align:right;line-height:1.4;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.bbkp4 button{font-size:12px;padding:0 1px}.bbkpd{padding-left:10px}.bbkpd .bbstp>span{white-space:nowrap}.bbkpd .bbstp .ic{display:none}.bbkp .bbadjv input{width:56px}.bbkp .bbfm>button{width:38px}}
 /* bebé 6.1: ícones de linha em vez de emojis, como no resto da app */
 .bbico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}.bbico .ic{width:18px;height:18px}
 .t-bb{background:var(--bbB);color:var(--bb)}.t-sl{background:var(--bbSlB);color:var(--bbSl)}.t-xi{background:var(--xiB);color:var(--xi)}.t-co{background:var(--coB);color:var(--co)}
@@ -774,7 +779,7 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.14.0';
+const VERSION='5.15.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);

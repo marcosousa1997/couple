@@ -252,15 +252,15 @@ const bbIsCup=x=>bbt(x)==='feed'&&(x.extra||{}).src==='copo';
 const bbIsFeed=x=>bbt(x)==='feed'&&!bbIsCup(x);
 // leite do copo guardado na reserva (frigorífico ou congelador)
 function bbCupRes(f){if(!f)return null;return BL().find(y=>bbt(y)==='pump'&&(y.extra||{}).src==='copo'&&y.extra.of===f.id)||null}
-// '' = ainda ninguém disse o que se fez ao leite; 'nada' = não foi usado (extra.cupn)
-const bbCupDest=f=>bbCupOf(f)?'bib':bbCupRes(f)?'res':(f.extra||{}).cupn?'nada':'';
+// '' = ainda ninguém disse o que se fez ao leite; 'nada' = não foi usado (extra.cupn); 'div' = uma parte no biberão e o resto na reserva
+const bbCupDest=f=>{const b=bbCupOf(f),r=bbCupRes(f);return b&&r?'div':b?'bib':r?'res':(f.extra||{}).cupn?'nada':''};
 // escondido na lista porque aparece no cartão da mamada; se a mamada foi apagada, volta a aparecer sozinho
 const bbIsLinked=x=>{const e=x.extra||{};return e.src==='copo'&&(!e.of||S.items.has(e.of))};
-// aplica o destino do leite do copo: biberão, reserva ou nada; devolve o necessário para desfazer
-function bbCupApply(f,ml,dest,st){const at=(f.end_at?ms(f.end_at):Date.now())+MIN,ch={add:[],old:[]},b=bbCupOf(f),r=bbCupRes(f);
+// aplica o destino do leite do copo: biberão, reserva, os dois (bm = ml do biberão) ou nada; devolve o necessário para desfazer
+function bbCupApply(f,ml,dest,st,bm){const mb=dest==='bib'?ml:dest==='div'?Math.max(0,Math.min(ml,bm||0)):0,mr=dest==='res'?ml:dest==='div'?ml-mb:0;const at=(f.end_at?ms(f.end_at):Date.now())+MIN,ch={add:[],old:[]},b=bbCupOf(f),r=bbCupRes(f);
   const upd=(it,fn)=>{ch.old.push(snap(it));const n=snap(it);fn(n);put(n,true)},del=it=>{ch.old.push(snap(it));S.items.delete(it.id);OB[it.id]={op:'del',g:++G}};
-  if(dest==='bib'&&ml>0){if(b)upd(b,n=>{n.at=toIso(at);n.extra={...n.extra,ml,of:f.id}});else ch.add.push(bbLog({t:'feed',how:'bib',ml,lk:'mat',src:'copo',of:f.id},'Biberão',at))}else if(b)del(b);
-  if(dest==='res'&&ml>0){if(r)upd(r,n=>{n.at=toIso(at);n.extra={...n.extra,ml,st:st||n.extra.st||'frig'}});else ch.add.push(bbLog({t:'pump',ml,sd:'A',st:st||'frig',src:'copo',of:f.id},'Extração',at))}else if(r)del(r);
+  if(mb>0){if(b)upd(b,n=>{n.at=toIso(at);n.extra={...n.extra,ml:mb,of:f.id}});else ch.add.push(bbLog({t:'feed',how:'bib',ml:mb,lk:'mat',src:'copo',of:f.id},'Biberão',at))}else if(b)del(b);
+  if(mr>0){if(r)upd(r,n=>{n.at=toIso(at);n.extra={...n.extra,ml:mr,st:st||n.extra.st||'frig'}});else ch.add.push(bbLog({t:'pump',ml:mr,sd:'A',st:st||'frig',src:'copo',of:f.id},'Extração',at))}else if(r)del(r);
   const no=dest==='nada'&&ml>0;if(!!(f.extra||{}).cupn!==no)upd(f,n=>{n.extra={...n.extra};if(no)n.extra.cupn=1;else delete n.extra.cupn});
   persist();flushSoon();return ch}
 // minutos de cada lado, pela ordem, e o total: a soma dos lados dá sempre o total mostrado
