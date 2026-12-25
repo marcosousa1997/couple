@@ -19,6 +19,8 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#1a1512;--card:#241d19;--ink:#f3ebe3;--mute:#b3a596;--plane:#342a24;--con:#4a3d35;--line:#30271f;--acc:#e07a5a;--acct:#f09a7e;--onacc:#1a1512;--accbg:#3a2219;--bad:#ff8a80;--badbg:#3a1f1c;--good:#8fd0a8;--shadow:none;--glow:rgba(224,122,90,.30);--warn:#7fb6e8;--warnbg:#1f2d3d;--warntx:#a9cdef;--onwarn:#0f1a26;--nav:#0f0c0a;--navm:#8f8378;--navon:#e07a5a;--navonfg:#1a1512;--tEv:#8fb4ea;--tEvB:#22324a;--tRe:#e8b75a;--tReB:#3a3020;--tTa:#8fd0a8;--tTaB:#1f3529;--tSh:#c3a4ea;--tShB:#30263f}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a1512;--card:#241d19;--ink:#f3ebe3;--mute:#b3a596;--plane:#342a24;--con:#4a3d35;--line:#30271f;--acc:#e07a5a;--acct:#f09a7e;--onacc:#1a1512;--accbg:#3a2219;--bad:#ff8a80;--badbg:#3a1f1c;--good:#8fd0a8;--shadow:none;--glow:rgba(224,122,90,.30);--warn:#7fb6e8;--warnbg:#1f2d3d;--warntx:#a9cdef;--onwarn:#0f1a26;--nav:#0f0c0a;--navm:#8f8378;--navon:#e07a5a;--navonfg:#1a1512;--tEv:#8fb4ea;--tEvB:#22324a;--tRe:#e8b75a;--tReB:#3a3020;--tTa:#8fd0a8;--tTaB:#1f3529;--tSh:#c3a4ea;--tShB:#30263f}}
 *{box-sizing:border-box;min-width:0}
+/* sem zoom ao tocar duas vezes seguidas (botões − e +); o zoom com dois dedos continua */
+*,*::before,*::after{touch-action:manipulation}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body.out nav.tabs,body.out .fab{display:none}
@@ -1127,7 +1129,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.15.0';
+const VERSION='5.15.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
