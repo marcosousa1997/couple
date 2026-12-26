@@ -2,7 +2,8 @@
    Perfil: extra.fi = intervalo entre mamadas em minutos (0/vazio = média dela), extra.fnot = avisar os dois.
    O aviso é um lembrete normal (kind 'reminder', extra.bbfeed) que se move sozinho a cada mamada registada.
    Extração: kind 'baby', extra.t = 'pump', extra.ml, extra.sd ('E'|'D'|'A'), extra.st ('frig'|'cong'|'logo').
-   Biberão de leite materno com extra.res = true desconta da reserva (a mais antiga primeiro). */
+   Biberão de leite materno com extra.res = true veio do frio; extra.rs = [[id da extração, ml], …] diz de que leite saiu e quanto.
+   Os registos antigos, sem extra.rs, descontam do mais antigo; extra.rs vazio não desconta nada. */
 const bbFem=()=>{const p=BB();return !!(p&&p.extra&&p.extra.sex==='f')};
 const bbMed=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const bbHM=d=>{const m=Math.max(0,Math.round(d/MIN));return Math.floor(m/60)+':'+pad(m%60)};
@@ -45,12 +46,43 @@ function bbNap(){if(bbRunning('sleep'))return '';const ls=bbLast('sleep');if(!ls
 const BBST={frig:'Frigorífico',cong:'Congelador',logo:'Usado logo'},BBSD={E:'esq.',D:'dir.',A:'ambas'};
 // extra.out = ml que saíram da reserva sem passar por um biberão (acertado à mão)
 const BBFRIG=4*DAY; // SNS 24: leite materno no frigorífico (4 ºC) até 4 dias
-function bbReserve(){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra.st!=='logo'&&x.extra.ml>0).sort((a,b)=>ms(a.at)-ms(b.at)).map(x=>({x,left:Math.max(0,+x.extra.ml-(+x.extra.out||0))}));
-  let use=BL().filter(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&x.extra.lk==='mat'&&x.extra.res&&x.extra.ml>0).reduce((s,x)=>s+(+x.extra.ml),0);
+// ex = biberão a ignorar nas contas (o que está a ser editado)
+function bbReserve(ex){const P=BL().filter(x=>bbt(x)==='pump'&&x.extra.st&&x.extra.st!=='logo'&&x.extra.ml>0).sort((a,b)=>ms(a.at)-ms(b.at)).map(x=>({x,left:Math.max(0,+x.extra.ml-(+x.extra.out||0))}));
+  const bi=BL().filter(x=>x.id!==ex&&bbt(x)==='feed'&&x.extra.how==='bib'&&x.extra.lk==='mat'&&x.extra.res&&x.extra.ml>0);
+  for(const x of bi)for(const [id,ml] of x.extra.rs||[]){const q=P.find(y=>y.x.id===id);if(q)q.left=Math.max(0,q.left-ml)}
+  let use=bi.filter(x=>!x.extra.rs).reduce((s,x)=>s+(+x.extra.ml),0);
   for(const q of P){const t=Math.min(q.left,use);q.left-=t;use-=t;if(!use)break}
   const L=P.filter(q=>q.left>0),tot=L.reduce((s,q)=>s+q.left,0),by={frig:0,cong:0};L.forEach(q=>{by[q.x.extra.st]+=q.left;q.lim=q.x.extra.st==='frig'?ms(q.x.at)+BBFRIG:null});
   return {tot,by,oldest:L.length?ms(L[0].x.at):null,n:L.length,L}}
 const bbLim=q=>q.lim==null?'':q.lim<Date.now()?'passou os 4 dias':'usar até '+relDay(q.lim).toLowerCase()+' às '+hm(q.lim);
+/* --- biberão com leite do frio ---
+   o é S.bbB (biberão novo) ou S.bbEb (editor): {lk, ml, q, ex}
+   q = id da extração escolhida; vazio = a mais antiga dentro do prazo; 'no' = não descontar */
+const bbColdOld=q=>q.lim!=null&&q.lim<Date.now();
+const bbColdPick=(o,R)=>o.q==='no'?null:R.L.find(q=>o.q?q.x.id===o.q:!bbColdOld(q))||null;
+// de onde sai o leite: primeiro o escolhido, depois os mais antigos do mesmo sítio, dentro do prazo
+function bbColdTake(o){const R=bbReserve(o.ex),p=bbColdPick(o,R),rs=[];if(!p)return rs;let n=o.ml;
+  for(const q of [p,...R.L.filter(q=>q!==p&&q.x.extra.st===p.x.extra.st&&!bbColdOld(q))]){const t=Math.min(q.left,n);if(t>0)rs.push([q.x.id,t]);n-=t;if(n<=0)break}return rs}
+function bbColdNote(o){const R=bbReserve(o.ex);
+  if(o.q==='no')return 'Fica escrito que veio do frio, sem mexer no que está guardado.';
+  if(!R.tot)return 'Não há leite guardado na app: fica escrito que veio do frio, sem descontar nada.';
+  const p=bbColdPick(o,R);if(!p)return 'Este leite já passou os 4 dias. Toca nele só se foi mesmo o que deram.';
+  const rs=bbColdTake(o),got=rs.reduce((s,r)=>s+r[1],0),miss=o.ml-got,oth=got-(rs.length?rs[0][1]:0);
+  return (oth?`Este só tem ${p.left} ml: ${oth===1?'sai':'saem'} mais ${oth} ml do seguinte no ${BBST[p.x.extra.st].toLowerCase()}. `:'')+(miss>0?`Os outros ${miss} ml não são descontados. `:'')+`No frio ${R.tot-got===1?'fica':'ficam'} ${R.tot-got} ml.`}
+function bbColdIn(o){if(o.lk!=='res')return '';const R=bbReserve(o.ex),p=bbColdPick(o,R);
+  const row=(k,on,a,b,c,late)=>`<button class="bbcdr" data-act="bbcdq" data-k="${esc(k)}" aria-pressed="${on}"><span class="q">${a}</span><span class="i"><span>${b}</span>${c?`<small class="${late?'late':''}">${c}</small>`:''}</span><i class="r"></i></button>`;
+  const L=R.L.map(q=>row(q.x.id,q===p,q.left+' ml',BBST[q.x.extra.st]+' · '+esc(bbDay(ms(q.x.at)))+', '+hm(ms(q.x.at)),esc(bbLim(q)),bbColdOld(q)));
+  if(o.ex&&R.tot)L.push(row('no',o.q==='no','—','Não descontar','Se já acertaste o que há no frio'));
+  return (L.length?`<label class="f">Que leite foi?</label><div class="bbcds">${L.join('')}</div>`:'')+`<p class="note bbcdn">${bbColdNote(o)}</p>`}
+const bbColdBox=ref=>`<div id="bbcold" data-ref="${ref}">${bbColdIn(S[ref])}</div>`;
+const bbColdO=()=>{const w=$('#bbcold');return w?S[w.dataset.ref]:null};
+function bbColdSync(full){const w=$('#bbcold'),o=bbColdO();if(!o)return;if(full){w.innerHTML=bbColdIn(o);return}const n=w.querySelector('.bbcdn');if(n)n.textContent=bbColdNote(o)}
+const bbColdLeft=()=>{const R=bbReserve();return R.tot?'no frio ficam '+R.tot+' ml':'já não há leite no frio'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="bbcdq"],[data-act="bbrsgive"]');if(!b)return;const d=b.dataset;
+  if(d.act==='bbrsgive'){const q=bbReserve().L.find(y=>y.x.id===d.id);if(!q)return;bbWReset();S.bbB={lk:'res',ml:Math.min(400,q.left),q:d.id};return bbShBib()}
+  const o=bbColdO();if(!o)return;o.q=d.k;o.ch=1;const q=bbReserve(o.ex).L.find(y=>y.x.id===d.k);
+  if(!o.ex&&!o.mt&&q)bbBibMl(Math.min(400,q.left));bbColdSync(true)});
+document.addEventListener('input',e=>{if(e.target.id!=='bbeml')return;const o=bbColdO();if(o){o.ml=Math.max(0,parseInt(e.target.value)||0);bbColdSync()}});
 function bbResSheet(id){const q=bbReserve().L.find(y=>y.x.id===id);if(!q)return;const x=q.x;
   sheet(shHead('Acertar a reserva')+`<p class="note" style="margin:0 0 4px">${x.extra.src==='copo'?'Leite do copo':'Extração'} de ${esc(bbDay(ms(x.at)))}, às ${hm(ms(x.at))}. A app conta ${q.left} ml.</p>
   <label class="f" for="bbrsl">Quanto há agora (ml)</label><input id="bbrsl" type="number" inputmode="numeric" min="0" max="600" value="${q.left}">
@@ -66,12 +98,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbresst':b.parentElement.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b));return;
     case 'bbresok':return bbResSave(d.id,d.v)}});
 function bbPumpSheet(){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',R=bbReserve(),last=bbLast('pump');
-  sheet(shHead('Extração e reserva')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:''}</span>${R.L.map(q=>`<div class="bbrsr"><span class="q">${q.left} ml</span><span class="i"><span>${BBST[q.x.extra.st]} · ${esc(bbDay(ms(q.x.at)))}, ${hm(ms(q.x.at))}</span>${q.lim?`<small class="${q.lim<Date.now()?'late':''}">${esc(bbLim(q))}</small>`:''}</span><button class="sbtn" data-act="bbreslot" data-id="${esc(q.x.id)}">Acertar</button></div>`).join('')}</div>${R.by.frig?`<p class="note" style="margin:6px 2px 0">No frigorífico, o <a href="https://www.sns24.gov.pt/pt/tema/saude-da-mulher/amamentacao/" target="_blank" rel="noopener">SNS 24</a> indica até 4 dias.</p>`:''}`:'')+
+  sheet(shHead('Extração e reserva')+(R.tot?`<div class="bbres"><b>${R.tot} ml</b><span>na reserva${R.by.frig&&R.by.cong?` · frigorífico ${R.by.frig} · congelador ${R.by.cong}`:''}</span>${R.L.map(q=>`<div class="bbrsr"><span class="q">${q.left} ml</span><span class="i"><span>${BBST[q.x.extra.st]} · ${esc(bbDay(ms(q.x.at)))}, ${hm(ms(q.x.at))}</span>${q.lim?`<small class="${q.lim<Date.now()?'late':''}">${esc(bbLim(q))}</small>`:''}</span>${bbColdOld(q)?'':`<button class="sbtn y" data-act="bbrsgive" data-id="${esc(q.x.id)}" aria-label="Dar ${q.left} ml no biberão">Dar</button>`}<button class="bbib" data-act="bbreslot" data-id="${esc(q.x.id)}" aria-label="Acertar ${q.left} ml">${bbI('edit')}</button></div>`).join('')}</div>${R.by.frig?`<p class="note" style="margin:6px 2px 0">No frigorífico, o <a href="https://www.sns24.gov.pt/pt/tema/saude-da-mulher/amamentacao/" target="_blank" rel="noopener">SNS 24</a> indica até 4 dias.</p>`:''}`:'')+
   `<label class="f">Lado</label><div class="seg bbseg">${Object.entries(BBSD).map(([k,l])=>`<button data-act="bbpsd" data-k="${k}" aria-pressed="${sd===k}">${l==='ambas'?'Ambas':l==='esq.'?'Esquerda':'Direita'}</button>`).join('')}</div>
   <label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbpst" data-k="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
   <label class="f">Quantidade (ml)</label><div class="bbml">${[30,60,90,120,150,180].map(v=>`<button class="${last&&last.extra.ml===v?'on':''}" data-act="bbpump" data-v="${v}">${v}</button>`).join('')}</div>
   <div class="addbar" style="margin:10px 0 0"><input id="bbpml" type="number" inputmode="numeric" min="1" max="600" placeholder="Outra quantidade"><button class="btn y" data-act="bbpump">Registar</button></div>
-  <p class="note" style="margin-top:10px">Num biberão de leite materno, escolhe «Da reserva» para o descontar (o mais antigo primeiro).</p>`)}
+  <p class="note" style="margin-top:10px">«Dar» regista o biberão e desconta-o daqui. Também podes registar um biberão e escolher «Do frio».</p>`)}
 function bbPumpLog(v){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',it=bbLog({t:'pump',ml:v,sd,st},'Extração');closeSheet(true);bbUndoNew(it,'Extração de '+v+' ml'+(st==='logo'?'':' · '+BBST[st].toLowerCase()))}
 
 /* --- sons calmantes (gerados na hora, em ciclo, sem ficheiros) --- */

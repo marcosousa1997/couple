@@ -209,8 +209,11 @@ function bbProfSheet(){const p=BB();
 
 /* --- editar um registo --- */
 function bbEdit(id){const x=S.items.get(id);if(!x)return;if(bbt(x)==='feed'&&(x.extra||{}).how==='mama'&&(x.extra.seg||[]).length)return bbFeedEdit(id);const e=x.extra||{},t=e.t,a=ms(x.at),b=x.end_at?ms(x.end_at):null,sd=bbSides(x);
+  // biberão: dá para dizer que veio do frio (o do copo coletor muda-se na mamada)
+  const bib=t==='feed'&&e.how==='bib',cold=bib&&e.src!=='copo';if(cold){const rs=e.res&&e.rs,k=rs&&rs[0]&&rs[0][0];S.bbEb={ex:id,lk:e.lk==='mat'?(e.res?'res':'mat'):'form',ml:e.ml||0,q:rs?(k&&bbReserve(id).L.some(q=>q.x.id===k)?k:'no'):null}}
   const sideOpt=t==='feed'&&e.how==='mama'?`<label class="f">Lado</label><div class="seg bbseg" id="bbes">${[['E','Esq.'],['D','Dir.'],['ED','Esq. → dir.'],['DE','Dir. → esq.']].map(([k,l])=>`<button data-act="bbes" data-k="${k}" aria-pressed="${sd.join('')===k}">${l}</button>`).join('')}</div>`+`<button class="sbtn bbsrc" data-act="bbadj" data-id="${esc(id)}">${bbI('clock')}Acertar o tempo de cada lado</button><label class="f" for="bbecup">Copo coletor (ml)</label><input id="bbecup" type="number" inputmode="numeric" min="0" value="${e.cup||''}" placeholder="0">`:'';
-  const f=t==='feed'&&e.how==='bib'?`<div class="row2"><div><label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"></div><div><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${(e.lk||'form')===k}">${l}</button>`).join('')}</div></div></div>`
+  const f=cold?`<label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno'],['res','Do frio']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${S.bbEb.lk===k}">${l}</button>`).join('')}</div>${bbColdBox('bbEb')}`
+    :bib?`<div class="row2"><div><label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"></div><div><label class="f">Leite</label><div class="seg bbseg">${[['form','Fórmula'],['mat','Materno']].map(([k,l])=>`<button data-act="bbelk" data-k="${k}" aria-pressed="${(e.lk||'form')===k}">${l}</button>`).join('')}</div></div></div>`
     :t==='pump'?`<label class="f" for="bbeml">ml</label><input id="bbeml" type="number" inputmode="numeric" value="${e.ml||''}"><label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbest" data-k="${k}" aria-pressed="${(e.st||'logo')===k}">${l}</button>`).join('')}</div>`
     :t==='diaper'?`<label class="f">Tipo</label><div class="seg bbseg">${Object.entries(DIAP).map(([k,v])=>`<button data-act="bbed" data-k="${k}" aria-pressed="${e.d===k}">${{ambos:'Os dois',seca:'Seca'}[k]||v[1]}</button>`).join('')}</div><button class="sbtn bbsrc"${bbPoo(x)?'':' hidden'} data-act="bbddet" data-id="${esc(id)}">${bbG('coco',16)}Cor, textura e foto${e.cor?' · '+bbCorN(e.cor):''}${(e.ph||[]).length?' · com foto':''}</button>`
     :t==='bath'?`<label class="f">Como foi</label><div class="seg bbseg" id="bbebk">${BBBATH.map(([k,l])=>`<button data-act="bbbathk" data-k="${k}" aria-pressed="${(e.k||'banho')===k}">${l}</button>`).join('')}</div>`
@@ -233,7 +236,8 @@ function bbEditSave(id){const x=S.items.get(id);if(!x)return;const n=snap(x),e=n
   const ml=$('#bbeml');if(ml)e.ml=Math.max(0,parseInt(ml.value)||0)||null;
   const cu=$('#bbecup');if(cu){const v=Math.max(0,parseInt(cu.value)||0);if(v)e.cup=v;else delete e.cup}
   if(e.pz&&dt)e.pz=e.pz.map(p=>({a:toIso(ms(p.a)+dt),b:p.b?toIso(ms(p.b)+dt):null}));
-  const lk=document.querySelector('.sheet [data-act=bbelk][aria-pressed=true]');if(lk)e.lk=lk.dataset.k;
+  const lk=document.querySelector('.sheet [data-act=bbelk][aria-pressed=true]');if(lk){const k=lk.dataset.k,o=S.bbEb;if(k==='res'&&o){const was=x.extra.res&&x.extra.lk==='mat';e.lk='mat';e.res=true;o.ml=e.ml||0;
+    if(!was||o.ch||o.ml!==(x.extra.ml||0))e.rs=bbColdTake(o)}else{e.lk=k;delete e.res;delete e.rs}}
   const dd=document.querySelector('.sheet [data-act=bbed][aria-pressed=true]');if(dd)e.d=dd.dataset.k;
   const es=document.querySelector('.sheet [data-act=bbest][aria-pressed=true]');if(es)e.st=es.dataset.k;
   const c=$('#bbec');if(c){const v=parseFloat(c.value.replace(',','.'));if(!(v>=34&&v<=43)){err.textContent='Temperatura entre 34 e 43 °C.';return}e.c=Math.round(v*10)/10}
@@ -358,7 +362,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bball':S.bbAll=!S.bbAll;return render();
     case 'bbedit':return bbEdit(d.id);
     case 'bbed':{press();const bt=document.querySelector('.sheet [data-act=bbddet]');if(bt)bt.hidden=!['coco','ambos'].includes(d.k);return}
-    case 'bbes':case 'bbelk':case 'bbpsx':case 'bbest':return press();
+    case 'bbelk':{press();const o=bbColdO();if(o){o.lk=d.k;bbColdSync(true)}return}
+    case 'bbes':case 'bbpsx':case 'bbest':return press();
     case 'bbpbn':{press();const l=$('#bbpdl');if(l)l.textContent=d.k==='1'?'Data de nascimento':'Data prevista do parto';return}
     case 'bbesave':return bbEditSave(d.id);
     case 'bbedel':{const x=S.items.get(d.id),lk=x&&bbt(x)==='feed'&&x.extra.how==='mama'?BL().filter(y=>(y.extra||{}).src==='copo'&&y.extra.of===d.id).map(y=>y.id):[];closeSheet(true);

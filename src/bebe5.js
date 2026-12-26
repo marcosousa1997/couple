@@ -66,15 +66,19 @@ function bbSaveDia(photo){const F=S.bbF||{};if(!F.d)return toast('Escolhe como e
   const ex={t:'diaper',d:F.d};if(bbPoo({extra:F})){if(F.cor)ex.cor=F.cor;if(F.tex)ex.tex=F.tex}
   const it=bbLog(ex,'Fralda',at),a=bbStockCheck(true);closeSheet(true);S.bbF=null;bbUndoNew(it,DIAP[F.d][1]+' às '+hm(at)+bbShopTxt(a));
   if(bbCorAlert(ex.cor)||photo)bbDiaDet(it.id)}
-function bbShBib(){const R=bbReserve(),B=S.bbB||(S.bbB={lk:lget('bblk')||'form',ml:(BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib')||{extra:{}}).extra.ml||60});if(B.lk==='res'&&!R.tot)B.lk='mat';
-  const opts=[['form','Fórmula'],['mat','Materno']];if(R.tot)opts.push(['res','Da reserva']);
+function bbShBib(){const R=bbReserve(),B=S.bbB||(S.bbB={lk:lget('bblk')||'form',ml:(BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib')||{extra:{}}).extra.ml||60});
+  const opts=[['form','Fórmula'],['mat','Materno'],['res','Do frio']];
   sheet(shHead('Biberão')+`<div class="seg bbseg" style="margin-top:10px">${opts.map(([k,l])=>`<button data-act="bbblk" data-k="${k}" aria-pressed="${B.lk===k}">${l}</button>`).join('')}</div>
-  ${R.tot?`<p class="note" style="margin:8px 2px 0">Na reserva: ${R.tot} ml${R.oldest?' · o mais antigo é de '+bbDay(R.oldest):''}. «Da reserva» gasta primeiro o leite mais antigo.</p>`:''}<div class="bbml" style="margin-top:12px">${[30,60,90,120,150,180].map(v=>`<button data-act="bbbml" data-v="${v}" class="${B.ml===v?'on':''}">${v}</button>`).join('')}</div>
-  <div class="bbstp" style="margin-top:8px"><span>Quantidade</span><div><button data-act="bbbml" data-d="-10" aria-label="Menos 10 ml">−</button><b id="bbbmlv">${B.ml} ml</b><button data-act="bbbml" data-d="10" aria-label="Mais 10 ml">+</button></div></div>
+  <p class="note" id="bbbrn" style="margin:8px 2px 0"${R.tot&&B.lk!=='res'?'':' hidden'}>No frio: ${R.tot} ml. Se o biberão veio de lá, escolhe «Do frio».</p>${bbColdBox('bbB')}<div class="bbml" style="margin-top:12px">${[30,60,90,120,150,180].map(v=>`<button data-act="bbbml" data-v="${v}" class="${B.ml===v?'on':''}">${v}</button>`).join('')}</div>
+  <div class="bbstp" style="margin-top:8px"><span>Quantidade</span><div class="bbfm"><button data-act="bbbml" data-d="-5" aria-label="Menos 5 ml">−</button><label class="bbadjv"><input id="bbbmlv" type="number" inputmode="numeric" min="1" max="400" value="${B.ml}" aria-label="Quantidade, em ml">ml</label><button data-act="bbbml" data-d="5" aria-label="Mais 5 ml">+</button></div></div>
   ${bbWhenHTML('Quando?')}<div class="actions"><button class="btn y" data-act="bbbsave" style="flex:1" id="bbbsv">Registar ${B.ml} ml</button></div>`)}
-function bbSaveBib(){const B=S.bbB;if(!bbWOk())return;const at=bbWhen(),R=bbReserve(),res=B.lk==='res'&&R.tot>0;
-  const it=bbLog({t:'feed',how:'bib',ml:B.ml,lk:B.lk==='form'?'form':'mat',...(res?{res:true}:{})},'Biberão',at),sa=bbStockCheck(true);if(B.lk!=='res')lset('bblk',B.lk);
-  closeSheet(true);S.bbB=null;bbUndoNew(it,'Biberão de '+B.ml+' ml às '+hm(at)+bbShopTxt(sa))}
+// muda os ml do biberão novo sem redesenhar a folha (inp = está a escrever no campo)
+function bbBibMl(v,inp){const B=S.bbB;B.ml=v;document.querySelectorAll('.sheet .bbml button').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));if(!inp)$('#bbbmlv').value=v;$('#bbbsv').textContent=v?'Registar '+v+' ml':'Registar';bbColdSync()}
+document.addEventListener('input',e=>{if(e.target.id==='bbbmlv'){S.bbB.mt=1;bbBibMl(Math.max(0,Math.min(400,parseInt(e.target.value)||0)),true)}});
+document.addEventListener('focusout',e=>{if(e.target.id==='bbbmlv'&&S.bbB)e.target.value=S.bbB.ml||''});
+function bbSaveBib(){const B=S.bbB;if(!(B.ml>0))return toast('Escreve quantos ml foram');if(!bbWOk())return;const at=bbWhen(),res=B.lk==='res',rs=res?bbColdTake(B):null;
+  const it=bbLog({t:'feed',how:'bib',ml:B.ml,lk:B.lk==='form'?'form':'mat',...(res?{res:true,rs}:{})},'Biberão',at),sa=bbStockCheck(true);if(B.lk!=='res')lset('bblk',B.lk);
+  closeSheet(true);S.bbB=null;bbUndoNew(it,'Biberão de '+B.ml+' ml às '+hm(at)+(rs&&rs.length?' · '+bbColdLeft():'')+bbShopTxt(sa))}
 function bbShSono(){const rs=bbRunning('sleep'),ls=bbLast('sleep');
   sheet(shHead(rs?'Acordou':'Adormeceu')+`<p class="note" style="margin:8px 0 0">${rs?'A dormir desde as '+hm(ms(rs.at))+' ('+bbDur(Date.now()-ms(rs.at))+').':ls&&ls.end_at?bbSexA()+' há '+bbDur(Date.now()-ms(ls.end_at))+'.':''}</p>
   ${bbWhenHTML(rs?'Quando acordou?':'Quando adormeceu?')}<div class="actions"><button class="btn y" data-act="bbs2save" style="flex:1">${rs?'Registar que acordou':'Registar que adormeceu'}</button></div>`)}
@@ -129,7 +133,7 @@ function bbStrip(){const now=Date.now(),W0=now-12*3600000,P=t=>Math.max(0,Math.m
 const BBTI={feed:'mama',diaper:'dia',sleep:'sono',temp:'temp',med:'med',pump:'pump',bath:'banho'};
 function bbRow2(x,last){const e=x.extra||{},t=bbt(x),a=ms(x.at),b=x.end_at?ms(x.end_at):null,m=mem(x.created_by);let sub='';
   if(t==='feed'&&e.how==='mama'){const d=bbSegDur(x);sub=b?bbDur(d.E+d.D)+(d.E&&d.D?` · esq. ${bbDur(d.E)}, dir. ${bbDur(d.D)}`:''):'a decorrer';if(e.cup)sub+=' · copo '+e.cup+' ml'}
-  else if(t==='feed')sub=e.src==='copo'?'leite do copo coletor':e.res?'da reserva':e.lk==='mat'?'leite materno':'fórmula';
+  else if(t==='feed')sub=e.src==='copo'?'leite do copo coletor':e.res?'do frio':e.lk==='mat'?'leite materno':'fórmula';
   else if(t==='sleep')sub=b?bbDur(b-a)+' · até às '+hm(b):'a dormir';
   else if(t==='temp'&&e.c>=38)sub='febre';
   if(x.notes)sub=[sub,x.notes].filter(Boolean).join(' · ');
@@ -203,8 +207,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbfcor':S.bbF.cor=S.bbF.cor===d.k?null:d.k;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.bbF.cor));if(bbCorAlert(S.bbF.cor))toast(BBSNS);return;
     case 'bbftex':S.bbF.tex=S.bbF.tex===d.k?null:d.k;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.bbF.tex));return;
     case 'bbfsave':return bbSaveDia(!!d.ph);
-    case 'bbblk':S.bbB.lk=d.k;return press();
-    case 'bbbml':{const B=S.bbB;B.ml=d.v?+d.v:Math.max(5,Math.min(400,B.ml+(+d.d)));b.closest('.sheet').querySelectorAll('.bbml button').forEach(x=>x.classList.toggle('on',+x.dataset.v===B.ml));$('#bbbmlv').textContent=B.ml+' ml';$('#bbbsv').textContent='Registar '+B.ml+' ml';return}
+    case 'bbblk':{const B=S.bbB,R=bbReserve(),n=$('#bbbrn');B.lk=d.k;press();if(n)n.hidden=!R.tot||d.k==='res';
+      if(d.k==='res'&&!B.mt){const p=bbColdPick(B,R);if(p&&B.ml>p.left)bbBibMl(p.left)}return bbColdSync(true)}
+    case 'bbbml':S.bbB.mt=1;return bbBibMl(d.v?+d.v:Math.max(5,Math.min(400,S.bbB.ml+(+d.d))));
     case 'bbbsave':return bbSaveBib();
     case 'bbs2save':return bbSaveSono();
     case 'bbpause':return bbPause();
@@ -369,7 +374,7 @@ function bbCupLine(x){const ml=x.extra.cup;if(!ml||!x.end_at)return '';const d=b
   return `<button class="bbca-l cup${t?'':' ask'}${d==='nada'?' no':''}${d==='div'?' two':''}" data-act="bbcupask" data-id="${esc(x.id)}">${bbG('bib',18)}<b>${ml} ml</b><span>do copo</span><em>${t||'Indicar destino'}</em></button>`}
 function bbSubLine(x){const e=x.extra||{},t=bbt(x),T=t==='temp';return `<button class="bbca-l k-${t}" data-act="bbedit" data-id="${esc(x.id)}">${bbG(T?'temp':'med',18)}<b>${T?String(e.c).replace('.',',')+' °C':esc(e.n||'Medicamento')}</b><span>${esc([T?(e.c>=38?'febre':''):e.dose||'',x.notes||''].filter(Boolean).join(' · '))}</span><em>${hm(ms(x.at))}</em></button>`}
 function bbFeedCard(f,sub){const e=f.extra||{},a=ms(f.at),b=f.end_at?ms(f.end_at):null,bib=e.how==='bib',di=sub.filter(x=>bbt(x)==='diaper'),ot=sub.filter(x=>bbt(x)!=='diaper');let L,s,rt='';
-  if(bib){L=`<span class="bbca-c k-feed">${bbG('bib',24)}</span>`;s=`<small>${e.src==='copo'?'Leite do copo':e.res?'Leite da reserva':e.lk==='mat'?'Leite materno':'Fórmula'}</small>`;rt=`<b class="v">${e.ml||'?'} ml</b>`}
+  if(bib){L=`<span class="bbca-c k-feed">${bbG('bib',24)}</span>`;s=`<small>${e.src==='copo'?'Leite do copo':e.res?'Leite do frio':e.lk==='mat'?'Leite materno':'Fórmula'}</small>`;rt=`<b class="v">${e.ml||'?'} ml</b>`}
   else{const m=bbFeedMins(f),per=m.per.length?m.per:bbSides(f).map(k=>[k,0]);L=bbRing(m.per,m.tot,!b);
     s=`<span class="bbca-s">${per.map(([k,v])=>`<i class="s${k}">${k==='E'?'Esq.':'Dir.'}${m.per.length?' '+v:''}</i>`).join('<em>→</em>')}</span>`+(b?'':'<small class="live">a decorrer</small>')}
   const n=di.reduce((c,x)=>c+bbDiK(x.extra.d).length,0),dh=di.map(x=>`<button class="bbca-d" data-act="bbedit" data-id="${esc(x.id)}" aria-label="${esc((BBDE[x.extra.d]||BBDE.xixi)[1])} às ${hm(ms(x.at))}"><span>${bbDiB(x.extra.d)}</span><small>${hm(ms(x.at))}</small></button>`).join('');

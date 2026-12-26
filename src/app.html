@@ -440,6 +440,8 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 #bbdial button:active .i{transform:scale(.94)}
 .fab svg{transition:transform .2s}.fab.open svg{transform:rotate(45deg)}.fab.open{z-index:8}
 @keyframes bbfade{from{opacity:0}}@keyframes bbpop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.bbcds{display:flex;flex-direction:column;gap:6px}.bbcdr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:0;border-radius:14px;background:var(--plane);color:var(--ink);text-align:left;cursor:pointer}.bbcdr .q{font-size:15px;font-weight:700;white-space:nowrap;min-width:50px}.bbcdr .i{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.bbcdr small{font-size:12px;color:var(--mute)}.bbcdr small.late{color:var(--bad);font-weight:600}.bbcdr .r{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--con)}.bbcdr[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--bb)}.bbcdr[aria-pressed=true] .r{box-shadow:inset 0 0 0 6px var(--bb)}.bbcdn{margin:8px 2px 0}
+.bbrsr .bbib{background:var(--card)}.bbrsr .sbtn.y{background:var(--acc)}
 .bbcupd{margin:8px 0 0}.bbcupd[hidden]{display:none}
 .bbadjv input{color:var(--ink)}.bbkp4{grid-auto-columns:auto}.bbkp4 button{padding:0 3px;font-size:13.5px}.bbkp4 button:disabled{opacity:.45}.bbkp .bbadjv input{width:66px}
 .bbkpd{margin-top:8px;padding:4px 8px 4px 14px;background:var(--plane);border-radius:16px}.bbkpd .bbstp>span{display:flex;align-items:center;gap:8px;font-weight:600}.bbkpd .bbstp .ic{color:var(--bb)}.bbkpd .bbstp+.bbstp{border-top:1px solid var(--line)}.bbkpd .bbfm>button,.bbkpd .bbadjv input{background:var(--card)}
@@ -781,7 +783,7 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.15.1';
+const VERSION='5.16.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
