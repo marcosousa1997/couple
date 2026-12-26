@@ -65,6 +65,21 @@ function occ(item, from, to, max = 200) {
 function nextOcc(item, after) { const r = occ(item, after + 1, after + 400 * 5 * DAY, 1); return r.length ? r[0] : null; }
 // momento base dos avisos: hora do item, ou 9h do dia se for "todo o dia"
 function alertBase(item, o) { if (!item.all_day) return o; const p = lp(o); return lt(p.y, p.m, p.d, ALLDAY_HOUR); }
+// insistência de um lembrete: extra.av = {n: 1} (só um aviso) ou {m: minutos, q: 1 se para de noite} (até estar feito); sem nada, 3 avisos de 15 em 15 min
+const NQ = [22, 8]; // de noite, das 22h às 8h
+const nagCfg = item => { const v = item.extra && item.extra.av; return v && v.m > 0 ? { m: +v.m, n: Infinity, q: !!v.q } : v && v.n === 1 ? { m: 15, n: 1 } : { m: 15, n: 3 }; };
+// aviso seguinte, contado a partir de `from`, quando já saíram `sent`; null se não há mais
+function nagNext(item, sent, from) {
+  const c = nagCfg(item); if (item.done_at || sent >= c.n) return null;
+  const t = c.m % 1440 === 0 ? addDays(from, c.m / 1440) : from + c.m * MIN; if (!c.q) return t;
+  const p = lp(t); return p.h >= NQ[0] ? lt(p.y, p.m, p.d + 1, NQ[1]) : p.h < NQ[1] ? lt(p.y, p.m, p.d, NQ[1]) : t;
+}
+// lembrete alterado depois da hora: retoma a insistência na cadência certa
+function nagResume(item, at, now) {
+  const c = nagCfg(item), sent = Math.max(1, item.nag | 0); if (item.done_at || sent >= c.n) return null;
+  const step = c.m * MIN, k = Math.floor((now - at) / step); if (c.n !== Infinity && k >= c.n - 1) return null;
+  return nagNext(item, sent, at + k * step);
+}
 // próxima notificação depois de `now` (ms) ou null
 function nextAlert(item, now) {
   if (item.kind === 'shop' || !item.at) return null;
@@ -74,7 +89,8 @@ function nextAlert(item, now) {
     if (sn > now) return sn;
     const at = Date.parse(item.at);
     if (at > now) return at;
-    return item.rep ? nextOcc(item, now) : null;
+    const no = item.rep ? nextOcc(item, now) : null, ng = nagResume(item, at, now);
+    return no && ng ? Math.min(no, ng) : no || ng;
   }
   if (item.kind === 'task') {
     if (item.done_at && !item.rep) return null;
@@ -93,4 +109,4 @@ function nextAlert(item, now) {
   }
   return best;
 }
-const REC = { TZ, MIN, DAY, lp, lt, dim, dayStart, addDays, occ, nextOcc, nextAlert, alertBase };
+const REC = { TZ, MIN, DAY, lp, lt, dim, dayStart, addDays, occ, nextOcc, nagNext, nextAlert, alertBase };

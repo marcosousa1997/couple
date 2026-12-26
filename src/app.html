@@ -783,7 +783,7 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.16.0';
+const VERSION='5.17.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1401,6 +1401,9 @@ function repTxt(rep,at){
   if(rep.f==='m')return n===1?'Todos os meses':`A cada ${n} meses`;
   if(rep.f==='y')return n===1?'Todos os anos':`A cada ${n} anos`;return '';
 }
+// lembretes: insistir até estar feito (extra.av, ver rec.js)
+const AVS=[5,10,15,30,60,120,180,1440],avL=m=>m===1440?'Uma vez por dia':m===60?'De hora a hora':m>60?`De ${m/60} em ${m/60} horas`:`De ${m} em ${m} min`;
+const avTxt=it=>{const v=it.extra&&it.extra.av;return v&&v.m?avL(v.m)+' até estar feito'+(v.q?', menos das 22h às 8h':''):v&&v.n===1?'Um só aviso':'3 avisos, de 15 em 15 min'};
 const repH=it=>it.rep&&it.rep.f?`<span class="rep" title="${esc(repTxt(it.rep,it.at))}">${IC.rep}</span>`:'';
 
 /* ---------- ações sobre itens ---------- */
@@ -1991,7 +1994,7 @@ function openItem(id){
   const it=S.items.get(id);if(!it){toast('Este item já não existe');return}
   if(it.kind==='reminder'&&!it.done_at){
     const t=remTime(it),pend=ms(it.at)<=Date.now()&&!(it.snooze_until&&ms(it.snooze_until)>Date.now());
-    const s=sheet(shHead('Lembrete')+`<p class="big2">${esc(it.title)}</p><p class="note" style="margin:0"><b class="rtm${pend?' due':''}">${relT(t)}</b> · ${relDay(t)} às ${hm(t)} ${whoH(it)} ${it.rep?'· '+esc(repTxt(it.rep,it.at)):''}</p>${it.notes?`<p>${esc(it.notes)}</p>`:''}
+    const s=sheet(shHead('Lembrete')+`<p class="big2">${esc(it.title)}</p><p class="note" style="margin:0"><b class="rtm${pend?' due':''}">${relT(t)}</b> · ${relDay(t)} às ${hm(t)} ${whoH(it)} ${it.rep?'· '+esc(repTxt(it.rep,it.at)):''}</p><p class="note" style="margin:4px 0 0">${esc(avTxt(it))}${pend&&it.next_alert_at&&ms(it.next_alert_at)>Date.now()?` · volta a avisar ${relDay(ms(it.next_alert_at)).toLowerCase()} às ${hm(ms(it.next_alert_at))}`:''}</p>${it.notes?`<p>${esc(it.notes)}</p>`:''}
     <div class="stack"><button class="btn y" data-act="done" data-id="${esc(id)}">Feito</button></div>
     <label class="f">${pend?'Adiar':'Adiar para'}</label><div class="chips">${snoozeOpts().map(([l,t])=>`<button class="chip" data-act="snzt" data-id="${esc(id)}" data-t="${t}">${l}</button>`).join('')}<button class="chip" data-act="snzo" data-id="${esc(id)}">${IC.clock.replace('<svg','<svg class="ic"')}Outra hora</button></div><div class="snzo" hidden><input type="datetime-local" id="snzdt" value="${ymd(t+DAY)}T${hm2(t)}"><button class="btn y" data-act="snzgo" data-id="${esc(id)}">Adiar</button></div>
     <div class="actions"><button class="btn" data-act="edit" data-id="${esc(id)}" style="flex:1">Editar</button></div>`);
@@ -2019,7 +2022,7 @@ function editor(kind,it,preset){
     allDay:at?!!it.all_day:false,
     rf:it.rep&&it.rep.f||'',rn:it.rep&&it.rep.n||1,rwd:it.rep&&it.rep.wd||[],until:it.rep&&it.rep.until||'',
     alerts:isNew&&!(preset&&preset.alerts)?(kind==='event'?[1440,60]:kind==='task'?[0]:[]):[...(it.alerts||[])],
-    sub:(it.extra&&Array.isArray(it.extra.sub)?it.extra.sub:[]).map(x=>({...x})),rot:!!(it.extra&&it.extra.rot),cnt:it.extra&&it.extra.cnt||null,res:null,rq:'',busy:false,
+    sub:(it.extra&&Array.isArray(it.extra.sub)?it.extra.sub:[]).map(x=>({...x})),rot:!!(it.extra&&it.extra.rot),av:(v=>v&&v.m?'m'+v.m:v&&v.n===1?'1':'')(it.extra&&it.extra.av),avq:!(it.extra&&it.extra.av&&it.extra.av.m&&!it.extra.av.q),cnt:it.extra&&it.extra.cnt||null,res:null,rq:'',busy:false,
     who:it.private?'priv':it.assignee||'both',
     qty:it.qty||'',section:it.kind==='shop'&&!isNew?secShow(it):it.section||'Outros',shelf:it.kind==='shop'?locOf(it):'',ping:null};
   if(preset&&preset.at){const a=ms(preset.at);E.date=ymd(a);if(preset.all_day){E.allDay=true;if(!preset.alerts)E.alerts=[0,1440];E.time=''}else E.time=hm2(a)}
@@ -2073,6 +2076,9 @@ function editorBody(){
   if(k==='reminder'){
     h+=`<div class="chips one" style="margin-top:14px">${quickRem().map(([l,t])=>`<button class="chip" data-act="qr" data-t="${t}" aria-pressed="${E.date===ymd(t)&&E.time===hm2(t)}">${l}</button>`).join('')}</div>`;
     h+=`<div class="row2"><div><label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"></div><div><label class="f" for="e_time">Hora</label><input type="time" id="e_time" data-f="time" value="${E.time}"></div></div>`;
+    const O=(v,l)=>`<option value="${v}"${E.av===v?' selected':''}>${l}</option>`;
+    h+=`<label class="f" for="e_av">Se não estiver feito, voltar a avisar</label><select id="e_av" data-f="av" data-rr="1">${O('','3 avisos, de 15 em 15 min')}${O('1','Não, só um aviso')}<optgroup label="Até estar feito">${AVS.map(m=>O('m'+m,avL(m)+', até estar feito')).join('')}</optgroup></select>`;
+    if(E.av[0]==='m')h+=`<label class="tgl"><span>Parar durante a noite<small>Entre as 22h e as 8h não volta a avisar</small></span><input type="checkbox" data-f="avq"${E.avq?' checked':''}><i></i></label>`;
   }
   if(k==='task'){
     const t0=dayStart(Date.now()),wk=addDays(t0,(6-lp(t0).wd+7)%7||7);
@@ -2082,10 +2088,11 @@ function editorBody(){
   // repetição
   const hasDate=k!=='task'||E.date;
   if(hasDate){
-    h+=`<label class="f" for="e_rf">Repetir</label><select id="e_rf" data-f="rf" data-rr="1">${[['','Não repete'],['h','De horas a horas'],['d','Diariamente'],['w','Semanalmente'],['m','Mensalmente'],['y','Anualmente']].map(([v,l])=>`<option value="${v}"${E.rf===v?' selected':''}>${l}</option>`).join('')}</select>`;
+    h+=`<label class="f" for="e_rf">${k==='reminder'?'Lembrete recorrente':'Repetir'}</label><select id="e_rf" data-f="rf" data-rr="1">${[['',k==='reminder'?'Não, só desta vez':'Não repete'],['h','De horas a horas'],['d','Diariamente'],['w','Semanalmente'],['m','Mensalmente'],['y','Anualmente']].map(([v,l])=>`<option value="${v}"${E.rf===v?' selected':''}>${l}</option>`).join('')}</select>`;
     if(E.rf){
       const un={h:['hora','horas'],d:['dia','dias'],w:['semana','semanas'],m:['mês','meses'],y:['ano','anos']}[E.rf];
       h+=`<div class="row2"><div><label class="f" for="e_rn">A cada</label><select id="e_rn" data-f="rn">${(E.rf==='h'?[1,2,3,4,6,8,12]:[1,2,3,4,5,6,7,10,14,15,30]).filter(n=>E.rf==='d'||E.rf==='h'||n<=12).map(n=>`<option value="${n}"${+E.rn===n?' selected':''}>${n} ${n>1?un[1]:un[0]}</option>`).join('')}</select></div><div><label class="f" for="e_until">Até (opcional)</label><input type="date" id="e_until" data-f="until" value="${E.until}" min="${E.date}"></div></div>`;
+      if(k==='reminder'&&E.rf==='h')h+='<p class="note" style="margin:6px 2px 0">Começa um lembrete novo a cada vez, mesmo depois de feito. Para insistir só neste, usa «voltar a avisar».</p>';
       if(E.rf==='w'){const def=E.date?lp(fromYmd(E.date)).wd:1;const sel=E.rwd.length?E.rwd:[def];h+=`<label class="f">Em que dias</label><div class="chips">${[1,2,3,4,5,6,0].map(d=>`<button class="chip" data-act="wd" data-d="${d}" aria-pressed="${sel.includes(d)}">${DSS[d]}</button>`).join('')}</div>`}
     }
   }
@@ -2141,6 +2148,7 @@ function saveEditor(){
     if(!E.date||!E.time){err.textContent='Escolhe o dia e a hora.';return}
     const t=fromYmd(E.date,E.time),old=ms(it.at);it.at=toIso(t);it.all_day=false;it.alerts=[0];
     if(t!==old){it.snooze_until=null;it.nag=0;if(t>Date.now())it.done_at=null}
+    const ex={...(it.extra||{})};if(E.av[0]==='m')ex.av={m:+E.av.slice(1),...(E.avq?{q:1}:{})};else if(E.av==='1')ex.av={n:1};else delete ex.av;it.extra=Object.keys(ex).length?ex:null;
   }
   if(k==='task'){
     if(!E.date){it.at=null;it.all_day=true;it.alerts=[]}

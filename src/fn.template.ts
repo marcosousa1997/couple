@@ -99,7 +99,7 @@ async function run() {
       }
       upd.snooze_until = null;
       nag += 1; upd.nag = nag;
-      let next = nag < 3 ? now + 15 * REC.MIN : null;
+      let next = REC.nagNext(upd.at ? { ...it, done_at: null } : it, nag, now);
       if (it.rep) { const no = REC.nextOcc({ ...it, at: new Date(at).toISOString() }, now); if (no && (next === null || no < next)) next = no; }
       upd.next_alert_at = next ? new Date(next).toISOString() : null;
       const from = it.created_by !== (it.assignee || it.created_by) ? ' · da parte de ' + nameOf(it.created_by) : '';
