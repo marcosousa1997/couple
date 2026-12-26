@@ -9,27 +9,15 @@ function bbQStats(a,z){const now=Date.now(),L=BL().filter(x=>BBLOG.has(bbt(x))),
   const sd=x=>Math.max(0,Math.min(x.end_at?ms(x.end_at):now,z,now)-Math.max(ms(x.at),a));
   return {fe,mm,di,sl,E,D,tot,nfe:fe.length,bib:fe.length-mm.length,ml:L.filter(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&inD(x)).reduce((s,x)=>s+(+x.extra.ml||0),0),xi:di.filter(bbWet),co:di.filter(bbPoo),slT:sl.reduce((s,x)=>s+sd(x),0),slM:sl.reduce((m,x)=>Math.max(m,sd(x)),0),any:L.some(inD)}}
 const bbQPl=(n,s,p)=>n+' '+(n===1?s:p);
-/* --- Dia --- */
-function bbQDay(d0,off){const now=Date.now(),d1=d0+DAY,q=bbQStats(d0,d1),ago=x=>x?(off?'último às '+hm(ms(x.at)):'há '+bbDur(now-ms(x.at))):off?'nenhum':'ainda nenhum';
-  const run=q.mm.some(x=>!x.end_at),C=[['E',q.E],['D',q.D]].filter(c=>c[1]>0);
-  const ring=q.tot?bbRing(C,q.tot,run):`<span class="bbca-c k-feed">${bbG(q.nfe?'bib':'mama',24)}</span>`;
-  // pausas entre mamadas: do início de uma ao início da seguinte
-  const fs=[...q.fe].sort((p,r)=>ms(p.at)-ms(r.at)),pv=fs.length&&BL().find(y=>bbIsFeed(y)&&ms(y.at)<ms(fs[0].at)),T=[...(pv&&ms(fs[0].at)-ms(pv.at)<12*3600000?[pv]:[]),...fs].map(x=>ms(x.at)),iv=T.slice(1).map((t,i)=>t-T[i]);
-  const gap=iv.length>1?`Em média ${bbDur(iv.reduce((s,v)=>s+v,0)/iv.length)} entre mamadas · maior pausa ${bbDur(Math.max(...iv))}`:'';
-  const cell=(ic,n,l,s)=>`<div><b>${ic}${n}</b><span>${l}</span><small>${s}</small></div>`,sc=q.di.filter(x=>x.extra.d==='seca').length;
-  // comparação com a véspera: hoje, só até à mesma hora
-  const y=bbQStats(d0-DAY,off?d0:Math.max(d0-DAY,now-DAY)),yAny=BL().some(x=>BBLOG.has(bbt(x))&&ms(x.at)<d0&&ms(x.at)>=d0-DAY);
-  return `<div class="bbgq"><div class="bbgqh">${ring}<div class="tx"><b>${bbQPl(q.nfe,'mamada','mamadas')}${q.bib&&q.mm.length?` <small>${q.bib===1?'uma':q.bib} só de biberão</small>`:''}</b>${C.length?`<span class="bbca-s">${C.map(([k,v])=>`<i class="s${k}">${k==='E'?'Esq.':'Dir.'} ${v}</i>`).join('<em>·</em>')}<em>min ao peito</em></span>`:''}${q.ml?`<span class="ml">${bbG('bib',16)}<b>${q.ml} ml</b> no biberão</span>`:''}</div></div>
-  ${bbQLine(d0,q)}${gap?`<p class="bbgqg">${gap}</p>`:''}
-  <div class="bbgqf">${cell(bbG('xixi',18),q.xi.length,'xixi',ago(q.xi[0]))}${cell(bbG('coco',18),q.co.length,'cocó',ago(q.co[0]))}${cell(bbG('fralda',18),q.di.length,q.di.length===1?'fralda':'fraldas',sc?bbQPl(sc,'seca','secas'):q.di.length?'ao todo':off?'nenhuma':'ainda nenhuma')}</div>
-  ${q.sl.length?`<div class="bbgqs">${bbG('sono',18)}<b>${bbDur(q.slT)}</b> a dormir<small>${bbQPl(q.sl.length,'sono','sonos')}${q.sl.length>1?' · maior '+bbDur(q.slM):''}</small></div>`:''}
-  ${yAny?`<p class="bbgqy"><b>${off?'Na véspera':'Ontem a esta hora'}</b><span>${bbQPl(y.nfe,'mamada','mamadas')} · ${y.xi.length} xixi · ${y.co.length} cocó</span></p>`:''}</div>`}
-// linha das 24 horas: mamadas em cima, fraldas em baixo; o sono só aparece se houver
-function bbQLine(d0,q){const now=Date.now(),d1=d0+DAY,P=t=>Math.max(0,Math.min(100,(t-d0)/DAY*100)),f=v=>v.toFixed(2),end=x=>x.end_at?ms(x.end_at):x.extra.how==='bib'?ms(x.at)+8*MIN:now;
-  const fe=BL().filter(x=>bbIsFeed(x)&&end(x)>d0&&ms(x.at)<d1),blk=(a,z,c)=>`<i class="${c}" style="left:${f(P(a))}%;width:${f(Math.max(1.4,P(z)-P(a)))}%"></i>`;
-  return `<div class="bbgql" aria-hidden="true"><div class="l">${fe.map(x=>blk(ms(x.at),end(x),x.extra.how==='bib'?'bi':'fe')).join('')}</div>${q.sl.length?`<div class="l s">${q.sl.map(x=>blk(ms(x.at),x.end_at?ms(x.end_at):now,'sl')).join('')}</div>`:''}
-  <div class="d">${q.di.map(x=>`<i class="${bbPoo(x)?'coco':bbWet(x)?'xixi':'seca'}" style="left:${f(P(ms(x.at)))}%"></i>`).join('')}</div>${now>d0&&now<d1?`<b class="n" style="left:${f(P(now))}%"></b>`:''}</div>
-  <div class="bbgqx" aria-hidden="true">${[0,6,12,18,24].map(h=>`<span>${h}h</span>`).join('')}</div>`}
+// uma coluna: símbolo, número, nome e, no dia de hoje, há quanto tempo foi o último
+const bbQCell=(ic,v,l,s)=>`<div class="c-${ic}">${bbG(ic,18)}<b>${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
+const bbQCols=(t,s,c,x)=>`<div class="bbgw"><div class="bbgwh"><b>${t}</b>${s?`<small>${s}</small>`:''}</div><div class="bbgwa${c.length>4?' n5':''}">${c.join('')}</div>${x||''}</div>`;
+/* --- Dia: o mesmo desenho da Semana; as horas e os intervalos ficam no Gráfico --- */
+function bbQDay(d0,off){const now=Date.now(),d1=d0+DAY,q=bbQStats(d0,d1),run=q.mm.some(x=>!x.end_at),lb=BL().find(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&ms(x.at)>=d0&&ms(x.at)<d1);
+  const ago=(x,on)=>off?'':on?'agora':x?'há '+bbDur(Math.max(0,now-ms(x.at))):'–';
+  let h=bbQCols('Total do dia',off?'':'até às '+hm(now),[bbQCell('mama',q.nfe,q.nfe===1?'mamada':'mamadas',ago(q.fe[0],run)),...(q.ml?[bbQCell('bib',q.ml,'ml biberão',ago(lb))]:[]),bbQCell('xixi',q.xi.length,'xixi',ago(q.xi[0])),bbQCell('coco',q.co.length,'cocó',ago(q.co[0])),...(q.sl.length?[bbQCell('sono',bbDur(q.slT),'sono',off?'':q.sl.some(x=>!x.end_at)?'agora':bbQPl(q.sl.length,'sono','sonos'))]:[])]);
+  if(q.E+q.D)h+=`<div class="bbgw"><div class="bbgwh"><b>Minutos ao peito</b><small>${q.tot} min</small></div><div class="bbgwb" aria-hidden="true">${[['E',q.E],['D',q.D]].filter(c=>c[1]).map(([k,v])=>`<i class="s${k}" style="flex:${v}"></i>`).join('')}</div><div class="bbgwl"><span><i class="sE"></i>Esquerda · ${q.E}</span><span><i class="sD"></i>Direita · ${q.D}</span></div></div>`;
+  return h}
 /* --- Semana --- */
 function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=b!=null?Math.max(1,Math.min(7,Math.round((t0-b)/DAY)+1)):7,days=[];for(let i=n-1;i>=0;i--)days.push(dayStart(t0-i*DAY+12*3600000));
   const V=days.map(d=>bbQStats(d,d+DAY)),full=V.slice(0,-1).filter(v=>v.any),avg=g=>full.length?full.reduce((s,v)=>s+g(v),0)/full.length:null,age=b!=null?Math.round((t0-b)/DAY):null,rn=age!=null&&age>=5&&age<=28;
@@ -41,8 +29,11 @@ function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=
   const it=v=>String(Math.round(v)),card=(t,s,body,note)=>`<div class="bbgw"><div class="bbgwh"><b>${t}</b>${s?`<small>${s}</small>`:''}</div>${body}${note?`<p class="note">${note}</p>`:''}</div>`;
   const A={fe:avg(v=>v.nfe),xi:avg(v=>v.xi.length),co:avg(v=>v.co.length),ml:avg(v=>v.ml),t:avg(v=>v.tot),E:avg(v=>v.E),D:avg(v=>v.D)},sd=full.filter(v=>v.slT);A.sl=sd.length?sd.reduce((s,v)=>s+v.slT,0)/sd.length:null; // o sono só conta nos dias em que foi registado
  
-  const cell=(ic,v,l)=>`<div>${bbG(ic,18)}<b>${v}</b><span>${l}</span></div>`,any=g=>V.some(v=>g(v)>0);
-  let h=full.length?`<div class="bbgw"><div class="bbgwh"><b>Média por dia</b><small>${full.length===1?'1 dia completo':full.length+' dias completos'}</small></div><div class="bbgwa">${cell('mama',bbQn(A.fe),'mamadas')}${any(v=>v.ml)?cell('bib',it(A.ml),'ml biberão'):''}${cell('xixi',bbQn(A.xi),'xixi')}${cell('coco',bbQn(A.co),'cocó')}</div></div>`:`<p class="note" style="margin:0 6px 10px">As médias aparecem a partir de amanhã.</p>`;
+  const any=g=>V.some(v=>g(v)>0);
+  let h=full.length?bbQCols('Média por dia',full.length===1?'1 dia completo':full.length+' dias completos',[bbQCell('mama',bbQn(A.fe),'mamadas'),...(any(v=>v.ml)?[bbQCell('bib',it(A.ml),'ml biberão')]:[]),bbQCell('xixi',bbQn(A.xi),'xixi'),bbQCell('coco',bbQn(A.co),'cocó')]):`<p class="note" style="margin:0 6px 10px">As médias aparecem a partir de amanhã.</p>`;
+  // médias por mamada, nos mesmos dias completos: o copo só conta nas mamadas em que foi registado; pausas de mais de 12 h são falta de registo
+  const mm=full.flatMap(v=>v.mm),cu=mm.filter(x=>+x.extra.cup>0),fs=full.flatMap(v=>v.fe).map(x=>ms(x.at)).sort((p,q)=>p-q),iv=fs.slice(1).map((t,i)=>t-fs[i]).filter(g=>g<12*3600000),su=(L,g)=>L.reduce((s,x)=>s+g(x),0);
+  if(mm.length){const T=k=>su(full,v=>v[k])/mm.length;h+=bbQCols('Média por mamada',mm.length+' ao peito',[bbQCell('mama',it(T('tot')),'min ao peito'),...(cu.length?[bbQCell('pump',it(su(cu,x=>+x.extra.cup)/cu.length),'ml no copo')]:[]),...(iv.length?[bbQCell('relogio',bbDur(su(iv,g=>g)/iv.length),'de intervalo')]:[])],T('E')+T('D')?`<div class="bbgwl c"><span><i class="sE"></i>Esquerda · ${it(T('E'))} min</span><span><i class="sD"></i>Direita · ${it(T('D'))} min</span></div>`:'')}
   h+=card('Mamadas','',cols(v=>[['fe',v.nfe]],{f:it,u:'mamadas'})+ax,rn?'Num recém-nascido o habitual são 8 a 12 em 24 horas, mas varia muito de bebé para bebé.':'');
   if(any(v=>v.tot))h+=card('Minutos ao peito',A.t!=null?'média '+it(A.t)+' min':'',cols(v=>v.E||v.D?[['sD',v.D],['sE',v.E]]:[['fe',v.tot]],{f:it,u:'minutos',h:84})+ax+`<div class="bbgwl"><span><i class="sE"></i>Esquerda${A.E!=null?' · média '+it(A.E):''}</span><span><i class="sD"></i>Direita${A.D!=null?' · média '+it(A.D):''}</span></div>`);
   if(any(v=>v.ml))h+=card('Biberão',A.ml!=null?'média '+it(A.ml)+' ml':'',cols(v=>[['bi',v.ml]],{f:it,u:'ml'})+ax);
