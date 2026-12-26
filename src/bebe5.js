@@ -157,30 +157,11 @@ function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY
   const Y=t=>(Math.max(0,bbMinOf(Math.max(t,d0),d0))/60*PX).toFixed(1),H=(a,z,mn)=>Math.max(mn||14,bbMinOf(Math.min(z,d1),Math.max(a,d0))/60*PX).toFixed(1);
   const canPrev=b==null||d0>b;
   let h=`<div class="bbdn"><button class="bbib" data-act="bbday" data-v="1"${canPrev?'':' disabled'} aria-label="Dia anterior">‹</button><b>${off===0?'Hoje':off===1?'Ontem':cap(DS[new Date(d0).getDay()])} · ${esc(bbDay(d0))}</b><button class="bbib" data-act="bbday" data-v="-1"${off?'':' disabled'} aria-label="Dia seguinte">›</button></div>
-  <div class="bbtot"><div><small>Mamadas</small><b class="c-fe">${feD.length}</b><span>${feD.filter(x=>x.extra.how==='mama').length} ao peito${ml?' · '+ml+' ml biberão':''}</span></div><div><small>Sono</small><b class="c-sl">${bbDur(slT)}</b><span>${sl.length} ${sl.length===1?'sono':'sonos'}${slL?' · maior '+bbDur(slL):''}</span></div>
-  <div><small>${bbG('xixi',13)}Xixi</small><b class="c-di">${diD.filter(bbWet).length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>${bbG('coco',13)}Cocó</small><b class="c-co">${diD.filter(bbPoo).length}</b><span>${(()=>{const c=diD.find(bbPoo);return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
+  ${bbQDay(d0,off)}
   <div class="seg bbseg bbdv"><button data-act="bbdv" data-k="lista" aria-pressed="${S.bbDv!=='graf'}">Lista</button><button data-act="bbdv" data-k="graf" aria-pressed="${S.bbDv==='graf'}">Gráfico</button></div>`;
-  if(S.bbDv!=='graf'){h+=bbDayStrip(d0)+(L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`);return h+'<div class="bbpad"></div>'}
+  if(S.bbDv!=='graf'){h+=(L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`);return h+'<div class="bbpad"></div>'}
   h+=bbDayChart(L,d0,off);
   if(!L.length)h+=`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;
-  return h+'<div class="bbpad"></div>'}
-
-/* --- Semana --- */
-function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=b!=null?Math.max(1,Math.min(7,Math.round((t0-b)/DAY)+1)):7,days=[];
-  for(let i=n-1;i>=0;i--)days.push(t0-i*DAY);
-  const L=BL().filter(x=>BBLOG.has(bbt(x))),sl=L.filter(x=>bbt(x)==='sleep');
-  const per=d=>{const z=d+DAY,inD=x=>ms(x.at)>=d&&ms(x.at)<z;return {fe:L.filter(x=>bbIsFeed(x)&&inD(x)).length,di:L.filter(x=>bbt(x)==='diaper'&&inD(x)).length,
-    sl:sl.reduce((s,x)=>s+Math.max(0,Math.min(x.end_at?ms(x.end_at):now,z,now)-Math.max(ms(x.at),d)),0)/3600000}};
-  const V=days.map(per),full=V.slice(0,-1),f1=v=>String(Math.round(v*10)/10).replace('.',','),avg=k=>full.length?full.reduce((s,v)=>s+v[k],0)/full.length:null;
-  const dl=d=>d===t0?'Hoje':DS[new Date(d).getDay()].slice(0,3)+' '+new Date(d).getDate();
-  const chart=(title,k,fmt,cls,unit)=>{const mx=Math.max(1,...V.map(v=>v[k])),a=avg(k);return `<div class="bbwk"><div class="bbwkh"><b>${title}</b><small>${a!=null?'média '+fmt(a)+unit:''}</small></div>
-    <div class="bbwkb" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${V.map((v,i)=>`<div><span>${fmt(v[k])}</span><i class="${i===n-1?'td':cls}" style="height:${Math.round(6+66*v[k]/mx)}px"></i></div>`).join('')}</div>
-    <div class="bbwkd" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${days.map(d=>`<span>${dl(d)}</span>`).join('')}</div></div>`};
-  let h=`<p class="note" style="margin:0 6px 10px">${n<7?'Desde que nasceu':'Últimos 7 dias'} · hoje até às ${hm(now)}${full.length?'':'. As médias aparecem a partir de amanhã.'}</p>`;
-  h+=chart('Mamadas por dia','fe',v=>String(Math.round(v)),'fe','')+chart('Sono por dia','sl',f1,'sl',' h')+chart('Fraldas por dia','di',v=>String(Math.round(v)),'di','');
-  h+=`<div class="bbwk"><div class="bbwkh"><b>Padrão do sono</b></div><div class="bbpat">${days.map(d=>{const z=d+DAY,P=t=>((Math.max(d,Math.min(z,t))-d)/DAY*100).toFixed(2);
-    return `<div><span>${dl(d)}</span><div class="tr">${sl.filter(x=>(x.end_at?ms(x.end_at):now)>d&&ms(x.at)<z).map(x=>`<i class="s" style="left:${P(ms(x.at))}%;width:${(P(x.end_at?ms(x.end_at):now)-P(ms(x.at))).toFixed(2)}%"></i>`).join('')}${L.filter(x=>bbIsFeed(x)&&ms(x.at)>=d&&ms(x.at)<z).map(x=>`<i class="f" style="left:${P(ms(x.at))}%"></i>`).join('')}</div></div>`}).join('')}</div>
-    <div class="bbpatx"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div><div class="bbstl"><span><i class="sl"></i>Sono</span><span><i class="fe"></i>Mamada</span></div></div>`;
   return h+'<div class="bbpad"></div>'}
 
 /* --- Mais --- */

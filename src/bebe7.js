@@ -58,17 +58,6 @@ function bbWidSync(){if(Date.now()-BBWS<30000)return;BBWS=Date.now();const p=BB(
   if(JSON.stringify(L)===JSON.stringify((p.extra&&p.extra.wseg)||[]))return;bbPSet({wseg:L})}
 
 /* --- Registos › Dia: faixa das 24 horas do dia escolhido --- */
-function bbDayStrip(d0){const now=Date.now(),W0=d0,W1=d0+DAY,P=t=>Math.max(0,Math.min(100,(t-W0)/DAY*100)).toFixed(2),L=BL().filter(x=>BBLOG.has(bbt(x)));
-  const endOf=x=>x.end_at?ms(x.end_at):x.extra.how==='bib'?ms(x.at)+6*MIN:Math.min(now,W1),inW=(a,z)=>z>W0&&a<W1;
-  const fe=L.filter(x=>bbIsFeed(x)&&inW(ms(x.at),endOf(x))),sl=L.filter(x=>bbt(x)==='sleep'&&inW(ms(x.at),x.end_at?ms(x.end_at):now)),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=W0&&ms(x.at)<W1);
-  const blk=(a,z,cls)=>`<i class="${cls}" style="left:${P(a)}%;width:${Math.max(1.2,P(z)-P(a)).toFixed(2)}%"></i>`,nowM=now>W0&&now<W1?`<b class="bbstn" style="left:${P(now)}%"></b>`:'';
-  return `<div class="bbstr bbstd"><div class="bbstt">
-  <div class="r1">${fe.map(x=>blk(Math.max(ms(x.at),W0),Math.min(endOf(x),W1),x.extra.how==='bib'?'bi':'fe')).join('')}${nowM}</div>
-  <div class="r2">${sl.map(x=>blk(Math.max(ms(x.at),W0),Math.min(x.end_at?ms(x.end_at):now,W1),'sl')).join('')}${nowM}</div>
-  <div class="r3">${di.map(x=>`<i style="left:${P(ms(x.at))}%;background:${x.extra.d==='seca'?'var(--con)':x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]}"></i>`).join('')}</div></div>
-  <div class="bbstm">${[0,6,12,18].map(hh=>`<span style="left:${(hh/24*100).toFixed(2)}%">${hh}h</span>`).join('')}</div>
-  <div class="bbstl"><span><i class="fe"></i>Mamadas</span><span><i class="sl"></i>Sono</span><span><i class="di"></i>Fraldas</span></div></div>`}
-
 /* --- Saúde: próxima, atalhos e calendário --- */
 function bbSaudeProx(){const nx=bbApptNext()[0],b=bbBirth();
   if(nx){const t=ms(nx.at),d=bbDocBy(nx.extra.doc),dd=Math.round((dayStart(t)-dayStart(Date.now()))/DAY),pl=[nx.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');

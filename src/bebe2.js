@@ -67,16 +67,6 @@ const bbPctTxt=p=>p==null?'':p<1?'abaixo do P1':p>99?'acima do P99':'P'+Math.rou
 const bbAt=(ind,sex,day,z)=>{const r=bbLMS(ind,sex,day);if(!r)return null;const [L,M,S]=r;return L?M*Math.pow(1+L*S*z,1/L):M*Math.exp(S*z)};
 const GROW={w:{ind:'wfa',n:'Peso',u:'kg',f:v=>(Math.round(v*1000)%10?v.toFixed(3):v.toFixed(v<10?2:1)).replace('.',',')},l:{ind:'lhfa',n:'Comprimento',u:'cm',f:v=>v.toFixed(1).replace('.',',')},hc:{ind:'hcfa',n:'Perímetro cefálico',u:'cm',f:v=>v.toFixed(1).replace('.',',')}};
 const bbGrows=()=>BL().filter(x=>bbt(x)==='grow');
-function bbChart(key){const p=BB(),sex=p&&p.extra&&p.extra.sex,b=bbBirth(),g=GROW[key],pts=bbGrows().filter(x=>x.extra[key]>0).map(x=>({d:Math.round((dayStart(ms(x.at))-b)/DAY),v:+x.extra[key]})).filter(x=>x.d>=0&&x.d<=728).sort((a,b)=>a.d-b.d);
-  if(!sex||b==null)return '';const maxD=Math.min(728,Math.max(91,...pts.map(x=>x.d+35),Math.round((Date.now()-b)/DAY)+28));
-  const Z=[[-1.881,'3'],[-1.036,'15'],[0,'50'],[1.036,'85'],[1.881,'97']],W=340,H=210,L=34,R=26,T=8,B=22;
-  let lo=1e9,hi=0;for(let d=0;d<=maxD;d+=7){lo=Math.min(lo,bbAt(g.ind,sex,d,-2.2));hi=Math.max(hi,bbAt(g.ind,sex,d,2.2))}for(const q of pts){lo=Math.min(lo,q.v);hi=Math.max(hi,q.v)}
-  const X=d=>L+(W-L-R)*d/maxD,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  const cv=Z.map(([z,l])=>{let s='';for(let d=0;d<=maxD;d+=7)s+=(s?'L':'M')+X(d).toFixed(1)+' '+Y(bbAt(g.ind,sex,d,z)).toFixed(1);const ye=Y(bbAt(g.ind,sex,maxD-maxD%7,z));return `<path d="${s}" class="${l==='50'?'m':''}"/><text x="${W-R+3}" y="${ye+3}">P${l}</text>`}).join('');
-  const step=(hi-lo)>8?2:(hi-lo)>3?1:.5;let gy='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)gy+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${String(+v.toFixed(1)).replace('.',',')}</text>`;
-  const mStep=maxD>400?3:maxD>180?2:1;let gx='';for(let m=0;m*30.4375<=maxD;m+=mStep)gx+=`<text x="${X(m*30.4375)}" y="${H-6}" text-anchor="middle">${m}m</text>`;
-  const line=pts.length>1?`<path class="pt" d="${pts.map((q,i)=>(i?'L':'M')+X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)).join('')}"/>`:'';
-  return `<svg class="bbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.n} nas curvas da OMS"><g class="gr">${gy}</g><g class="cv">${cv}</g><g class="ax">${gx}</g>${line}${pts.map(q=>`<circle cx="${X(q.d)}" cy="${Y(q.v)}" r="3.5"/>`).join('')}</svg>`}
 function bbGrowSheet(id){const x=id&&S.items.get(id),e=(x&&x.extra)||{},f=v=>v?String(v).replace('.',','):'';
   sheet(shHead(x?'Editar medição':'Nova medição')+`<label class="f" for="bbgd">Dia</label><input id="bbgd" type="date" value="${ymd(x?ms(x.at):Date.now())}">
   <div class="bbg3"><div><label class="f" for="bbgw">Peso (kg)</label><input id="bbgw" inputmode="decimal" value="${f(e.w)}" placeholder="3,45"></div><div><label class="f" for="bbgl">Compr. (cm)</label><input id="bbgl" inputmode="decimal" value="${f(e.l)}" placeholder="51"></div><div><label class="f" for="bbgh">P. cefálico (cm)</label><input id="bbgh" inputmode="decimal" value="${f(e.hc)}" placeholder="35"></div></div>
@@ -85,7 +75,7 @@ function bbGrowSheet(id){const x=id&&S.items.get(id),e=(x&&x.extra)||{},f=v=>v?S
 function bbGrowSave(id){const num=s=>{const v=parseFloat(String(s||'').replace(',','.'));return v>0?v:null},w=num($('#bbgw').value),l=num($('#bbgl').value),hc=num($('#bbgh').value),err=$('#bbgerr'),d=$('#bbgd').value;
   if(!d)return err.textContent='Escolhe o dia.';if(!w&&!l&&!hc)return err.textContent='Escreve pelo menos um valor.';
   if(w&&(w<0.4||w>30))return err.textContent='Peso em kg (ex.: 3,45).';if(l&&(l<30||l>120))return err.textContent='Comprimento em cm (ex.: 51).';if(hc&&(hc<20||hc>60))return err.textContent='Perímetro cefálico em cm (ex.: 35).';
-  const x=id&&S.items.get(id),n=x?snap(x):{id:rid(),kind:'baby',title:'Medição',alerts:[]};n.at=toIso(fromYmd(d,'12:00'));n.extra={...(x?x.extra:{}),t:'grow',w,l,hc};put(n,true);closeSheet();toast('Medição guardada')}
+  const x=id&&S.items.get(id),n=x?snap(x):{id:rid(),kind:'baby',title:'Medição',alerts:[]};n.at=toIso(fromYmd(d,'12:00'));n.extra={...(x?x.extra:{}),t:'grow',w,l,hc};S.bbGp=null;put(n,true);closeSheet();toast('Medição guardada')}
 
 /* --- diário e fotos (Storage privado: <casa>/<id>-<n>.jpg) --- */
 const BBMK=[['nasceu','estrela','Nascimento'],['sorriso','sorriso','Primeiro sorriso'],['riso','riso','Primeira gargalhada'],['cabeca','baby','Segura a cabeça'],['rebola','roda','Rebola'],['banho','banho','Primeiro banho'],['passeio','arvore','Primeiro passeio'],['dente','dente','Primeiro dente'],['senta','cadeira','Senta-se sem apoio'],['papa','papa','Primeira papa'],['gatinha','pata','Gatinha'],['pe','depe','Põe-se de pé'],['passos','passos','Primeiros passos'],['palavra','fala','Primeira palavra'],['noite','sono','Dorme a noite toda'],['viagem','aviao','Primeira viagem']];
@@ -133,17 +123,6 @@ function vBbSaude(){let h='';
   h+=bbSaudeProx()+bbSaudeTiles()+bbCalHTML();
   h+=`<p class="note" style="margin:14px 6px 0">Datas aproximadas, contadas a partir do nascimento, segundo o Programa Nacional de Vacinação e o Programa de Saúde Infantil da DGS; vacinas fora do PNV segundo a DGS, a Sociedade Portuguesa de Pediatria e a DECO. Vale sempre o que o centro de saúde marcar.</p>`;
   return h}
-function vBbCresc(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows();
-  const last=k=>gs.find(x=>x.extra[k]>0),prev=k=>gs.filter(x=>x.extra[k]>0)[1];
-  let h=`<div class="bbnxh" style="margin-top:0"><b>Últimas medições</b><button class="link" data-act="bbgrow">+ Medição</button></div>`;
-  if(!sex)h+=`<div class="bbal">${bbTl('cresc','sh')}<span class="t"><b>Menina ou menino?</b><small>As curvas da OMS são diferentes para cada um</small></span><button class="sbtn" data-act="bbsex" data-k="f">Menina</button><button class="sbtn" data-act="bbsex" data-k="m">Menino</button></div>`;
-  h+=`<div class="bbsum bbgr">${Object.entries(GROW).map(([k,g])=>{const x=last(k),pv=prev(k),d=x&&b!=null?Math.round((dayStart(ms(x.at))-b)/DAY):null,pc=x&&sex?bbPct(g.ind,sex,d,+x.extra[k]):null;
-    const df=x&&pv?(+x.extra[k]-pv.extra[k]):null,dd=x&&pv?Math.round((ms(x.at)-ms(pv.at))/DAY):0;
-    return `<button class="${S.bbG===k?'on':''}" data-act="bbgk" data-k="${k}"><small>${g.n}</small><b>${x?g.f(+x.extra[k])+' '+g.u:'—'}</b><span>${x?esc([bbPctTxt(pc),df!=null&&dd?(df>=0?'+':'−')+(k==='w'?Math.round(Math.abs(df)*1000)+' g':g.f(Math.abs(df))+' cm')+' em '+dd+' d':''].filter(Boolean).join(' · ')||bbDay(ms(x.at))):'sem medições'}</span></button>`}).join('')}</div>`;
-  if(sex&&gs.length)h+=`<div class="card bbchw">${bbChart(S.bbG||'w')}<p class="note" style="margin:4px 0 0">Curvas da OMS (as do boletim de saúde). Quem avalia o crescimento é o médico ou a enfermeira.</p></div>`;
-  if(gs.length)h+=`<div class="list">${gs.map(x=>`<div class="it"><span class="tm">${bbDay(ms(x.at))}</span><button class="bd" data-act="bbgrow" data-id="${esc(x.id)}"><b>${esc(Object.entries(GROW).filter(([k])=>x.extra[k]>0).map(([k,g])=>g.f(+x.extra[k])+' '+g.u).join(' · '))}</b></button></div>`).join('')}</div>`;
-  if(!gs.length)h+=`<p class="note" style="margin:10px 6px 0">Junta o peso, o comprimento ou o perímetro cefálico do boletim ou da consulta. As medições das consultas registadas também aparecem aqui.</p>`;
-  return h}
 function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
   const mNow=b?Math.max(0,(()=>{let n=0;while(n<36&&bbAddMo(b,n+1)<=now)n++;return n})()):0;
   const ms_=[];for(let n=0;n<=Math.max(mNow,0);n++)ms_.push(n);
@@ -170,7 +149,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
       closeSheet();toast('Parabéns! Datas recalculadas a partir de '+bbDay(t));return}
     case 'bbtab':S.bbTab=d.k;lset('bbtab',d.k);if(d.k==='dia'||d.k==='semana')lset('bbreg',d.k);if(b.closest('.sheet'))closeSheet(true);window.scrollTo(0,0);return render();
     case 'bbsex':{const p=snap(BB());p.extra={...p.extra,sex:d.k};put(p,true);return render()}
-    case 'bbgk':S.bbG=d.k;return render();
+    case 'bbgk':S.bbG=d.k;S.bbGp=null;return render();
     case 'bbgrow':return bbGrowSheet(d.id);
     case 'bbgsave':return bbGrowSave(d.id);
     case 'bballc':S.bbAllC=!S.bbAllC;return render();

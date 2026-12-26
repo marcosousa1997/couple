@@ -33,6 +33,7 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 
 ## Atualizações
 - **Atualização 2** (Siri, resumo da manhã, listas modelo, Continente): corre `supabase/002_novidades.sql` no SQL Editor e volta a colar `supabase/functions/couple/index.ts` na função `couple` (Code → Deploy).
+- **Atualização 5.18.0** (números do dia num só cartão, com o leite do copo contado nos ml de biberão e comparação com a véspera; semana com médias, minutos por lado, biberão e fraldas; crescimento com gráfico ampliado, peso à nascença e tabela de medições): só a app; não há SQL.
 - **Atualização 5.0** (separador Bebé: mamadas, fraldas, sono, febre, medicamentos e stock): corre `supabase/007_bebe.sql` no SQL Editor. A função do servidor não muda. Ativa em Ajustes → Bebé.
 - **Atualização 5.1** (Saúde, Diário e Papéis do bebé): corre `supabase/008_bebe_fotos.sql` (cria o espaço privado para as fotos).
 - **Atualização 5.2** (bebé antes do nascimento, datas revistas): só a app; não há SQL.

@@ -471,6 +471,43 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .chips .chip .ic{width:15px;height:15px;vertical-align:-3px;margin-right:5px}
 .bbv .toast{bottom:calc(env(safe-area-inset-bottom) + 168px)}
 /* bebé 6.4: registos em cartões, com anel dos minutos por lado e o leite do copo à vista */
+/* números do dia e da semana */
+.bbgq{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+.bbgqh{display:flex;align-items:center;gap:14px}.bbgqh .bbca-r,.bbgqh .bbca-r svg{width:70px;height:70px}.bbgqh .bbca-r b{font-size:20px}.bbgqh .bbca-r small{font-size:11px}
+.bbgqh .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.bbgqh .tx>b{font-size:21px;font-weight:700;line-height:1.2}.bbgqh .tx>b small{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}.bbgqh .bbca-s{font-size:14px}
+.bbgqh .ml{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--mute)}.bbgqh .ml .ic{color:var(--bb);margin-left:-2px}.bbgqh .ml b{color:var(--ink);font-weight:600}
+.bbgql{position:relative;margin-top:14px;display:grid;gap:5px}.bbgql .l{position:relative;height:18px;border-radius:6px;background:var(--plane);overflow:hidden}.bbgql .l.s{height:12px}.bbgql .l i{position:absolute;top:0;bottom:0;border-radius:4px}
+.bbgql .fe,.bbgwp .fe{background:var(--bb)}.bbgql .bi,.bbgwp .bi{background:var(--bb);opacity:.5}.bbgql .sl,.bbgwp .sl{background:var(--bbSl)}
+.bbgql .d{position:relative;height:12px}.bbgql .d i{position:absolute;top:1px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}.bbgql .d .xixi{background:var(--xiDot)}.bbgql .d .coco{background:var(--co)}.bbgql .d .seca{background:var(--con)}
+.bbgql .n{position:absolute;top:-3px;bottom:0;width:2px;margin-left:-1px;background:var(--acc);border-radius:1px}
+.bbgqx{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}.bbgqx.p{margin-left:46px}
+.bbgqg{margin:8px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
+.bbgqf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.bbgqf>div{display:grid;grid-template-columns:auto 1fr;column-gap:5px;align-items:baseline;min-width:0}.bbgqf>div+div{border-left:1px solid var(--line);padding-left:12px}
+.bbgqf b{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.bbgqf span{font-size:14px}.bbgqf small{grid-column:1/-1;font-size:12.5px;color:var(--mute);margin-top:1px}.bbgqf>div:nth-child(1) .ic{color:var(--xi)}.bbgqf>div:nth-child(2) .ic{color:var(--co)}.bbgqf>div:nth-child(3) .ic{color:var(--mute)}
+.bbgqs{display:flex;align-items:center;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}.bbgqs .ic{color:var(--bbSl)}.bbgqs b{font-size:16px}.bbgqs small{margin-left:auto;font-size:12.5px;color:var(--mute)}
+.bbgqy{margin:12px 0 0;background:var(--plane);border-radius:12px;padding:9px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between;font-variant-numeric:tabular-nums}.bbgqy b{font-weight:600}.bbgqy span{color:var(--mute)}
+.bbgw{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}.bbgwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.bbgwh b{font-size:16px}.bbgwh small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.bbgw .note{margin:10px 0 0;font-size:13px;line-height:1.4}
+.bbgwa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.bbgwa>div{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}.bbgwa>div+div{border-left:1px solid var(--line)}.bbgwa b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.bbgwa span{font-size:12px;color:var(--mute);white-space:nowrap}.bbgwa .ic{color:var(--bb)}.bbgwa>div:nth-last-child(2) .ic{color:var(--xi)}.bbgwa>div:last-child .ic{color:var(--co)}
+.bbgwc{position:relative}.bbgwc .g{position:absolute;inset:0;display:grid;border-bottom:1px solid var(--con)}.bbgwc button{border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0}
+.bbgwc span{position:relative;z-index:2;background:var(--card);border-radius:4px;padding:0 3px;font-size:12px;font-weight:600;line-height:14px;font-variant-numeric:tabular-nums}.bbgwc button i{display:block;width:22px}.bbgwc button span+i{border-radius:4px 4px 0 0}
+.bbgwc .fe{background:var(--bb)}.bbgwc .bi{background:var(--bb)}.bbgwc .sE,.bbgwl .sE{background:var(--bb)}.bbgwc .sD,.bbgwl .sD{background:var(--sdD)}.bbgwc .xi{background:var(--xiDot)}.bbgwc .co{background:var(--co)}.bbgwc .sl{background:var(--bbSl)}.bbgwc .td i{opacity:.45}.bbgwc .td span{color:var(--mute)}
+.bbgwc .ref{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed var(--mute);z-index:1;pointer-events:none}
+.bbgwx{display:grid;margin-top:4px}.bbgwx button{border:0;background:none;padding:2px 0 4px;font:inherit;cursor:pointer;color:var(--mute);display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}.bbgwx b{font-size:12px;font-weight:500}.bbgwx small{font-size:11px}.bbgwx button:last-child b{color:var(--ink);font-weight:700}
+.bbgwl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}.bbgwl span{display:flex;align-items:center;gap:6px}.bbgwl i{width:11px;height:11px;border-radius:3px;flex:none}.bbgwl .fe{background:var(--bb)}.bbgwl .bi{background:var(--bb);opacity:.5}.bbgwl .sl{background:var(--bbSl)}
+.bbgwr{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin-bottom:2px}.bbgwr .ic{color:var(--xi)}.bbgwr.co{margin-top:14px}.bbgwr.co .ic{color:var(--co)}.bbgwr em{margin-left:auto;font-style:normal;font-weight:400;font-size:12.5px;color:var(--mute)}
+.bbgwp{display:grid;gap:5px}.bbgwp button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;text-align:left}.bbgwp span{font-size:12px;color:var(--mute)}.bbgwp .t{position:relative;height:18px;border-radius:6px;background:var(--plane);overflow:hidden}.bbgwp .t i{position:absolute;top:0;bottom:0;border-radius:4px}
+/* crescimento */
+.bbgzt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bbgzt button{border:0;cursor:pointer;font:inherit;text-align:left;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:var(--ink);min-width:0}.bbgzt button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--bb)}
+.bbgzt small{font-size:13px;color:var(--mute)}.bbgzt b{font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.bbgzt b i{font-style:normal;font-size:13px;font-weight:500;color:var(--mute);margin-left:3px}.bbgzt span{font-size:12.5px;font-weight:600;background:var(--bbB);color:var(--bb);border-radius:8px;padding:2px 7px;white-space:nowrap}
+.bbgz{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px;margin-top:12px}.bbgzh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bbgzh b{font-size:16px}.bbgzh small{font-size:13px;color:var(--mute)}.bbgzd{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.4;font-variant-numeric:tabular-nums}.bbgz .note{margin:10px 0 0;font-size:13px;line-height:1.4}
+.bbgzb{background:var(--plane);border-radius:14px;padding:12px;margin-top:12px}.bbgzb .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.bbgzb .t span{display:flex;align-items:center;gap:4px;font-weight:600}.bbgzb .t .ic{color:var(--good)}
+.bbgzb .br{height:8px;border-radius:4px;background:var(--con);margin:10px 0 6px;overflow:hidden}.bbgzb .br i{display:block;height:100%;border-radius:4px;background:var(--bb)}.bbgzb .e{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}.bbgzb .e b{color:var(--ink);font-weight:600}.bbgzb p{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}
+.bbgzc{width:100%;height:auto;display:block;margin-top:12px;font-size:11px;overflow:visible}.bbgzc text{fill:var(--mute);font-variant-numeric:tabular-nums}.bbgzc .gr line{stroke:var(--line);stroke-width:1}.bbgzc .b1{fill:var(--bb);opacity:.09}.bbgzc .b2{fill:var(--bb);opacity:.12}.bbgzc .m{fill:none;stroke:var(--bb);stroke-width:1.5;opacity:.6}.bbgzc text.m{fill:var(--ink);font-weight:600;opacity:1;stroke:none}
+.bbgzc line.hj{stroke:var(--acc);stroke-width:1.5}.bbgzc text.hj{fill:var(--acct);font-weight:600}.bbgzc .pt{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.bbgzc circle{fill:var(--ink);stroke:var(--card);stroke-width:2}.bbgzc rect.h{fill:transparent;cursor:pointer}
+.bbgzc .tip rect{fill:var(--card);stroke:var(--con);stroke-width:1}.bbgzc .tip .a{fill:var(--ink);font-weight:700;font-size:13px}.bbgzr{margin-top:8px}.bbgzr button{min-height:38px;font-size:13.5px}
+.bbgzl{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:4px 14px}.bbgzl>*{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:8px;align-items:center;width:100%;text-align:left}.bbgzl .h{padding:10px 0 6px;font-size:12.5px;color:var(--mute)}.bbgzl button{border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer;min-height:58px;padding:8px 0}
+.bbgzl button span{display:flex;flex-direction:column;min-width:0}.bbgzl button b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.bbgzl button small{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}.bbgzl .no{color:var(--mute)}
+@media(max-width:350px){.bbgqh{gap:10px}.bbgqh .tx>b{font-size:19px}.bbgqf>div+div{padding-left:8px}.bbgqf>div{column-gap:3px}.bbgqf b{font-size:17px;gap:3px}.bbgqf b .ic{width:15px;height:15px}.bbgqf span{font-size:12px}.bbgzt button{padding:10px 8px}.bbgzt small{font-size:12px}.bbgzr button{font-size:12.5px;padding:0 3px}.bbgzt b{font-size:17px}.bbgwc button i{width:18px}}
 .bbsxc{background:var(--plane);border-radius:20px;padding:14px;margin-top:12px}
 .bbsxt{display:flex;align-items:center;gap:14px}.bbsxt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bbsxt .tx b{font-size:14px;font-weight:600;color:var(--mute);overflow-wrap:anywhere}.bbsxt .tx span{font-size:18px;font-weight:700;line-height:1.25}.bbsxt .tx span.low{color:var(--bad)}.bbsxt .tx small{font-size:14px;color:var(--mute);line-height:1.35}
@@ -1147,7 +1184,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.17.0';
+const VERSION='5.18.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2979,16 +3016,6 @@ const bbPctTxt=p=>p==null?'':p<1?'abaixo do P1':p>99?'acima do P99':'P'+Math.rou
 const bbAt=(ind,sex,day,z)=>{const r=bbLMS(ind,sex,day);if(!r)return null;const [L,M,S]=r;return L?M*Math.pow(1+L*S*z,1/L):M*Math.exp(S*z)};
 const GROW={w:{ind:'wfa',n:'Peso',u:'kg',f:v=>(Math.round(v*1000)%10?v.toFixed(3):v.toFixed(v<10?2:1)).replace('.',',')},l:{ind:'lhfa',n:'Comprimento',u:'cm',f:v=>v.toFixed(1).replace('.',',')},hc:{ind:'hcfa',n:'Perímetro cefálico',u:'cm',f:v=>v.toFixed(1).replace('.',',')}};
 const bbGrows=()=>BL().filter(x=>bbt(x)==='grow');
-function bbChart(key){const p=BB(),sex=p&&p.extra&&p.extra.sex,b=bbBirth(),g=GROW[key],pts=bbGrows().filter(x=>x.extra[key]>0).map(x=>({d:Math.round((dayStart(ms(x.at))-b)/DAY),v:+x.extra[key]})).filter(x=>x.d>=0&&x.d<=728).sort((a,b)=>a.d-b.d);
-  if(!sex||b==null)return '';const maxD=Math.min(728,Math.max(91,...pts.map(x=>x.d+35),Math.round((Date.now()-b)/DAY)+28));
-  const Z=[[-1.881,'3'],[-1.036,'15'],[0,'50'],[1.036,'85'],[1.881,'97']],W=340,H=210,L=34,R=26,T=8,B=22;
-  let lo=1e9,hi=0;for(let d=0;d<=maxD;d+=7){lo=Math.min(lo,bbAt(g.ind,sex,d,-2.2));hi=Math.max(hi,bbAt(g.ind,sex,d,2.2))}for(const q of pts){lo=Math.min(lo,q.v);hi=Math.max(hi,q.v)}
-  const X=d=>L+(W-L-R)*d/maxD,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  const cv=Z.map(([z,l])=>{let s='';for(let d=0;d<=maxD;d+=7)s+=(s?'L':'M')+X(d).toFixed(1)+' '+Y(bbAt(g.ind,sex,d,z)).toFixed(1);const ye=Y(bbAt(g.ind,sex,maxD-maxD%7,z));return `<path d="${s}" class="${l==='50'?'m':''}"/><text x="${W-R+3}" y="${ye+3}">P${l}</text>`}).join('');
-  const step=(hi-lo)>8?2:(hi-lo)>3?1:.5;let gy='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)gy+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${String(+v.toFixed(1)).replace('.',',')}</text>`;
-  const mStep=maxD>400?3:maxD>180?2:1;let gx='';for(let m=0;m*30.4375<=maxD;m+=mStep)gx+=`<text x="${X(m*30.4375)}" y="${H-6}" text-anchor="middle">${m}m</text>`;
-  const line=pts.length>1?`<path class="pt" d="${pts.map((q,i)=>(i?'L':'M')+X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)).join('')}"/>`:'';
-  return `<svg class="bbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.n} nas curvas da OMS"><g class="gr">${gy}</g><g class="cv">${cv}</g><g class="ax">${gx}</g>${line}${pts.map(q=>`<circle cx="${X(q.d)}" cy="${Y(q.v)}" r="3.5"/>`).join('')}</svg>`}
 function bbGrowSheet(id){const x=id&&S.items.get(id),e=(x&&x.extra)||{},f=v=>v?String(v).replace('.',','):'';
   sheet(shHead(x?'Editar medição':'Nova medição')+`<label class="f" for="bbgd">Dia</label><input id="bbgd" type="date" value="${ymd(x?ms(x.at):Date.now())}">
   <div class="bbg3"><div><label class="f" for="bbgw">Peso (kg)</label><input id="bbgw" inputmode="decimal" value="${f(e.w)}" placeholder="3,45"></div><div><label class="f" for="bbgl">Compr. (cm)</label><input id="bbgl" inputmode="decimal" value="${f(e.l)}" placeholder="51"></div><div><label class="f" for="bbgh">P. cefálico (cm)</label><input id="bbgh" inputmode="decimal" value="${f(e.hc)}" placeholder="35"></div></div>
@@ -2997,7 +3024,7 @@ function bbGrowSheet(id){const x=id&&S.items.get(id),e=(x&&x.extra)||{},f=v=>v?S
 function bbGrowSave(id){const num=s=>{const v=parseFloat(String(s||'').replace(',','.'));return v>0?v:null},w=num($('#bbgw').value),l=num($('#bbgl').value),hc=num($('#bbgh').value),err=$('#bbgerr'),d=$('#bbgd').value;
   if(!d)return err.textContent='Escolhe o dia.';if(!w&&!l&&!hc)return err.textContent='Escreve pelo menos um valor.';
   if(w&&(w<0.4||w>30))return err.textContent='Peso em kg (ex.: 3,45).';if(l&&(l<30||l>120))return err.textContent='Comprimento em cm (ex.: 51).';if(hc&&(hc<20||hc>60))return err.textContent='Perímetro cefálico em cm (ex.: 35).';
-  const x=id&&S.items.get(id),n=x?snap(x):{id:rid(),kind:'baby',title:'Medição',alerts:[]};n.at=toIso(fromYmd(d,'12:00'));n.extra={...(x?x.extra:{}),t:'grow',w,l,hc};put(n,true);closeSheet();toast('Medição guardada')}
+  const x=id&&S.items.get(id),n=x?snap(x):{id:rid(),kind:'baby',title:'Medição',alerts:[]};n.at=toIso(fromYmd(d,'12:00'));n.extra={...(x?x.extra:{}),t:'grow',w,l,hc};S.bbGp=null;put(n,true);closeSheet();toast('Medição guardada')}
 
 /* --- diário e fotos (Storage privado: <casa>/<id>-<n>.jpg) --- */
 const BBMK=[['nasceu','estrela','Nascimento'],['sorriso','sorriso','Primeiro sorriso'],['riso','riso','Primeira gargalhada'],['cabeca','baby','Segura a cabeça'],['rebola','roda','Rebola'],['banho','banho','Primeiro banho'],['passeio','arvore','Primeiro passeio'],['dente','dente','Primeiro dente'],['senta','cadeira','Senta-se sem apoio'],['papa','papa','Primeira papa'],['gatinha','pata','Gatinha'],['pe','depe','Põe-se de pé'],['passos','passos','Primeiros passos'],['palavra','fala','Primeira palavra'],['noite','sono','Dorme a noite toda'],['viagem','aviao','Primeira viagem']];
@@ -3045,17 +3072,6 @@ function vBbSaude(){let h='';
   h+=bbSaudeProx()+bbSaudeTiles()+bbCalHTML();
   h+=`<p class="note" style="margin:14px 6px 0">Datas aproximadas, contadas a partir do nascimento, segundo o Programa Nacional de Vacinação e o Programa de Saúde Infantil da DGS; vacinas fora do PNV segundo a DGS, a Sociedade Portuguesa de Pediatria e a DECO. Vale sempre o que o centro de saúde marcar.</p>`;
   return h}
-function vBbCresc(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows();
-  const last=k=>gs.find(x=>x.extra[k]>0),prev=k=>gs.filter(x=>x.extra[k]>0)[1];
-  let h=`<div class="bbnxh" style="margin-top:0"><b>Últimas medições</b><button class="link" data-act="bbgrow">+ Medição</button></div>`;
-  if(!sex)h+=`<div class="bbal">${bbTl('cresc','sh')}<span class="t"><b>Menina ou menino?</b><small>As curvas da OMS são diferentes para cada um</small></span><button class="sbtn" data-act="bbsex" data-k="f">Menina</button><button class="sbtn" data-act="bbsex" data-k="m">Menino</button></div>`;
-  h+=`<div class="bbsum bbgr">${Object.entries(GROW).map(([k,g])=>{const x=last(k),pv=prev(k),d=x&&b!=null?Math.round((dayStart(ms(x.at))-b)/DAY):null,pc=x&&sex?bbPct(g.ind,sex,d,+x.extra[k]):null;
-    const df=x&&pv?(+x.extra[k]-pv.extra[k]):null,dd=x&&pv?Math.round((ms(x.at)-ms(pv.at))/DAY):0;
-    return `<button class="${S.bbG===k?'on':''}" data-act="bbgk" data-k="${k}"><small>${g.n}</small><b>${x?g.f(+x.extra[k])+' '+g.u:'—'}</b><span>${x?esc([bbPctTxt(pc),df!=null&&dd?(df>=0?'+':'−')+(k==='w'?Math.round(Math.abs(df)*1000)+' g':g.f(Math.abs(df))+' cm')+' em '+dd+' d':''].filter(Boolean).join(' · ')||bbDay(ms(x.at))):'sem medições'}</span></button>`}).join('')}</div>`;
-  if(sex&&gs.length)h+=`<div class="card bbchw">${bbChart(S.bbG||'w')}<p class="note" style="margin:4px 0 0">Curvas da OMS (as do boletim de saúde). Quem avalia o crescimento é o médico ou a enfermeira.</p></div>`;
-  if(gs.length)h+=`<div class="list">${gs.map(x=>`<div class="it"><span class="tm">${bbDay(ms(x.at))}</span><button class="bd" data-act="bbgrow" data-id="${esc(x.id)}"><b>${esc(Object.entries(GROW).filter(([k])=>x.extra[k]>0).map(([k,g])=>g.f(+x.extra[k])+' '+g.u).join(' · '))}</b></button></div>`).join('')}</div>`;
-  if(!gs.length)h+=`<p class="note" style="margin:10px 6px 0">Junta o peso, o comprimento ou o perímetro cefálico do boletim ou da consulta. As medições das consultas registadas também aparecem aqui.</p>`;
-  return h}
 function vBbDiario(){const b=bbBirth(),D=bbDiary(),now=Date.now();
   const mNow=b?Math.max(0,(()=>{let n=0;while(n<36&&bbAddMo(b,n+1)<=now)n++;return n})()):0;
   const ms_=[];for(let n=0;n<=Math.max(mNow,0);n++)ms_.push(n);
@@ -3082,7 +3098,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
       closeSheet();toast('Parabéns! Datas recalculadas a partir de '+bbDay(t));return}
     case 'bbtab':S.bbTab=d.k;lset('bbtab',d.k);if(d.k==='dia'||d.k==='semana')lset('bbreg',d.k);if(b.closest('.sheet'))closeSheet(true);window.scrollTo(0,0);return render();
     case 'bbsex':{const p=snap(BB());p.extra={...p.extra,sex:d.k};put(p,true);return render()}
-    case 'bbgk':S.bbG=d.k;return render();
+    case 'bbgk':S.bbG=d.k;S.bbGp=null;return render();
     case 'bbgrow':return bbGrowSheet(d.id);
     case 'bbgsave':return bbGrowSave(d.id);
     case 'bballc':S.bbAllC=!S.bbAllC;return render();
@@ -3538,30 +3554,11 @@ function vBbDia(){const off=S.bbDay||0,d0=dayStart(Date.now())-off*DAY,d1=d0+DAY
   const Y=t=>(Math.max(0,bbMinOf(Math.max(t,d0),d0))/60*PX).toFixed(1),H=(a,z,mn)=>Math.max(mn||14,bbMinOf(Math.min(z,d1),Math.max(a,d0))/60*PX).toFixed(1);
   const canPrev=b==null||d0>b;
   let h=`<div class="bbdn"><button class="bbib" data-act="bbday" data-v="1"${canPrev?'':' disabled'} aria-label="Dia anterior">‹</button><b>${off===0?'Hoje':off===1?'Ontem':cap(DS[new Date(d0).getDay()])} · ${esc(bbDay(d0))}</b><button class="bbib" data-act="bbday" data-v="-1"${off?'':' disabled'} aria-label="Dia seguinte">›</button></div>
-  <div class="bbtot"><div><small>Mamadas</small><b class="c-fe">${feD.length}</b><span>${feD.filter(x=>x.extra.how==='mama').length} ao peito${ml?' · '+ml+' ml biberão':''}</span></div><div><small>Sono</small><b class="c-sl">${bbDur(slT)}</b><span>${sl.length} ${sl.length===1?'sono':'sonos'}${slL?' · maior '+bbDur(slL):''}</span></div>
-  <div><small>${bbG('xixi',13)}Xixi</small><b class="c-di">${diD.filter(bbWet).length}</b><span>${diD.length} ${diD.length===1?'fralda':'fraldas'}</span></div><div><small>${bbG('coco',13)}Cocó</small><b class="c-co">${diD.filter(bbPoo).length}</b><span>${(()=>{const c=diD.find(bbPoo);return c?'último às '+hm(ms(c.at)):(off?'nenhum':'ainda nenhum')})()}</span></div></div>
+  ${bbQDay(d0,off)}
   <div class="seg bbseg bbdv"><button data-act="bbdv" data-k="lista" aria-pressed="${S.bbDv!=='graf'}">Lista</button><button data-act="bbdv" data-k="graf" aria-pressed="${S.bbDv==='graf'}">Gráfico</button></div>`;
-  if(S.bbDv!=='graf'){h+=bbDayStrip(d0)+(L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`);return h+'<div class="bbpad"></div>'}
+  if(S.bbDv!=='graf'){h+=(L.filter(inDay).length?bbDayList(L.filter(inDay)):`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`);return h+'<div class="bbpad"></div>'}
   h+=bbDayChart(L,d0,off);
   if(!L.length)h+=`<p class="note" style="margin:10px 6px 0">Sem registos neste dia.</p>`;
-  return h+'<div class="bbpad"></div>'}
-
-/* --- Semana --- */
-function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=b!=null?Math.max(1,Math.min(7,Math.round((t0-b)/DAY)+1)):7,days=[];
-  for(let i=n-1;i>=0;i--)days.push(t0-i*DAY);
-  const L=BL().filter(x=>BBLOG.has(bbt(x))),sl=L.filter(x=>bbt(x)==='sleep');
-  const per=d=>{const z=d+DAY,inD=x=>ms(x.at)>=d&&ms(x.at)<z;return {fe:L.filter(x=>bbIsFeed(x)&&inD(x)).length,di:L.filter(x=>bbt(x)==='diaper'&&inD(x)).length,
-    sl:sl.reduce((s,x)=>s+Math.max(0,Math.min(x.end_at?ms(x.end_at):now,z,now)-Math.max(ms(x.at),d)),0)/3600000}};
-  const V=days.map(per),full=V.slice(0,-1),f1=v=>String(Math.round(v*10)/10).replace('.',','),avg=k=>full.length?full.reduce((s,v)=>s+v[k],0)/full.length:null;
-  const dl=d=>d===t0?'Hoje':DS[new Date(d).getDay()].slice(0,3)+' '+new Date(d).getDate();
-  const chart=(title,k,fmt,cls,unit)=>{const mx=Math.max(1,...V.map(v=>v[k])),a=avg(k);return `<div class="bbwk"><div class="bbwkh"><b>${title}</b><small>${a!=null?'média '+fmt(a)+unit:''}</small></div>
-    <div class="bbwkb" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${V.map((v,i)=>`<div><span>${fmt(v[k])}</span><i class="${i===n-1?'td':cls}" style="height:${Math.round(6+66*v[k]/mx)}px"></i></div>`).join('')}</div>
-    <div class="bbwkd" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${days.map(d=>`<span>${dl(d)}</span>`).join('')}</div></div>`};
-  let h=`<p class="note" style="margin:0 6px 10px">${n<7?'Desde que nasceu':'Últimos 7 dias'} · hoje até às ${hm(now)}${full.length?'':'. As médias aparecem a partir de amanhã.'}</p>`;
-  h+=chart('Mamadas por dia','fe',v=>String(Math.round(v)),'fe','')+chart('Sono por dia','sl',f1,'sl',' h')+chart('Fraldas por dia','di',v=>String(Math.round(v)),'di','');
-  h+=`<div class="bbwk"><div class="bbwkh"><b>Padrão do sono</b></div><div class="bbpat">${days.map(d=>{const z=d+DAY,P=t=>((Math.max(d,Math.min(z,t))-d)/DAY*100).toFixed(2);
-    return `<div><span>${dl(d)}</span><div class="tr">${sl.filter(x=>(x.end_at?ms(x.end_at):now)>d&&ms(x.at)<z).map(x=>`<i class="s" style="left:${P(ms(x.at))}%;width:${(P(x.end_at?ms(x.end_at):now)-P(ms(x.at))).toFixed(2)}%"></i>`).join('')}${L.filter(x=>bbIsFeed(x)&&ms(x.at)>=d&&ms(x.at)<z).map(x=>`<i class="f" style="left:${P(ms(x.at))}%"></i>`).join('')}</div></div>`}).join('')}</div>
-    <div class="bbpatx"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div><div class="bbstl"><span><i class="sl"></i>Sono</span><span><i class="fe"></i>Mamada</span></div></div>`;
   return h+'<div class="bbpad"></div>'}
 
 /* --- Mais --- */
@@ -4231,17 +4228,6 @@ function bbWidSync(){if(Date.now()-BBWS<30000)return;BBWS=Date.now();const p=BB(
   if(JSON.stringify(L)===JSON.stringify((p.extra&&p.extra.wseg)||[]))return;bbPSet({wseg:L})}
 
 /* --- Registos › Dia: faixa das 24 horas do dia escolhido --- */
-function bbDayStrip(d0){const now=Date.now(),W0=d0,W1=d0+DAY,P=t=>Math.max(0,Math.min(100,(t-W0)/DAY*100)).toFixed(2),L=BL().filter(x=>BBLOG.has(bbt(x)));
-  const endOf=x=>x.end_at?ms(x.end_at):x.extra.how==='bib'?ms(x.at)+6*MIN:Math.min(now,W1),inW=(a,z)=>z>W0&&a<W1;
-  const fe=L.filter(x=>bbIsFeed(x)&&inW(ms(x.at),endOf(x))),sl=L.filter(x=>bbt(x)==='sleep'&&inW(ms(x.at),x.end_at?ms(x.end_at):now)),di=L.filter(x=>bbt(x)==='diaper'&&ms(x.at)>=W0&&ms(x.at)<W1);
-  const blk=(a,z,cls)=>`<i class="${cls}" style="left:${P(a)}%;width:${Math.max(1.2,P(z)-P(a)).toFixed(2)}%"></i>`,nowM=now>W0&&now<W1?`<b class="bbstn" style="left:${P(now)}%"></b>`:'';
-  return `<div class="bbstr bbstd"><div class="bbstt">
-  <div class="r1">${fe.map(x=>blk(Math.max(ms(x.at),W0),Math.min(endOf(x),W1),x.extra.how==='bib'?'bi':'fe')).join('')}${nowM}</div>
-  <div class="r2">${sl.map(x=>blk(Math.max(ms(x.at),W0),Math.min(x.end_at?ms(x.end_at):now,W1),'sl')).join('')}${nowM}</div>
-  <div class="r3">${di.map(x=>`<i style="left:${P(ms(x.at))}%;background:${x.extra.d==='seca'?'var(--con)':x.extra.d==='xixi'?'var(--tRe)':(BBCOR.find(c=>c[0]===x.extra.cor)||[0,0,'#8b5a2b'])[2]}"></i>`).join('')}</div></div>
-  <div class="bbstm">${[0,6,12,18].map(hh=>`<span style="left:${(hh/24*100).toFixed(2)}%">${hh}h</span>`).join('')}</div>
-  <div class="bbstl"><span><i class="fe"></i>Mamadas</span><span><i class="sl"></i>Sono</span><span><i class="di"></i>Fraldas</span></div></div>`}
-
 /* --- Saúde: próxima, atalhos e calendário --- */
 function bbSaudeProx(){const nx=bbApptNext()[0],b=bbBirth();
   if(nx){const t=ms(nx.at),d=bbDocBy(nx.extra.doc),dd=Math.round((dayStart(t)-dayStart(Date.now()))/DAY),pl=[nx.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');
@@ -4336,6 +4322,109 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbidshow':S.bbIdsShow=!S.bbIdsShow;return render();
     case 'bbpapx':S['bbPap'+d.k]=!S['bbPap'+d.k];return render();
   }});
+
+/* ---------- Registos: números do dia e da semana · Saúde: crescimento ----------
+   Referências confirmadas em fontes portuguesas (dez 2026):
+   mamadas 8 a 12 em 24 h (ULS Matosinhos, ULS Santa Maria, CH Entre Douro e Vouga); fraldas molhadas 6 ou mais a partir do 5.º dia (Hospital Fernando Fonseca, CUF);
+   perda de peso até 10% e peso à nascença recuperado até aos 15 dias (SNS 24, Boletim de Saúde Infantil da DGS). */
+const bbQn=v=>String(Math.round(v*10)/10).replace('.',',');
+// números entre dois instantes; o leite do copo conta nos ml de biberão, mas não como mamada à parte
+function bbQStats(a,z){const now=Date.now(),L=BL().filter(x=>BBLOG.has(bbt(x))),inD=x=>ms(x.at)>=a&&ms(x.at)<z,fe=L.filter(x=>bbIsFeed(x)&&inD(x)),mm=fe.filter(x=>x.extra.how==='mama'),di=L.filter(x=>bbt(x)==='diaper'&&inD(x)),sl=L.filter(x=>bbt(x)==='sleep'&&(x.end_at?ms(x.end_at):now)>a&&ms(x.at)<z);
+  let E=0,D=0,tot=0;for(const x of mm){const m=bbFeedMins(x);E+=m.E;D+=m.D;tot+=m.tot}
+  const sd=x=>Math.max(0,Math.min(x.end_at?ms(x.end_at):now,z,now)-Math.max(ms(x.at),a));
+  return {fe,mm,di,sl,E,D,tot,nfe:fe.length,bib:fe.length-mm.length,ml:L.filter(x=>bbt(x)==='feed'&&x.extra.how==='bib'&&inD(x)).reduce((s,x)=>s+(+x.extra.ml||0),0),xi:di.filter(bbWet),co:di.filter(bbPoo),slT:sl.reduce((s,x)=>s+sd(x),0),slM:sl.reduce((m,x)=>Math.max(m,sd(x)),0),any:L.some(inD)}}
+const bbQPl=(n,s,p)=>n+' '+(n===1?s:p);
+/* --- Dia --- */
+function bbQDay(d0,off){const now=Date.now(),d1=d0+DAY,q=bbQStats(d0,d1),ago=x=>x?(off?'último às '+hm(ms(x.at)):'há '+bbDur(now-ms(x.at))):off?'nenhum':'ainda nenhum';
+  const run=q.mm.some(x=>!x.end_at),C=[['E',q.E],['D',q.D]].filter(c=>c[1]>0);
+  const ring=q.tot?bbRing(C,q.tot,run):`<span class="bbca-c k-feed">${bbG(q.nfe?'bib':'mama',24)}</span>`;
+  // pausas entre mamadas: do início de uma ao início da seguinte
+  const fs=[...q.fe].sort((p,r)=>ms(p.at)-ms(r.at)),pv=fs.length&&BL().find(y=>bbIsFeed(y)&&ms(y.at)<ms(fs[0].at)),T=[...(pv&&ms(fs[0].at)-ms(pv.at)<12*3600000?[pv]:[]),...fs].map(x=>ms(x.at)),iv=T.slice(1).map((t,i)=>t-T[i]);
+  const gap=iv.length>1?`Em média ${bbDur(iv.reduce((s,v)=>s+v,0)/iv.length)} entre mamadas · maior pausa ${bbDur(Math.max(...iv))}`:'';
+  const cell=(ic,n,l,s)=>`<div><b>${ic}${n}</b><span>${l}</span><small>${s}</small></div>`,sc=q.di.filter(x=>x.extra.d==='seca').length;
+  // comparação com a véspera: hoje, só até à mesma hora
+  const y=bbQStats(d0-DAY,off?d0:Math.max(d0-DAY,now-DAY)),yAny=BL().some(x=>BBLOG.has(bbt(x))&&ms(x.at)<d0&&ms(x.at)>=d0-DAY);
+  return `<div class="bbgq"><div class="bbgqh">${ring}<div class="tx"><b>${bbQPl(q.nfe,'mamada','mamadas')}${q.bib&&q.mm.length?` <small>${q.bib===1?'uma':q.bib} só de biberão</small>`:''}</b>${C.length?`<span class="bbca-s">${C.map(([k,v])=>`<i class="s${k}">${k==='E'?'Esq.':'Dir.'} ${v}</i>`).join('<em>·</em>')}<em>min ao peito</em></span>`:''}${q.ml?`<span class="ml">${bbG('bib',16)}<b>${q.ml} ml</b> no biberão</span>`:''}</div></div>
+  ${bbQLine(d0,q)}${gap?`<p class="bbgqg">${gap}</p>`:''}
+  <div class="bbgqf">${cell(bbG('xixi',18),q.xi.length,'xixi',ago(q.xi[0]))}${cell(bbG('coco',18),q.co.length,'cocó',ago(q.co[0]))}${cell(bbG('fralda',18),q.di.length,q.di.length===1?'fralda':'fraldas',sc?bbQPl(sc,'seca','secas'):q.di.length?'ao todo':off?'nenhuma':'ainda nenhuma')}</div>
+  ${q.sl.length?`<div class="bbgqs">${bbG('sono',18)}<b>${bbDur(q.slT)}</b> a dormir<small>${bbQPl(q.sl.length,'sono','sonos')}${q.sl.length>1?' · maior '+bbDur(q.slM):''}</small></div>`:''}
+  ${yAny?`<p class="bbgqy"><b>${off?'Na véspera':'Ontem a esta hora'}</b><span>${bbQPl(y.nfe,'mamada','mamadas')} · ${y.xi.length} xixi · ${y.co.length} cocó</span></p>`:''}</div>`}
+// linha das 24 horas: mamadas em cima, fraldas em baixo; o sono só aparece se houver
+function bbQLine(d0,q){const now=Date.now(),d1=d0+DAY,P=t=>Math.max(0,Math.min(100,(t-d0)/DAY*100)),f=v=>v.toFixed(2),end=x=>x.end_at?ms(x.end_at):x.extra.how==='bib'?ms(x.at)+8*MIN:now;
+  const fe=BL().filter(x=>bbIsFeed(x)&&end(x)>d0&&ms(x.at)<d1),blk=(a,z,c)=>`<i class="${c}" style="left:${f(P(a))}%;width:${f(Math.max(1.4,P(z)-P(a)))}%"></i>`;
+  return `<div class="bbgql" aria-hidden="true"><div class="l">${fe.map(x=>blk(ms(x.at),end(x),x.extra.how==='bib'?'bi':'fe')).join('')}</div>${q.sl.length?`<div class="l s">${q.sl.map(x=>blk(ms(x.at),x.end_at?ms(x.end_at):now,'sl')).join('')}</div>`:''}
+  <div class="d">${q.di.map(x=>`<i class="${bbPoo(x)?'coco':bbWet(x)?'xixi':'seca'}" style="left:${f(P(ms(x.at)))}%"></i>`).join('')}</div>${now>d0&&now<d1?`<b class="n" style="left:${f(P(now))}%"></b>`:''}</div>
+  <div class="bbgqx" aria-hidden="true">${[0,6,12,18,24].map(h=>`<span>${h}h</span>`).join('')}</div>`}
+/* --- Semana --- */
+function vBbSemana(){const b=bbBirth(),t0=dayStart(Date.now()),now=Date.now(),n=b!=null?Math.max(1,Math.min(7,Math.round((t0-b)/DAY)+1)):7,days=[];for(let i=n-1;i>=0;i--)days.push(dayStart(t0-i*DAY+12*3600000));
+  const V=days.map(d=>bbQStats(d,d+DAY)),full=V.slice(0,-1).filter(v=>v.any),avg=g=>full.length?full.reduce((s,v)=>s+g(v),0)/full.length:null,age=b!=null?Math.round((t0-b)/DAY):null,rn=age!=null&&age>=5&&age<=28;
+  const dl=d=>d===t0?'Hoje':cap(DS[new Date(d).getDay()].slice(0,3)),gc=`style="grid-template-columns:repeat(${n},minmax(0,1fr))"`,go=i=>`data-act="bbgqd" data-v="${n-1-i}"`;
+  const ax=`<div class="bbgwx" ${gc}>${days.map((d,i)=>`<button ${go(i)} aria-label="Ver ${esc(bbDay(d))}"><b>${dl(d)}</b><small>${new Date(d).getDate()}</small></button>`).join('')}</div>`;
+  // colunas: val devolve as partes empilhadas [classe, valor]; ref = linha de referência
+  const cols=(val,o)=>{const S_=V.map(v=>val(v)),sum=p=>p.reduce((s,q)=>s+q[1],0),mx=Math.max(o.ref||0,...S_.map(sum),1),H=o.h||64;
+    return `<div class="bbgwc" style="height:${H+18}px">${o.ref?`<i class="ref" style="bottom:${(o.ref/mx*H).toFixed(1)}px"></i>`:''}<div class="g" ${gc}>${S_.map((p,i)=>{const t=sum(p);return `<button ${go(i)} class="${i===n-1?'td':''}" aria-label="${esc(bbDay(days[i]))}: ${o.f(t)} ${o.u}"><span>${t?o.f(t):V[i].any&&!o.no0?'0':'–'}</span>${p.filter(q=>q[1]>0).map(q=>`<i class="${q[0]}" style="height:${Math.max(3,q[1]/mx*H).toFixed(1)}px"></i>`).join('')}</button>`}).join('')}</div></div>`};
+  const it=v=>String(Math.round(v)),card=(t,s,body,note)=>`<div class="bbgw"><div class="bbgwh"><b>${t}</b>${s?`<small>${s}</small>`:''}</div>${body}${note?`<p class="note">${note}</p>`:''}</div>`;
+  const A={fe:avg(v=>v.nfe),xi:avg(v=>v.xi.length),co:avg(v=>v.co.length),ml:avg(v=>v.ml),t:avg(v=>v.tot),E:avg(v=>v.E),D:avg(v=>v.D)},sd=full.filter(v=>v.slT);A.sl=sd.length?sd.reduce((s,v)=>s+v.slT,0)/sd.length:null; // o sono só conta nos dias em que foi registado
+ 
+  const cell=(ic,v,l)=>`<div>${bbG(ic,18)}<b>${v}</b><span>${l}</span></div>`,any=g=>V.some(v=>g(v)>0);
+  let h=full.length?`<div class="bbgw"><div class="bbgwh"><b>Média por dia</b><small>${full.length===1?'1 dia completo':full.length+' dias completos'}</small></div><div class="bbgwa">${cell('mama',bbQn(A.fe),'mamadas')}${any(v=>v.ml)?cell('bib',it(A.ml),'ml biberão'):''}${cell('xixi',bbQn(A.xi),'xixi')}${cell('coco',bbQn(A.co),'cocó')}</div></div>`:`<p class="note" style="margin:0 6px 10px">As médias aparecem a partir de amanhã.</p>`;
+  h+=card('Mamadas','',cols(v=>[['fe',v.nfe]],{f:it,u:'mamadas'})+ax,rn?'Num recém-nascido o habitual são 8 a 12 em 24 horas, mas varia muito de bebé para bebé.':'');
+  if(any(v=>v.tot))h+=card('Minutos ao peito',A.t!=null?'média '+it(A.t)+' min':'',cols(v=>v.E||v.D?[['sD',v.D],['sE',v.E]]:[['fe',v.tot]],{f:it,u:'minutos',h:84})+ax+`<div class="bbgwl"><span><i class="sE"></i>Esquerda${A.E!=null?' · média '+it(A.E):''}</span><span><i class="sD"></i>Direita${A.D!=null?' · média '+it(A.D):''}</span></div>`);
+  if(any(v=>v.ml))h+=card('Biberão',A.ml!=null?'média '+it(A.ml)+' ml':'',cols(v=>[['bi',v.ml]],{f:it,u:'ml'})+ax);
+  h+=card('Fraldas','',`<div class="bbgwr">${bbG('xixi',16)}Xixi${rn?'<em>linha: 6 por dia</em>':''}</div>`+cols(v=>[['xi',v.xi.length]],{f:it,u:'com xixi',h:48,ref:rn?6:0})+`<div class="bbgwr co">${bbG('coco',16)}Cocó</div>`+cols(v=>[['co',v.co.length]],{f:it,u:'com cocó',h:48})+ax,rn?'A partir do 5.º dia, 6 ou mais fraldas molhadas por dia são um bom sinal de que mama o suficiente.':'');
+  if(any(v=>v.slT))h+=card('Sono',A.sl!=null?'média '+bbDur(A.sl):'',cols(v=>[['sl',v.slT/3600000]],{f:v=>bbQn(v)+'h',u:'de sono',no0:1})+ax);
+  const sl=BL().filter(x=>bbt(x)==='sleep'),fe=BL().filter(bbIsFeed);
+  h+=card('A que horas mama','',`<div class="bbgwp">${days.map((d,i)=>{const z=d+DAY,P=t=>(Math.max(d,Math.min(z,t))-d)/DAY*100,en=x=>x.end_at?ms(x.end_at):x.extra.how==='bib'?ms(x.at)+8*MIN:now;
+    return `<button ${go(i)}><span>${dl(d)}</span><div class="t">${sl.filter(x=>(x.end_at?ms(x.end_at):now)>d&&ms(x.at)<z).map(x=>`<i class="sl" style="left:${P(ms(x.at)).toFixed(2)}%;width:${(P(x.end_at?ms(x.end_at):now)-P(ms(x.at))).toFixed(2)}%"></i>`).join('')}${fe.filter(x=>en(x)>d&&ms(x.at)<z).map(x=>`<i class="${x.extra.how==='bib'?'bi':'fe'}" style="left:${P(ms(x.at)).toFixed(2)}%;width:${Math.max(1.4,P(en(x))-P(ms(x.at))).toFixed(2)}%"></i>`).join('')}</div></button>`}).join('')}</div><div class="bbgqx p"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div><div class="bbgwl"><span><i class="fe"></i>Mama</span>${fe.some(x=>x.extra.how==='bib'&&ms(x.at)>=days[0])?'<span><i class="bi"></i>Só biberão</span>':''}${any(v=>v.slT)?'<span><i class="sl"></i>Sono</span>':''}</div>`);
+  return h+`<p class="note" style="margin:2px 6px 0">Hoje conta até às ${hm(now)} e não entra nas médias. Toca num dia para o abrir.</p><div class="bbpad"></div>`}
+/* --- Crescimento --- */
+const bbGDay=t=>Math.round((dayStart(t)-bbBirth())/DAY);
+const bbGDf=(k,df)=>(df<0?'−':'+')+(k==='w'?Math.round(Math.abs(df)*1000)+' g':GROW[k].f(Math.abs(df))+' cm');
+const bbGAge=d=>d===0?'ao nascer':d<61?bbQPl(d,'dia','dias'):bbQPl(Math.floor(d/30.4375),'mês','meses');
+const BBGR=[[30,'1 mês'],[91,'3 meses'],[365,'1 ano'],[728,'2 anos']];
+const bbGPts=k=>bbGrows().filter(x=>x.extra[k]>0).map(x=>({id:x.id,at:ms(x.at),d:bbGDay(ms(x.at)),v:+x.extra[k]})).filter(q=>q.d>=0&&q.d<=728).sort((p,q)=>p.at-q.at);
+function bbChart(key,maxD,sel){const sex=BB().extra.sex,g=GROW[key],all=bbGPts(key),pts=all.filter(q=>q.d<=maxD),W=340,H=236,L=28,R=30,T=16,B=24,st=maxD>100?7:1;
+  let lo=1e9,hi=0;for(const d of [0,2,4,7,maxD]){lo=Math.min(lo,bbAt(g.ind,sex,d,-1.881));hi=Math.max(hi,bbAt(g.ind,sex,d,1.881))}for(const q of pts){lo=Math.min(lo,q.v);hi=Math.max(hi,q.v)}const mg=(hi-lo)*.05;lo-=mg;hi+=mg;
+  const X=d=>L+(W-L-R)*d/maxD,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),xs=[];for(let d=0;d<maxD;d+=st)xs.push(d);xs.push(maxD);
+  const ln=(z,rv)=>{const a=xs.map(d=>X(d).toFixed(1)+' '+Y(bbAt(g.ind,sex,d,z)).toFixed(1));return (rv?a.reverse():a).join('L')},area=(p,q,c)=>`<path class="${c}" d="M${ln(p)}L${ln(q,1)}Z"/>`;
+  const sp=hi-lo,step=sp>30?10:sp>12?5:sp>6?2:sp>2.4?1:.5;let gy='';for(let v=Math.ceil(lo/step)*step;v<=hi-mg*.5;v+=step)gy+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${String(+v.toFixed(1)).replace('.',',')}</text>`;
+  const tk=maxD<=30?[[0,'Nasceu'],[7,'1 sem.'],[14,'2 sem.'],[21,'3 sem.'],[28,'4 sem.']]:maxD<=91?[[0,'Nasceu'],[30.44,'1 mês'],[60.88,'2 meses'],[91,'3 meses']]:maxD<=365?[0,3,6,9,12].map(m=>[m*30.4375,m?m+' m':'0']):[0,6,12,18,24].map(m=>[Math.min(maxD,m*30.4375),m?m+' m':'0']);
+  const gx=tk.map(([d,l],i)=>`<text x="${X(Math.min(d,maxD)).toFixed(1)}" y="${H-6}" text-anchor="${i?'middle':'start'}">${l}</text>`).join('');
+  const lb=[[1.881,'P97'],[1.036,'P85'],[0,'P50'],[-1.036,'P15'],[-1.881,'P3']].map(([z,l])=>`<text class="${z?'':'m'}" x="${W-R+5}" y="${(Y(bbAt(g.ind,sex,maxD,z))+4).toFixed(1)}">${l}</text>`).join('');
+  const td=bbGDay(Date.now()),hj=td<=maxD?`<line class="hj" x1="${X(td).toFixed(1)}" x2="${X(td).toFixed(1)}" y1="${T}" y2="${H-B}"/><text class="hj" x="${X(td).toFixed(1)}" y="${T-5}" text-anchor="middle">hoje</text>`:'';
+  const cur=pts.find(q=>q.id===sel)||pts[pts.length-1];let tip='';
+  if(cur){const pc=bbPct(g.ind,sex,cur.d,cur.v),t1=g.f(cur.v)+' '+g.u,t2=bbDay(cur.at)+(pc!=null?' · '+bbPctTxt(pc):''),w=Math.max(t1.length*7.4,t2.length*6)+18,cx=X(cur.d),cy=Y(cur.v),x0=Math.max(L+2,Math.min(W-R-w,cx-w/2)),dn=cy+54<H-B,y0=dn?cy+12:cy-50;
+    tip=`<g class="tip"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="38" rx="9"/><text class="a" x="${(x0+w/2).toFixed(1)}" y="${(y0+16).toFixed(1)}" text-anchor="middle">${t1}</text><text x="${(x0+w/2).toFixed(1)}" y="${(y0+30).toFixed(1)}" text-anchor="middle">${esc(t2)}</text></g>`}
+  return `<svg class="bbgzc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.n} nas curvas da OMS${cur?': '+g.f(cur.v)+' '+g.u+' a '+esc(bbDay(cur.at)):''}"><g class="gr">${gy}</g>${area(-1.881,1.881,'b1')}${area(-1.036,1.036,'b2')}<path class="m" d="M${ln(0)}"/><g class="lb">${lb}</g><g class="ax">${gx}</g>${hj}
+  ${pts.length>1?`<path class="pt" d="M${pts.map(q=>X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)).join('L')}"/>`:''}${tip}${pts.map(q=>`<circle data-id="${esc(q.id)}" cx="${X(q.d).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="${cur&&q.id===cur.id?5.5:4}"/>`).join('')}${pts.length>1?`<rect class="h" data-act="bbgzp" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/>`:''}</svg>`}
+// peso à nascença: quanto perdeu e quanto falta recuperar (só no primeiro mês e meio)
+function bbGBirth(){const P=bbGPts('w'),n=P[0],l=P[P.length-1];if(!n||n.d!==0||P.length<2||bbGDay(Date.now())>42)return '';
+  const f=GROW.w.f,mn=P.reduce((m,q)=>q.v<m.v?q:m,n),pct=(n.v-mn.v)/n.v*100,rec=P.find(q=>q.d>0&&q.at>mn.at&&q.v>=n.v)||(mn===n?P[1]:null),miss=Math.round((n.v-l.v)*1000),pr=rec?100:n.v>mn.v?Math.max(0,Math.min(100,(l.v-mn.v)/(n.v-mn.v)*100)):0;
+  const txt=rec?`Recuperou o peso à nascença${rec.d<=15?' dentro das primeiras 2 semanas, como é habitual':''}.`:pct>10?'Perdeu mais de 10% do peso à nascença. Fala com o médico ou liga para o SNS 24 (808 24 24 24).':l.d>15?'Passaram 15 dias e ainda não o recuperou. Fala com o médico ou a enfermeira.':`Perdeu ${bbQn(pct)}% nos primeiros dias. Até 10% é normal e costuma recuperar até aos 15 dias, a ${bbDay(bbBirth()+15*DAY+12*3600000).replace(' ','\u00a0')}.`;
+  return `<div class="bbgzb"><div class="t"><b>Peso à nascença</b><span>${rec?bbG('certo',16)+'recuperado':'faltam '+miss+' g'}</span></div><div class="br" aria-hidden="true"><i style="width:${pr.toFixed(1)}%"></i></div><div class="e"><span>${mn!==n?`<b>${f(mn.v)}</b> mínimo, ${bbDay(mn.at)}`:''}</span><span>ao nascer <b>${f(n.v)}</b></span></div><p>${txt}</p></div>`}
+function vBbCresc(){const p=BB(),b=bbBirth(),sex=p.extra&&p.extra.sex,gs=bbGrows(),k=S.bbG||'w',g=GROW[k],N={w:'Peso',l:'Comprimento',hc:'Cabeça'};let h='';
+  if(!sex)h+=`<div class="bbal">${bbTl('cresc','sh')}<span class="t"><b>Menina ou menino?</b><small>As curvas da OMS são diferentes para cada um</small></span><button class="sbtn" data-act="bbsex" data-k="f">Menina</button><button class="sbtn" data-act="bbsex" data-k="m">Menino</button></div>`;
+  h+=`<div class="bbgzt" role="tablist" aria-label="Medida">${Object.entries(GROW).map(([q,o])=>{const x=gs.find(y=>y.extra[q]>0),d=x&&b!=null?bbGDay(ms(x.at)):null,pc=x&&sex&&d!=null?bbPct(o.ind,sex,d,+x.extra[q]):null;
+    return `<button role="tab" data-act="bbgk" data-k="${q}" aria-pressed="${q===k}" aria-label="${o.n}"><small>${N[q]}</small><b>${x?o.f(+x.extra[q]):'—'}${x?`<i>${o.u}</i>`:''}</b><span>${pc!=null?bbPctTxt(pc):x?bbDay(ms(x.at)):'sem medições'}</span></button>`}).join('')}</div>`;
+  const P=b!=null?bbGPts(k):[],l=P[P.length-1],q=P[P.length-2],n=P[0];
+  if(sex&&b!=null&&l){const ago=Math.round((dayStart(Date.now())-dayStart(l.at))/DAY),mn=l.d<=24?30:l.d<=75?91:l.d<=300?365:728,R=S.bbGr||mn;
+    const dv=[q?`${bbGDf(k,l.v-q.v)} desde ${bbDay(q.at)}`:'',n&&n.d===0&&q&&q!==n?`${bbGDf(k,l.v-n.v)} desde que nasceu`:''].filter(Boolean).join(' · ');
+    h+=`<div class="bbgz"><div class="bbgzh"><b>${g.n} (${g.u})</b><small>medido ${ago===0?'hoje':ago===1?'ontem':'há '+ago+' dias'}</small></div>${dv?`<p class="bbgzd">${dv}</p>`:''}${k==='w'?bbGBirth():''}
+    ${bbChart(k,R,S.bbGp)}<div class="seg bbseg bbgzr">${BBGR.map(([d,t])=>`<button data-act="bbgzr" data-v="${d}" aria-pressed="${R===d}">${t}</button>`).join('')}</div>
+    <p class="note">Curvas da OMS, as do boletim de saúde: P50 é a linha do meio. Conta mais seguir a sua curva do que o número. Quem avalia é o médico ou a enfermeira.</p></div>`}
+  else if(sex&&gs.length)h+=`<p class="note" style="margin:12px 6px 0">Ainda não há medições de ${g.n.toLowerCase()}.</p>`;
+  h+=`<div class="bbnxh"><b>Medições</b><button class="link" data-act="bbgrow">+ Medição</button></div>`;
+  if(gs.length){const G=[...gs].sort((x,y)=>ms(y.at)-ms(x.at));
+    h+=`<div class="bbgzl"><div class="h"><span></span><span>Peso</span><span>Compr.</span><span>Cabeça</span></div>${G.map((x,i)=>{const d=b!=null?bbGDay(ms(x.at)):null,c=z=>{const v=+x.extra[z];if(!(v>0))return '<span class="no">–</span>';const o=G.slice(i+1).find(y=>y.extra[z]>0),df=o?v-o.extra[z]:null;return `<span><b>${GROW[z].f(v)}</b>${df!=null?`<small>${Math.abs(df)<1e-9?'igual':bbGDf(z,df)}</small>`:''}</span>`};
+      return `<button data-act="bbgrow" data-id="${esc(x.id)}" aria-label="Editar a medição de ${esc(bbDay(ms(x.at)))}"><span><b>${bbDay(ms(x.at))}</b>${d!=null&&d>=0?`<small>${bbGAge(d)}</small>`:''}</span>${c('w')}${c('l')}${c('hc')}</button>`}).join('')}</div>`}
+  else h+=`<p class="note" style="margin:0 6px">Junta o peso, o comprimento ou o perímetro cefálico do boletim ou da consulta. As medições das consultas registadas também aparecem aqui.</p>`;
+  return h}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act="bbgqd"],[data-act="bbgzr"],[data-act="bbgzp"]');if(!t)return;const a=t.dataset.act;
+  if(a==='bbgqd'){S.bbDay=+t.dataset.v;S.bbTab='dia';lset('bbtab','dia');lset('bbreg','dia');window.scrollTo(0,0);return render()}
+  if(a==='bbgzr')S.bbGr=+t.dataset.v;
+  else{ // o ponto mais perto do toque
+    let m=1e9;t.closest('svg').querySelectorAll('circle[data-id]').forEach(c=>{const r=c.getBoundingClientRect(),v=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(v<m){m=v;S.bbGp=c.dataset.id}})}
+  render()});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
