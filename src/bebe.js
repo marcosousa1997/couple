@@ -7,7 +7,7 @@
      temp:   extra.c = graus
      med:    extra.m = id do medicamento, extra.n = nome, extra.dose = texto
    Perfil: um item kind 'babyp' (title = nome, at = nascimento),
-     extra.meds  = [{id, n, dose, h (intervalo mínimo em horas), max (tomas em 24 h)}]
+     extra.meds  = [{id, n, dose, h (intervalo mínimo em horas), max (tomas em 24 h)} ou, se for toma diária, {id, n, dose, day:1, hr:'10:00', since}] (ver bebe9.js)
      extra.stock = [{id, t, n, at, use: 'fralda' | 'bib' | 'dia', per, warn, auto, added}]
    Os intervalos e doses dos medicamentos são escritos pelos pais (pediatra / folheto): a app só faz contas. */
 const BB=()=>all('babyp').sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')))[0]||null;
@@ -130,24 +130,7 @@ function bbTempNote(){const o=$('#bbtv'),n=$('#bbtn');if(!o||!n)return;const v=p
 function bbMedInfo(m){const gs=BL().filter(x=>bbt(x)==='med'&&x.extra.m===m.id),last=gs[0],n24=gs.filter(x=>ms(x.at)>Date.now()-DAY).length;
   const next=last&&m.h?ms(last.at)+m.h*3600000:null;let nx24=null;if(m.max&&n24>=m.max){const old=gs.filter(x=>ms(x.at)>Date.now()-DAY);nx24=ms(old[old.length-1].at)+DAY}
   const when=Math.max(next||0,nx24||0)||null;return {last,n24,when:when&&when>Date.now()?when:null}}
-function bbMedSheet(){const p=BB(),meds=(p.extra&&p.extra.meds)||[];
-  const rows=meds.map(m=>{const i=bbMedInfo(m),rem=i.when&&all('reminder').find(r=>!r.done_at&&r.extra&&r.extra.bbmed===m.id&&Math.abs(ms(r.at)-i.when)<MIN*2);
-    return `<div class="bbmr"><div class="bbmt"><b>${esc(m.n)}</b><small>${esc([m.dose,m.h?'intervalo '+String(m.h).replace('.',',')+' h':'',m.max?'máx. '+m.max+' em 24 h':''].filter(Boolean).join(' · ')||'Sem dose nem intervalo')}</small>
-    <small>${i.last?'Última: '+relDay(ms(i.last.at)).toLowerCase()+' às '+hm(ms(i.last.at))+' ('+bbAgo(ms(i.last.at))+')'+(i.n24?' · '+i.n24+' em 24 h':''):'Ainda sem tomas registadas'}</small>
-    ${i.when?`<small class="bbwait">Próxima a partir de ${relDay(i.when)==='Hoje'?'':relDay(i.when).toLowerCase()+' '}${hm(i.when)}</small>`:''}</div>
-    <div class="bbma">${i.when?`<button class="sbtn" data-act="bbmrem" data-m="${esc(m.id)}" ${rem?'disabled':''}>${bbI('bell')}${rem?'Avisa às '+hm(i.when):'Avisar'}</button>`:''}<button class="sbtn y" data-act="bbmgive" data-m="${esc(m.id)}">Dar agora</button></div></div>`}).join('');
-  sheet(shHead('Medicamentos')+(rows||'<p class="note" style="margin:14px 0">Ainda não há medicamentos. Junta os que o pediatra indicou, com a dose e o intervalo mínimo entre tomas.</p>')+`<div id="bbmc"></div>
-  <div class="actions"><button class="btn" data-act="bbmed" style="flex:1">${bbI('plus')} Juntar medicamento</button>${meds.length?`<button class="btn" data-act="bbmeds">${bbI('edit')}</button>`:''}</div>`)}
-function bbMedEdit(id){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id===id)||{};
-  sheet(shHead(m.id?'Editar medicamento':'Novo medicamento')+`<label class="f" for="bbmn">Nome</label><input id="bbmn" value="${esc(m.n||'')}" placeholder="Ex.: Paracetamol xarope" maxlength="60">
-  <label class="f" for="bbmd">Dose</label><input id="bbmd" value="${esc(m.dose||'')}" placeholder="Como indicado pelo pediatra" maxlength="40">
-  <div class="row2"><div><label class="f" for="bbmh">Intervalo mínimo (h)</label><input id="bbmh" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" value="${m.h||''}"></div><div><label class="f" for="bbmx">Máx. em 24 h</label><input id="bbmx" type="number" inputmode="numeric" min="1" max="12" value="${m.max||''}"></div></div>
-  <p class="note" style="margin-top:10px">Usa os valores do pediatra ou do folheto. A app só avisa se tentarem dar antes do intervalo ou acima do máximo.</p><p class="err" id="bbmerr" role="alert"></p>
-  <div class="actions">${m.id?`<button class="btn r" data-act="bbmdel" data-m="${esc(m.id)}">Apagar</button>`:''}<button class="btn y" data-act="bbmsave" data-m="${esc(m.id||'')}">Guardar</button></div>`)}
 function bbMedList(){const p=BB(),meds=(p.extra&&p.extra.meds)||[];sheet(shHead('Editar medicamentos')+`<div class="list" style="box-shadow:none;padding:0">${meds.map(m=>`<div class="it"><button class="bd" data-act="bbmed" data-m="${esc(m.id)}"><b>${esc(m.n)}</b><small>${esc(m.dose||'')}</small></button><span class="av2">${bbI('chevr')}</span></div>`).join('')}</div><div class="actions"><button class="btn" data-act="bbmeds0" style="flex:1">Voltar</button></div>`)}
-function bbGive(mid,force){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id===mid);if(!m)return;const i=bbMedInfo(m);
-  if(i.when&&!force){const c=$('#bbmc');if(c){c.innerHTML=`<div class="cfm bbcfm"><span>${i.last&&m.max&&i.n24>=m.max?`Já deram ${i.n24} tomas nas últimas 24 h (máx. ${m.max}).`:`Ainda não passou o intervalo de ${String(m.h).replace('.',',')} h desde a última toma (${hm(ms(i.last.at))}).`} Registar mesmo assim?</span><span class="acts"><button class="sbtn" data-act="bbmcx">Cancelar</button><button class="sbtn y" data-act="bbmgive" data-m="${esc(mid)}" data-f="1">Registar</button></span></div>`;c.scrollIntoView({block:'nearest'})}return}
-  const it=bbLog({t:'med',m:m.id,n:m.n,dose:m.dose||''},m.n);closeSheet(true);bbUndoNew(it,m.n+' registado'+(m.h?' · próxima a partir das '+hm(Date.now()+m.h*3600000):''))}
 function bbMedRem(mid){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id===mid);if(!m)return;const i=bbMedInfo(m);if(!i.when)return;
   put({id:rid(),kind:'reminder',title:`${m.n}: já pode dar a ${p.title}`,at:toIso(i.when),alerts:[],extra:{bbmed:m.id}},true);toast('Avisa os dois às '+hm(i.when));bbMedSheet()}
 
@@ -291,7 +274,7 @@ function bbRow(x){const e=x.extra||{},a=ms(x.at),b=x.end_at?ms(x.end_at):null;
 // sub-páginas: [título, pai, nome do pai]. Dia e Semana são o separador Registos; Saúde é separador próprio
 function bbSubs(){return {diario:['Diário','mais','Mais'],papeis:['Papéis','mais','Mais'],boletim:['Boletim digital','saude','Saúde'],medicos:['Médicos','saude','Saúde'],consultas:['Consultas e exames','saude','Saúde'],cresc:['Crescimento','saude','Saúde'],docs:['Documentos e números','papeis','Papéis']}}
 function bbTopOf(tab,pre){const SUB=bbSubs();let t=tab,n=0;while(SUB[t]&&n++<5){const par=SUB[t][1];if(par==='mais')return pre?t:'mais';t=par}return t==='dia'||t==='semana'?'reg':t}
-function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ainda sem bebé</p><span class="note">Ativa o separador para registar mamadas, fraldas e sono.</span><div class="actions"><button class="btn y" data-act="bbprof">Ativar</button></div></div>`;
+function vBebe(){const p=BB();if(p)setTimeout(()=>{if(syncState==='ok')bbVdSync()},1200);if(!p)return `<div class="hero"><p class="big">Ainda sem bebé</p><span class="note">Ativa o separador para registar mamadas, fraldas e sono.</span><div class="actions"><button class="btn y" data-act="bbprof">Ativar</button></div></div>`;
   let tab=S.bbTab!=null?S.bbTab:(S.bbTab=lget('bbtab')||'');const SUB=bbSubs();if(!['','dia','semana','mais','saude'].includes(tab)&&!SUB[tab])tab=S.bbTab='';
   const pre=bbPre();if(pre&&['dia','semana','mais'].includes(tab))tab=S.bbTab='';
   const sub=SUB[tab],view=()=>({saude:vBbSaude,diario:vBbDiario,papeis:vBbPapeis,boletim:vBbBoletim,medicos:vBbMedicos,consultas:vBbConsultas,cresc:vBbCresc,docs:vBbDocs}[tab])();
@@ -338,14 +321,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbmedx':return bbMedSheet();
     case 'bbmeds0':return bbMedSheet();
     case 'bbmeds':return bbMedList();
-    case 'bbmed':return bbMedEdit(d.m);
+    case 'bbmed':return bbMedEdit(d.m,d.p);
     case 'bbmcx':{const c=$('#bbmc');if(c)c.innerHTML='';return}
     case 'bbmgive':return bbGive(d.m,!!d.f);
     case 'bbmrem':return bbMedRem(d.m);
-    case 'bbmsave':{const n=$('#bbmn').value.trim();if(!n){$('#bbmerr').textContent='Escreve o nome do medicamento.';return}
-      const h=parseFloat(($('#bbmh').value||'').replace(',','.'))||null,mx=parseInt($('#bbmx').value)||null,p=snap(BB()),ms0=p.extra.meds||[];
-      const m={id:d.m||rid(),n,dose:$('#bbmd').value.trim(),h:h&&h>0?h:null,max:mx&&mx>0?mx:null};p.extra.meds=d.m?ms0.map(x=>x.id===d.m?m:x):[...ms0,m];bbSaveProf(p);toast('Medicamento guardado');return bbMedSheet()}
-    case 'bbmdel':{const p=snap(BB());p.extra.meds=(p.extra.meds||[]).filter(x=>x.id!==d.m);bbSaveProf(p);toast('Medicamento apagado');return bbMedSheet()}
+    case 'bbmsave':return bbMedSave(d.m);
+    case 'bbmdel':return bbMedDel(d.m);
     case 'bbstock':return bbStockSheet();
     case 'bbsed':return bbStockEdit(d.s);
     case 'bbsuse':{press();const u=d.k;$('#bbspw').hidden=u!=='dia';$('#bbswb').hidden=u==='dia';$('[data-act=bbssave]').dataset.u=u;$('#bbsnt').textContent=u==='bib'?'Para leite em pó, conta em biberões (ex.: uma lata que dá para 30 biberões = 30).':'';return}

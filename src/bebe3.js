@@ -185,7 +185,7 @@ async function bbReport(days){closeSheet(true);toast('A gerar o PDF…');
   {const cc={};di.forEach(x=>{if(x.extra.cor)cc[x.extra.cor]=(cc[x.extra.cor]||0)+1});const ks=Object.keys(cc);if(ks.length)P('Cor do cocó: '+BBCOR.filter(c=>cc[c[0]]).map(c=>c[1].toLowerCase()+' '+cc[c[0]]).join(', ')+'.');
    const al=di.filter(x=>bbCorAlert(x.extra.cor));for(const x of al)P(dh(ms(x.at))+' — cocó '+bbCorN(x.extra.cor)+(x.extra.tex?', '+x.extra.tex:'')+((x.extra.ph||[]).length?' (há foto)':''),true)}
   // medicamentos e temperatura
-  if(me.length||te.length){H('Medicamentos e temperatura');const ev=[...me,...te].sort((a,b)=>ms(a.at)-ms(b.at));for(const x of ev)P(dh(ms(x.at))+' — '+(bbt(x)==='med'?(x.extra.n||'Medicamento')+(x.extra.dose?' '+x.extra.dose:''):'Temperatura '+String(x.extra.c).replace('.',',')+' °C')+(x.notes?' ('+x.notes+')':''));
+  if(me.length||te.length){H('Medicamentos e temperatura');for(const t of bbVdRep(t0,now))P(t);const ev=[...me.filter(x=>!bbVdIs(x.extra.m)),...te].sort((a,b)=>ms(a.at)-ms(b.at));for(const x of ev)P(dh(ms(x.at))+' — '+(bbt(x)==='med'?(x.extra.n||'Medicamento')+(x.extra.dose?' '+x.extra.dose:''):'Temperatura '+String(x.extra.c).replace('.',',')+' °C')+(x.notes?' ('+x.notes+')':''));
     if(te.length)P('Temperatura máxima: '+String(Math.max(...te.map(x=>+x.extra.c))).replace('.',',')+' °C',true)}
   // vacinas
   if(b!=null&&!bbPre()){const vs=bbVacs().map(x=>({x,c:bbChk(x.k),due:bbDue(b,x)})),done=vs.filter(v=>v.c),next=vs.filter(v=>!v.c).slice(0,2);H('Vacinas (PNV)');

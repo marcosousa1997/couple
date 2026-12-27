@@ -477,6 +477,11 @@ button.sumc{border:0;text-align:left;cursor:pointer;font:inherit}
 .bbgwa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.bbgwa>div{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}.bbgwa>div+div{border-left:1px solid var(--line)}.bbgwa b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.bbgwa span{font-size:12.5px;white-space:nowrap}.bbgwa .ic{color:var(--bb)}.bbgwa .c-xixi .ic{color:var(--xi)}.bbgwa .c-coco .ic{color:var(--co)}.bbgwa .c-sono .ic{color:var(--bbSl)}.bbgwa .c-relogio .ic{color:var(--mute)}.bbgwa small{font-size:12px;color:var(--mute);margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}.bbgwa.n5 b{font-size:18px}.bbgwa.n5 span,.bbgwa.n5 small{font-size:11px}
 .bbgcs{width:100%;height:auto;display:block;font-size:11px;overflow:visible}.bbgcs line{stroke:var(--line);stroke-width:1}.bbgcs text{fill:var(--mute);font-variant-numeric:tabular-nums}.bbgcs path{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;opacity:.55}.bbgcs .cam{fill:var(--bb);stroke:var(--card);stroke-width:1.5}.bbgcs .bbcpm{fill:var(--card);stroke:var(--bb);stroke-width:2}.bbgcx{margin-left:7.9%}
 .bbgcl{flex-direction:column;gap:5px}.bbgwl.bbgcl i{border-radius:50%}.bbgwl.bbgcl .cam{background:var(--bb)}.bbgwl.bbgcl .bbcpm{box-shadow:inset 0 0 0 2px var(--bb)}.bbgwl.bbgcl .cmd{height:2px;border-radius:1px;background:var(--ink);opacity:.55}
+.bbvd{padding:14px 0;border-bottom:1px solid var(--line)}.bbvd .t{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.bbvd .t b{font-size:17px;font-weight:600}.bbvd .t small{display:block;font-size:13.5px;color:var(--mute);margin-top:1px}.bbvd .t button{flex:none;width:44px;height:44px;margin:-8px -10px 0 0;border:0;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}.bbvd .t .ic{width:19px;height:19px}
+.bbvdw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px}.bbvdw button{border:0;background:none;padding:0;font:inherit;color:var(--mute);font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:56px}.bbvdw i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;box-shadow:inset 0 0 0 2px var(--con);color:var(--mute)}
+.bbvdw .on i{background:var(--good);box-shadow:none;color:var(--card)}.bbvdw .on .ic{width:18px;height:18px;stroke-width:2.6}.bbvdw .dup i{background:var(--bad);box-shadow:none;color:var(--card)}.bbvdw .td i{box-shadow:inset 0 0 0 2px var(--acc)}.bbvdw .na i{box-shadow:none;background:var(--plane)}.bbvdw .na{cursor:default}.bbvdw .hj{color:var(--ink);font-weight:700}
+.bbvds{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;min-height:44px;font-size:14px}.bbvds .ok{display:flex;align-items:center;gap:6px;font-weight:600}.bbvds .ok .ic{color:var(--good);width:18px;height:18px}.bbvds .ok small{font-weight:400;color:var(--mute);font-size:13px}.bbvds .btn{min-height:44px;padding:0 18px}
+.bbvdp{width:100%;margin-top:12px}
 .bbgwb{display:flex;gap:2px;height:14px}.bbgwb i{border-radius:3px;min-width:4px}.bbgwb i:first-child{border-top-left-radius:7px;border-bottom-left-radius:7px}.bbgwb i:last-child{border-top-right-radius:7px;border-bottom-right-radius:7px}.bbgwb .sE{background:var(--bb)}.bbgwb .sD{background:var(--sdD)}.bbgwl.c{justify-content:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .bbgwc{position:relative}.bbgwc .g{position:absolute;inset:0;display:grid;border-bottom:1px solid var(--con)}.bbgwc button{border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0}
 .bbgwc span{position:relative;z-index:2;background:var(--card);border-radius:4px;padding:0 3px;font-size:12px;font-weight:600;line-height:14px;font-variant-numeric:tabular-nums}.bbgwc button i{display:block;width:22px}.bbgwc button span+i{border-radius:4px 4px 0 0}
@@ -1174,7 +1179,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.20.0';
+const VERSION='5.21.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1809,7 +1814,9 @@ function toast(msg,undo,lbl){
 const snap=it=>JSON.parse(JSON.stringify(it));
 function restore(old){S.items.set(old.id,old);OB[old.id]={op:'up',g:++G};stamp(old);persist();flushSoon();render()}
 function complete(id){
-  const it=S.items.get(id);if(!it)return;const old=snap(it),now=Date.now();
+  const it=S.items.get(id);if(!it)return;
+  if(!it.done_at&&it.extra&&it.extra.bbvd&&bbVdDone(it.extra.bbvd))return; // lembrete da toma diária da bebé: «Feito» regista a toma
+  const old=snap(it),now=Date.now();
   if(it.kind==='shop'){it.done_at=it.done_at?null:toIso(now);it.done_by=S.uid;if(it.done_at)addHist(it);put(it);return}
   if(it.done_at){it.done_at=null;it.done_by=null;it.nag=0;put(it);return}
   if(it.rep&&it.at){
@@ -2569,7 +2576,7 @@ function saveEditor(){
      temp:   extra.c = graus
      med:    extra.m = id do medicamento, extra.n = nome, extra.dose = texto
    Perfil: um item kind 'babyp' (title = nome, at = nascimento),
-     extra.meds  = [{id, n, dose, h (intervalo mínimo em horas), max (tomas em 24 h)}]
+     extra.meds  = [{id, n, dose, h (intervalo mínimo em horas), max (tomas em 24 h)} ou, se for toma diária, {id, n, dose, day:1, hr:'10:00', since}] (ver bebe9.js)
      extra.stock = [{id, t, n, at, use: 'fralda' | 'bib' | 'dia', per, warn, auto, added}]
    Os intervalos e doses dos medicamentos são escritos pelos pais (pediatra / folheto): a app só faz contas. */
 const BB=()=>all('babyp').sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')))[0]||null;
@@ -2692,24 +2699,7 @@ function bbTempNote(){const o=$('#bbtv'),n=$('#bbtn');if(!o||!n)return;const v=p
 function bbMedInfo(m){const gs=BL().filter(x=>bbt(x)==='med'&&x.extra.m===m.id),last=gs[0],n24=gs.filter(x=>ms(x.at)>Date.now()-DAY).length;
   const next=last&&m.h?ms(last.at)+m.h*3600000:null;let nx24=null;if(m.max&&n24>=m.max){const old=gs.filter(x=>ms(x.at)>Date.now()-DAY);nx24=ms(old[old.length-1].at)+DAY}
   const when=Math.max(next||0,nx24||0)||null;return {last,n24,when:when&&when>Date.now()?when:null}}
-function bbMedSheet(){const p=BB(),meds=(p.extra&&p.extra.meds)||[];
-  const rows=meds.map(m=>{const i=bbMedInfo(m),rem=i.when&&all('reminder').find(r=>!r.done_at&&r.extra&&r.extra.bbmed===m.id&&Math.abs(ms(r.at)-i.when)<MIN*2);
-    return `<div class="bbmr"><div class="bbmt"><b>${esc(m.n)}</b><small>${esc([m.dose,m.h?'intervalo '+String(m.h).replace('.',',')+' h':'',m.max?'máx. '+m.max+' em 24 h':''].filter(Boolean).join(' · ')||'Sem dose nem intervalo')}</small>
-    <small>${i.last?'Última: '+relDay(ms(i.last.at)).toLowerCase()+' às '+hm(ms(i.last.at))+' ('+bbAgo(ms(i.last.at))+')'+(i.n24?' · '+i.n24+' em 24 h':''):'Ainda sem tomas registadas'}</small>
-    ${i.when?`<small class="bbwait">Próxima a partir de ${relDay(i.when)==='Hoje'?'':relDay(i.when).toLowerCase()+' '}${hm(i.when)}</small>`:''}</div>
-    <div class="bbma">${i.when?`<button class="sbtn" data-act="bbmrem" data-m="${esc(m.id)}" ${rem?'disabled':''}>${bbI('bell')}${rem?'Avisa às '+hm(i.when):'Avisar'}</button>`:''}<button class="sbtn y" data-act="bbmgive" data-m="${esc(m.id)}">Dar agora</button></div></div>`}).join('');
-  sheet(shHead('Medicamentos')+(rows||'<p class="note" style="margin:14px 0">Ainda não há medicamentos. Junta os que o pediatra indicou, com a dose e o intervalo mínimo entre tomas.</p>')+`<div id="bbmc"></div>
-  <div class="actions"><button class="btn" data-act="bbmed" style="flex:1">${bbI('plus')} Juntar medicamento</button>${meds.length?`<button class="btn" data-act="bbmeds">${bbI('edit')}</button>`:''}</div>`)}
-function bbMedEdit(id){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id===id)||{};
-  sheet(shHead(m.id?'Editar medicamento':'Novo medicamento')+`<label class="f" for="bbmn">Nome</label><input id="bbmn" value="${esc(m.n||'')}" placeholder="Ex.: Paracetamol xarope" maxlength="60">
-  <label class="f" for="bbmd">Dose</label><input id="bbmd" value="${esc(m.dose||'')}" placeholder="Como indicado pelo pediatra" maxlength="40">
-  <div class="row2"><div><label class="f" for="bbmh">Intervalo mínimo (h)</label><input id="bbmh" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" value="${m.h||''}"></div><div><label class="f" for="bbmx">Máx. em 24 h</label><input id="bbmx" type="number" inputmode="numeric" min="1" max="12" value="${m.max||''}"></div></div>
-  <p class="note" style="margin-top:10px">Usa os valores do pediatra ou do folheto. A app só avisa se tentarem dar antes do intervalo ou acima do máximo.</p><p class="err" id="bbmerr" role="alert"></p>
-  <div class="actions">${m.id?`<button class="btn r" data-act="bbmdel" data-m="${esc(m.id)}">Apagar</button>`:''}<button class="btn y" data-act="bbmsave" data-m="${esc(m.id||'')}">Guardar</button></div>`)}
 function bbMedList(){const p=BB(),meds=(p.extra&&p.extra.meds)||[];sheet(shHead('Editar medicamentos')+`<div class="list" style="box-shadow:none;padding:0">${meds.map(m=>`<div class="it"><button class="bd" data-act="bbmed" data-m="${esc(m.id)}"><b>${esc(m.n)}</b><small>${esc(m.dose||'')}</small></button><span class="av2">${bbI('chevr')}</span></div>`).join('')}</div><div class="actions"><button class="btn" data-act="bbmeds0" style="flex:1">Voltar</button></div>`)}
-function bbGive(mid,force){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id===mid);if(!m)return;const i=bbMedInfo(m);
-  if(i.when&&!force){const c=$('#bbmc');if(c){c.innerHTML=`<div class="cfm bbcfm"><span>${i.last&&m.max&&i.n24>=m.max?`Já deram ${i.n24} tomas nas últimas 24 h (máx. ${m.max}).`:`Ainda não passou o intervalo de ${String(m.h).replace('.',',')} h desde a última toma (${hm(ms(i.last.at))}).`} Registar mesmo assim?</span><span class="acts"><button class="sbtn" data-act="bbmcx">Cancelar</button><button class="sbtn y" data-act="bbmgive" data-m="${esc(mid)}" data-f="1">Registar</button></span></div>`;c.scrollIntoView({block:'nearest'})}return}
-  const it=bbLog({t:'med',m:m.id,n:m.n,dose:m.dose||''},m.n);closeSheet(true);bbUndoNew(it,m.n+' registado'+(m.h?' · próxima a partir das '+hm(Date.now()+m.h*3600000):''))}
 function bbMedRem(mid){const p=BB(),m=((p.extra&&p.extra.meds)||[]).find(x=>x.id===mid);if(!m)return;const i=bbMedInfo(m);if(!i.when)return;
   put({id:rid(),kind:'reminder',title:`${m.n}: já pode dar a ${p.title}`,at:toIso(i.when),alerts:[],extra:{bbmed:m.id}},true);toast('Avisa os dois às '+hm(i.when));bbMedSheet()}
 
@@ -2853,7 +2843,7 @@ function bbRow(x){const e=x.extra||{},a=ms(x.at),b=x.end_at?ms(x.end_at):null;
 // sub-páginas: [título, pai, nome do pai]. Dia e Semana são o separador Registos; Saúde é separador próprio
 function bbSubs(){return {diario:['Diário','mais','Mais'],papeis:['Papéis','mais','Mais'],boletim:['Boletim digital','saude','Saúde'],medicos:['Médicos','saude','Saúde'],consultas:['Consultas e exames','saude','Saúde'],cresc:['Crescimento','saude','Saúde'],docs:['Documentos e números','papeis','Papéis']}}
 function bbTopOf(tab,pre){const SUB=bbSubs();let t=tab,n=0;while(SUB[t]&&n++<5){const par=SUB[t][1];if(par==='mais')return pre?t:'mais';t=par}return t==='dia'||t==='semana'?'reg':t}
-function vBebe(){const p=BB();if(!p)return `<div class="hero"><p class="big">Ainda sem bebé</p><span class="note">Ativa o separador para registar mamadas, fraldas e sono.</span><div class="actions"><button class="btn y" data-act="bbprof">Ativar</button></div></div>`;
+function vBebe(){const p=BB();if(p)setTimeout(()=>{if(syncState==='ok')bbVdSync()},1200);if(!p)return `<div class="hero"><p class="big">Ainda sem bebé</p><span class="note">Ativa o separador para registar mamadas, fraldas e sono.</span><div class="actions"><button class="btn y" data-act="bbprof">Ativar</button></div></div>`;
   let tab=S.bbTab!=null?S.bbTab:(S.bbTab=lget('bbtab')||'');const SUB=bbSubs();if(!['','dia','semana','mais','saude'].includes(tab)&&!SUB[tab])tab=S.bbTab='';
   const pre=bbPre();if(pre&&['dia','semana','mais'].includes(tab))tab=S.bbTab='';
   const sub=SUB[tab],view=()=>({saude:vBbSaude,diario:vBbDiario,papeis:vBbPapeis,boletim:vBbBoletim,medicos:vBbMedicos,consultas:vBbConsultas,cresc:vBbCresc,docs:vBbDocs}[tab])();
@@ -2900,14 +2890,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     case 'bbmedx':return bbMedSheet();
     case 'bbmeds0':return bbMedSheet();
     case 'bbmeds':return bbMedList();
-    case 'bbmed':return bbMedEdit(d.m);
+    case 'bbmed':return bbMedEdit(d.m,d.p);
     case 'bbmcx':{const c=$('#bbmc');if(c)c.innerHTML='';return}
     case 'bbmgive':return bbGive(d.m,!!d.f);
     case 'bbmrem':return bbMedRem(d.m);
-    case 'bbmsave':{const n=$('#bbmn').value.trim();if(!n){$('#bbmerr').textContent='Escreve o nome do medicamento.';return}
-      const h=parseFloat(($('#bbmh').value||'').replace(',','.'))||null,mx=parseInt($('#bbmx').value)||null,p=snap(BB()),ms0=p.extra.meds||[];
-      const m={id:d.m||rid(),n,dose:$('#bbmd').value.trim(),h:h&&h>0?h:null,max:mx&&mx>0?mx:null};p.extra.meds=d.m?ms0.map(x=>x.id===d.m?m:x):[...ms0,m];bbSaveProf(p);toast('Medicamento guardado');return bbMedSheet()}
-    case 'bbmdel':{const p=snap(BB());p.extra.meds=(p.extra.meds||[]).filter(x=>x.id!==d.m);bbSaveProf(p);toast('Medicamento apagado');return bbMedSheet()}
+    case 'bbmsave':return bbMedSave(d.m);
+    case 'bbmdel':return bbMedDel(d.m);
     case 'bbstock':return bbStockSheet();
     case 'bbsed':return bbStockEdit(d.s);
     case 'bbsuse':{press();const u=d.k;$('#bbspw').hidden=u!=='dia';$('#bbswb').hidden=u==='dia';$('[data-act=bbssave]').dataset.u=u;$('#bbsnt').textContent=u==='bib'?'Para leite em pó, conta em biberões (ex.: uma lata que dá para 30 biberões = 30).':'';return}
@@ -3301,7 +3289,7 @@ async function bbReport(days){closeSheet(true);toast('A gerar o PDF…');
   {const cc={};di.forEach(x=>{if(x.extra.cor)cc[x.extra.cor]=(cc[x.extra.cor]||0)+1});const ks=Object.keys(cc);if(ks.length)P('Cor do cocó: '+BBCOR.filter(c=>cc[c[0]]).map(c=>c[1].toLowerCase()+' '+cc[c[0]]).join(', ')+'.');
    const al=di.filter(x=>bbCorAlert(x.extra.cor));for(const x of al)P(dh(ms(x.at))+' — cocó '+bbCorN(x.extra.cor)+(x.extra.tex?', '+x.extra.tex:'')+((x.extra.ph||[]).length?' (há foto)':''),true)}
   // medicamentos e temperatura
-  if(me.length||te.length){H('Medicamentos e temperatura');const ev=[...me,...te].sort((a,b)=>ms(a.at)-ms(b.at));for(const x of ev)P(dh(ms(x.at))+' — '+(bbt(x)==='med'?(x.extra.n||'Medicamento')+(x.extra.dose?' '+x.extra.dose:''):'Temperatura '+String(x.extra.c).replace('.',',')+' °C')+(x.notes?' ('+x.notes+')':''));
+  if(me.length||te.length){H('Medicamentos e temperatura');for(const t of bbVdRep(t0,now))P(t);const ev=[...me.filter(x=>!bbVdIs(x.extra.m)),...te].sort((a,b)=>ms(a.at)-ms(b.at));for(const x of ev)P(dh(ms(x.at))+' — '+(bbt(x)==='med'?(x.extra.n||'Medicamento')+(x.extra.dose?' '+x.extra.dose:''):'Temperatura '+String(x.extra.c).replace('.',',')+' °C')+(x.notes?' ('+x.notes+')':''));
     if(te.length)P('Temperatura máxima: '+String(Math.max(...te.map(x=>+x.extra.c))).replace('.',',')+' °C',true)}
   // vacinas
   if(b!=null&&!bbPre()){const vs=bbVacs().map(x=>({x,c:bbChk(x.k),due:bbDue(b,x)})),done=vs.filter(v=>v.c),next=vs.filter(v=>!v.c).slice(0,2);H('Vacinas (PNV)');
@@ -4187,7 +4175,7 @@ function bbHojeRow(){const t=bbToday(),t0=dayStart(Date.now()),xi=BL().filter(x=
 const bbWk=t=>{const r=relDay(t);return r==='Hoje'||r==='Amanhã'?r:cap(DSS[lp(t).wd])+' '+lp(t).d};
 // lista única: medicamentos, consultas, plano da DGS, prazos, stock e reserva — cada linha com a sua ação
 function bbNextItems(){const p=BB(),e=(p&&p.extra)||{},now=Date.now(),t0=dayStart(now),out=[];
-  for(const m of e.meds||[]){if(!m.h)continue;const i=bbMedInfo(m);if(!i.last)continue;const due=ms(i.last.at)+m.h*3600000,nm=m.n+(m.dose?' · '+m.dose:'');
+  for(const m of e.meds||[]){if(m.day){out.push(bbVdNext(m));continue}if(!m.h)continue;const i=bbMedInfo(m);if(!i.last)continue;const due=ms(i.last.at)+m.h*3600000,nm=m.n+(m.dose?' · '+m.dose:'');
     if(!i.when)out.push({o:due,wk:'med',k:'med',tone:'sh',w1:'Agora',w2:'',t:nm,s:'Já pode dar · última às '+hm(ms(i.last.at)),btn:['Dar','bbmgive',{m:m.id}],y:1});
     else if(i.when-now<6*3600000)out.push({o:i.when,wk:'med',k:'med',tone:'sh',w1:hm(i.when),w2:'a partir',t:nm,s:'Última às '+hm(ms(i.last.at)),btn:['Ver','bbmedx',{}]})}
   for(const a of bbApptNext()){const t=ms(a.at);if(dayStart(t)-t0>7*DAY)break;const d=bbDocBy(a.extra.doc),T=BBAT[a.extra.ty]||BBAT.cons;
@@ -4204,7 +4192,7 @@ function bbNextItems(){const p=BB(),e=(p&&p.extra)||{},now=Date.now(),t0=dayStar
   if(so)out.push({o:so.lim,k:'pump',tone:'bb',w1:so.lim<now?'Passou':relDay(so.lim),w2:so.lim<now?'4 dias':hm(so.lim),late:so.lim<now,t:'Leite no frigorífico · '+so.left+' ml',s:'De '+bbDay(ms(so.x.at))+' às '+hm(ms(so.x.at))+' · '+bbLim(so),btn:['Ver','bbpumpx',{}]});
   else if(R.tot)out.push({o:9e15,k:'pump',tone:'bb',w1:R.tot+' ml',w2:'reserva',t:'Reserva de leite',s:[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')+(R.oldest?' · mais antigo de '+bbDay(R.oldest):''),btn:['Ver','bbpumpx',{}]});
   return out.sort((a,c)=>a.o-c.o)}
-function bbNextHTML(night){let L=bbNextItems();if(night)L=L.filter(x=>x.k==='med');if(!L.length)return '';
+function bbNextHTML(night){let L=bbNextItems();if(night)L=L.filter(x=>x.k==='med'&&!x.ok);if(!L.length)return '';
   const all=!!S.bbNxAll,show=all?L:L.slice(0,4);
   const btn=x=>{const [l,act,d]=x.btn;if(act==='tel')return `<a class="sbtn bbnxb" href="${esc(bbTelH(d.tel))}">${bbG('fone',14)}${l}</a>`;if(!act)return `<em class="bbnxe">${l}</em>`;
     return `<button class="sbtn bbnxb${x.y?' y':''}" data-act="${act}"${Object.entries(d).map(([k,v])=>` data-${k}="${esc(v)}"`).join('')}>${l}</button>`};
@@ -4231,7 +4219,7 @@ function bbSaudeProx(){const nx=bbApptNext()[0],b=bbBirth();
   <div class="bbpxa">${P.k==='c'?`<button class="btn y" data-act="bbcal" data-k="${esc(P.x.k)}">Marcar</button>`:`<button class="btn y" data-act="bbchkd" data-k="${esc(P.x.k)}" data-t="${esc(P.x.t)}">Ver</button>`}${doc?`<a class="btn bbpxc" href="${esc(bbTelH(doc.tel))}">${bbG('fone',17)}Ligar</a>`:''}</div></div>`}
 function bbSaudeTiles(){const b=bbBolVals(),nf=BOLS.filter(s=>s.show(b).some(r=>r[1]!=null&&r[1]!=='')).length,ds=bbDocs(),p=BB(),sex=p.extra&&p.extra.sex,lw=bbGrows().find(x=>x.extra.w>0),bd=bbBirth();
   let gsub='Sem medições';if(lw){const pc=sex&&bd!=null?bbPct('wfa',sex,Math.round((dayStart(ms(lw.at))-bd)/DAY),+lw.extra.w):null;gsub=GROW.w.f(+lw.extra.w)+' kg'+(pc!=null?' · '+bbPctTxt(pc):'')}
-  let msub='Doses e intervalos';for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.last&&m.h){msub=i.when?m.n+' a partir das '+hm(i.when):m.n+': já pode dar';break}}
+  let msub='Doses e intervalos';for(const m of (p.extra&&p.extra.meds)||[]){if(m.day){const g=bbVdToday(m);msub=esc(m.n)+(g?': hoje às '+hm(ms(g.at)):': por dar hoje');break}const i=bbMedInfo(m);if(i.last&&m.h){msub=i.when?m.n+' a partir das '+hm(i.when):m.n+': já pode dar';break}}
   const T=(act,k,ic,tn,l,s)=>`<button class="bbtil" data-act="${act}"${k?` data-k="${k}"`:''}>${bbTl(ic,tn)}<b>${l}</b><small>${esc(s)}</small></button>`;
   return `<div class="bbtils">${T('bbtab','boletim','bol','sh','Boletim digital',nf?nf+' de '+BOLS.length+' partes':'Por preencher')}${T('bbtab','medicos','esteto','ev','Médicos',ds.length?ds.length+(ds.length===1?' ficha':' fichas'):'Juntar fichas')}${T('bbtab','cresc','cresc','ta','Crescimento',gsub)}${T('bbmedx','','med','re','Medicamentos',msub)}</div>`}
 
@@ -4418,6 +4406,87 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act="bbgqd
   else{ // o ponto mais perto do toque
     let m=1e9;t.closest('svg').querySelectorAll('circle[data-id]').forEach(c=>{const r=c.getBoundingClientRect(),v=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(v<m){m=v;S.bbGp=c.dataset.id}})}
   render()});
+
+/* ---------- Medicamentos, com toma diária (vitamina D) ----------
+   m.day=1: uma toma por dia à hora m.hr. O aviso é um lembrete normal que se repete todos os dias (extra.bbvd = id do medicamento);
+   ao registar a toma passa para o dia seguinte, e «Feito» no lembrete regista a toma. */
+const bbVdGs=m=>BL().filter(x=>bbt(x)==='med'&&x.extra.m===m.id);
+const bbVdMed=id=>((BB()&&BB().extra&&BB().extra.meds)||[]).find(m=>m.id===id);
+const bbVdIs=id=>{const m=bbVdMed(id);return !!(m&&m.day)};
+const bbVdAt=(m,t)=>{const p=lp(t),h=String(m.hr||'10:00').split(':');return lt(p.y,p.m,p.d,+h[0],+h[1])};
+const bbVdD=i=>dayStart(dayStart(Date.now())-i*DAY+12*3600000); // início do dia, i dias antes de hoje (i<0: depois)
+const bbVdOn=(m,d)=>bbVdGs(m).filter(x=>dayStart(ms(x.at))===d);
+const bbVdToday=m=>bbVdOn(m,bbVdD(0))[0];
+const bbVdRem=m=>all('reminder').find(r=>r.extra&&r.extra.bbvd===m.id);
+const bbVdBy=x=>x.created_by===S.uid?'registado por ti':'registado por '+esc(nm(x.created_by));
+const bbVdTt=m=>`${m.n} ${bbFem()?'da':'do'} ${BB().title}${m.dose?' · '+m.dose:''}`;
+const bbVdKill=id=>{S.items.delete(id);OB[id]={op:'del',g:++G};persist();flushSoon()};
+// acerta a hora do aviso: hoje se ainda falta dar, amanhã se já foi dada (também quando foi o outro telemóvel a registar)
+function bbVdSync(){const p=BB();if(!p)return;const now=Date.now(),t0=bbVdD(0),t1=bbVdD(-1);
+  for(const m of (p.extra&&p.extra.meds)||[]){if(!m.day)continue;const r=bbVdRem(m);if(!r)continue;const a=ms(r.at),h=bbVdAt(m,t0+DAY/2),tm=bbVdAt(m,t1+DAY/2);
+    const to=bbVdToday(m)?tm:now<h?h:a>=t1?tm:h,tt=bbVdTt(m);if(to===a&&!r.done_at&&r.title===tt)continue;
+    const n=snap(r);n.title=tt;n.done_at=null;n.done_by=null;if(to!==a){n.at=toIso(to);n.nag=0;n.snooze_until=null}put(n,true)}}
+function bbGive(mid,force){const m=bbVdMed(mid);if(!m)return;const i=bbMedInfo(m),g=m.day?bbVdToday(m):null;
+  if((g||i.when)&&!force){if(!$('#bbmc'))bbMedSheet();const c=$('#bbmc');if(!c)return;
+    c.innerHTML=`<div class="cfm bbcfm"><span>${g?`Já foi registada uma toma hoje às ${hm(ms(g.at))} (${bbVdBy(g)}).`:i.last&&m.max&&i.n24>=m.max?`Já deram ${i.n24} tomas nas últimas 24 h (máx. ${m.max}).`:`Ainda não passou o intervalo de ${String(m.h).replace('.',',')} h desde a última toma (${hm(ms(i.last.at))}).`} Registar mesmo assim?</span><span class="acts"><button class="sbtn" data-act="bbmcx">Cancelar</button><button class="sbtn y" data-act="bbmgive" data-m="${esc(mid)}" data-f="1">Registar</button></span></div>`;c.scrollIntoView({block:'nearest'});return}
+  if(m.day)return bbVdLog(m,Date.now(),true);
+  const it=bbLog({t:'med',m:m.id,n:m.n,dose:m.dose||''},m.n);closeSheet(true);bbUndoNew(it,m.n+' registado'+(m.h?' · próxima a partir das '+hm(Date.now()+m.h*3600000):''))}
+// regista a toma (agora ou num dia esquecido) e volta a pôr o aviso como estava se desfizerem
+function bbVdLog(m,t,close){const r=bbVdRem(m),old=r&&snap(r),it=bbLog({t:'med',m:m.id,n:m.n,dose:m.dose||''},m.n,t),re=()=>{if($('.bbvd'))bbMedSheet();render()};
+  bbVdSync();if(close)closeSheet(true);re();
+  toast(m.n+' · toma de '+(dayStart(t)===bbVdD(0)?'hoje':bbDay(t))+' às '+hm(t),()=>{bbVdKill(it.id);if(old)restore(old);re()})}
+function bbVdDone(mid){const m=bbVdMed(mid);if(!m||!m.day)return false;const g=bbVdToday(m);
+  if(g){bbVdSync();render();toast('A toma de hoje já estava registada, às '+hm(ms(g.at)))}else bbVdLog(m,Date.now());return true}
+// últimos 7 dias: tocar num dia por preencher junta a toma esquecida
+function bbVdWeek(m){const gs=bbVdGs(m),st=Math.min(m.since?dayStart(ms(m.since)):1e15,...gs.map(x=>dayStart(ms(x.at)))),L=['D','S','T','Q','Q','S','S'];
+  return `<div class="bbvdw">${[6,5,4,3,2,1,0].map(i=>{const d=bbVdD(i),n=bbVdOn(m,d).length,c=n>1?'dup':n?'on':d<st?'na':i?'no':'td';
+    return `<button class="${c}${i?'':' hj'}" ${c==='na'?'disabled':`data-act="bbvdd" data-m="${esc(m.id)}" data-v="${i}"`} aria-label="${esc(bbDay(d+DAY/2))}: ${n>1?n+' tomas':n?'registada':c==='na'?'antes de começar':'sem registo'}">${i?L[lp(d+DAY/2).wd]:'Hoje'}<i>${n>1?n:n?bbI('chk'):''}</i></button>`}).join('')}</div>`}
+function bbVdCard(m){const g=bbVdToday(m),r=bbVdRem(m);
+  return `<div class="bbvd"><div class="t"><div><b>${esc(m.n)}</b><small>${[m.dose?esc(m.dose):'',`todos os dias às ${esc(m.hr)}`,r?'com aviso':'sem aviso'].filter(Boolean).join(' · ')}</small></div><button data-act="bbmed" data-m="${esc(m.id)}" aria-label="Editar ${esc(m.n)}">${bbI('edit')}</button></div>${bbVdWeek(m)}
+  <div class="bbvds">${g?`<span class="ok">${bbI('chk')}<span>Hoje às ${hm(ms(g.at))} <small>· ${bbVdBy(g)}</small></span></span>`:`<span>Ainda por dar hoje</span><button class="btn y" data-act="bbmgive" data-m="${esc(m.id)}">Dar agora</button>`}</div></div>`}
+function bbMedSheet(){const p=BB(),meds=(p.extra&&p.extra.meds)||[],b=bbBirth(),vd=!meds.some(m=>/vitamina\s*d/i.test(m.n))&&(b==null||Date.now()-b<365*DAY);
+  const rows=meds.map(m=>{if(m.day)return bbVdCard(m);const i=bbMedInfo(m),rem=i.when&&all('reminder').find(r=>!r.done_at&&r.extra&&r.extra.bbmed===m.id&&Math.abs(ms(r.at)-i.when)<MIN*2);
+    return `<div class="bbmr"><div class="bbmt"><b>${esc(m.n)}</b><small>${esc([m.dose,m.h?'intervalo '+String(m.h).replace('.',',')+' h':'',m.max?'máx. '+m.max+' em 24 h':''].filter(Boolean).join(' · ')||'Sem dose nem intervalo')}</small>
+    <small>${i.last?'Última: '+relDay(ms(i.last.at)).toLowerCase()+' às '+hm(ms(i.last.at))+' ('+bbAgo(ms(i.last.at))+')'+(i.n24?' · '+i.n24+' em 24 h':''):'Ainda sem tomas registadas'}</small>
+    ${i.when?`<small class="bbwait">Próxima a partir de ${relDay(i.when)==='Hoje'?'':relDay(i.when).toLowerCase()+' '}${hm(i.when)}</small>`:''}</div>
+    <div class="bbma">${i.when?`<button class="sbtn" data-act="bbmrem" data-m="${esc(m.id)}" ${rem?'disabled':''}>${bbI('bell')}${rem?'Avisa às '+hm(i.when):'Avisar'}</button>`:''}<button class="sbtn y" data-act="bbmgive" data-m="${esc(m.id)}">Dar agora</button></div></div>`}).join('');
+  sheet(shHead('Medicamentos')+(rows||'<p class="note" style="margin:14px 0 0">Ainda não há medicamentos. Junta os que o pediatra indicou, com a dose e a frequência.</p>')+`<div id="bbmc"></div>
+  <div class="actions">${vd?`<button class="btn y" data-act="bbmed" data-p="vd" style="flex:1 1 100%">${bbI('plus')}Juntar vitamina D diária</button>`:''}<button class="btn" data-act="bbmed" style="flex:1">${bbI('plus')}Juntar ${vd?'outro':'medicamento'}</button>${meds.some(m=>!m.day)?`<button class="btn" data-act="bbmeds" aria-label="Editar medicamentos">${bbI('edit')}</button>`:''}</div>`)}
+const BBVDN='Até aos 12 meses, a DGS recomenda 400 UI de vitamina D por dia. O número de gotas depende da marca: confirma no folheto.';
+function bbMedEdit(id,pre){const m=bbVdMed(id)||(pre==='vd'?{n:'Vitamina D',day:1}:{}),ed=!!m.id,r=ed&&bbVdRem(m);
+  sheet(shHead(ed?'Editar medicamento':pre==='vd'?'Vitamina D':'Novo medicamento')+`<label class="f" for="bbmn">Nome</label><input id="bbmn" value="${esc(m.n||'')}" placeholder="Ex.: Paracetamol xarope" maxlength="60">
+  <label class="f" for="bbmd">Dose</label><input id="bbmd" value="${esc(m.dose||'')}" placeholder="${m.day?'Ex.: 2 gotas':'Como indicado pelo pediatra'}" maxlength="40">
+  <label class="f">Quando</label><div class="seg bbseg" id="bbmf">${[['d','Todos os dias'],['p','Quando é preciso']].map(([k,l])=>`<button data-act="bbvdf" data-k="${k}" aria-pressed="${(k==='d')===!!m.day}">${l}</button>`).join('')}</div>
+  <div id="bbmfd"${m.day?'':' hidden'}><label class="f" for="bbmhr">Hora</label><input id="bbmhr" type="time" value="${esc(m.hr||'10:00')}">
+  <label class="tgl"><span>Avisar os dois<small>De hora a hora até estar registada, menos das 22h às 8h</small></span><input type="checkbox" id="bbmav"${!ed||!m.day||r?' checked':''}><i></i></label></div>
+  <div id="bbmfp"${m.day?' hidden':''}><div class="row2"><div><label class="f" for="bbmh">Intervalo mínimo (h)</label><input id="bbmh" type="number" inputmode="decimal" min="0.5" max="48" step="0.5" value="${m.h||''}"></div><div><label class="f" for="bbmx">Máx. em 24 h</label><input id="bbmx" type="number" inputmode="numeric" min="1" max="12" value="${m.max||''}"></div></div>
+  <p class="note" style="margin-top:10px">Usa os valores do pediatra ou do folheto. A app só avisa se tentarem dar antes do intervalo ou acima do máximo.</p></div>
+  <p class="note" id="bbmvn" style="margin-top:10px"${/vitamina\s*d/i.test(m.n||'')?'':' hidden'}>${BBVDN}</p><p class="err" id="bbmerr" role="alert"></p>
+  <div class="actions">${ed?`<button class="btn r" data-act="bbmdel" data-m="${esc(m.id)}">Apagar</button>`:''}<button class="btn y" data-act="bbmsave" data-m="${esc(m.id||'')}">Guardar</button></div>`);
+  $('#bbmn').addEventListener('input',e=>{$('#bbmvn').hidden=!/vitamina\s*d/i.test(e.target.value)})}
+function bbMedSave(id){const n=$('#bbmn').value.trim(),err=$('#bbmerr');if(!n){err.textContent='Escreve o nome do medicamento.';return}
+  const day=!$('#bbmfd').hidden,hr=$('#bbmhr').value,dose=$('#bbmd').value.trim(),o=bbVdMed(id)||{},p=snap(BB()),L=p.extra.meds||[];if(day&&!/^\d\d:\d\d$/.test(hr)){err.textContent='Escolhe a hora da toma.';return}
+  const h=parseFloat(($('#bbmh').value||'').replace(',','.'))||null,mx=parseInt($('#bbmx').value)||null;
+  const m=day?{id:id||rid(),n,dose,day:1,hr,since:o.since||toIso(Date.now())}:{id:id||rid(),n,dose,h:h&&h>0?h:null,max:mx&&mx>0?mx:null};
+  p.extra.meds=id?L.map(x=>x.id===id?m:x):[...L,m];bbSaveProf(p);
+  const r=bbVdRem(m),on=day&&$('#bbmav').checked;
+  if(r&&!on)bbVdKill(r.id);
+  else if(on&&!r){const hj=bbVdAt(m,Date.now()),am=bbVdAt(m,bbVdD(-1)+DAY/2);put({id:rid(),kind:'reminder',title:bbVdTt(m),at:toIso(!bbVdToday(m)&&hj>Date.now()?hj:am),alerts:[],rep:{f:'d',n:1},extra:{bbvd:m.id,av:{m:60,q:1}}},true)}
+  else if(on&&o.hr!==hr){const z=snap(r),hj=bbVdAt(m,Date.now());z.at=toIso(!bbVdToday(m)&&hj>Date.now()?hj:bbVdAt(m,bbVdD(-1)+DAY/2));z.nag=0;z.snooze_until=null;z.title=bbVdTt(m);put(z,true)}
+  else if(on)bbVdSync();
+  toast('Medicamento guardado');bbMedSheet()}
+function bbMedDel(id){const m=bbVdMed(id),r=m&&bbVdRem(m);if(r)bbVdKill(r.id);const p=snap(BB());p.extra.meds=(p.extra.meds||[]).filter(x=>x.id!==id);bbSaveProf(p);toast('Medicamento apagado');bbMedSheet()}
+// linha em «A seguir»: por dar, ou já dada (para o outro saber)
+function bbVdNext(m){const now=Date.now(),g=bbVdToday(m),h=bbVdAt(m,now),t=m.n+(m.dose?' · '+m.dose:'');
+  if(g)return {o:bbVdD(-1)-1,k:'med',ok:1,tone:'sh',w1:'Hoje',w2:hm(ms(g.at)),t,s:'Já tomou · '+bbVdBy(g).replace(/&#?\w+;/g,''),btn:['Feito','',{}]};
+  return {o:h,wk:'med',k:'med',tone:'sh',w1:now<h?hm(h):'Hoje',w2:now<h?'hoje':'por dar',t,s:'Uma vez por dia',btn:['Dar','bbmgive',{m:m.id}],y:1}}
+// relatório: uma linha por medicamento diário, em vez de uma por toma
+function bbVdRep(t0,now){return (((BB().extra||{}).meds)||[]).filter(m=>m.day).map(m=>{const gs=bbVdGs(m).filter(x=>ms(x.at)>=t0&&ms(x.at)<=now);if(!gs.length)return '';const st=Math.max(dayStart(t0),Math.min(m.since?dayStart(ms(m.since)):1e15,...bbVdGs(m).map(x=>dayStart(ms(x.at))))),n=new Set(gs.map(x=>dayStart(ms(x.at)))).size,tt=Math.max(n,Math.round((dayStart(now)-st)/DAY)+1);
+  return `${m.n}${m.dose?' ('+m.dose+')':''}, toma diária: ${n} de ${tt} ${tt===1?'dia':'dias'}`}).filter(Boolean)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="bbvdf"],[data-act="bbvdd"]');if(!b)return;
+  if(b.dataset.act==='bbvdf'){const d=b.dataset.k==='d';b.parentElement.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#bbmfd').hidden=!d;$('#bbmfp').hidden=d;return}
+  const m=bbVdMed(b.dataset.m),i=+b.dataset.v;if(!m)return;if(!i)return bbGive(m.id);
+  const g=bbVdOn(m,bbVdD(i));if(g.length)return bbEdit(g[0].id);bbVdLog(m,bbVdAt(m,bbVdD(i)+DAY/2))});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{

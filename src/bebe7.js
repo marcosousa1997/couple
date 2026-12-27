@@ -27,7 +27,7 @@ function bbHojeRow(){const t=bbToday(),t0=dayStart(Date.now()),xi=BL().filter(x=
 const bbWk=t=>{const r=relDay(t);return r==='Hoje'||r==='Amanhã'?r:cap(DSS[lp(t).wd])+' '+lp(t).d};
 // lista única: medicamentos, consultas, plano da DGS, prazos, stock e reserva — cada linha com a sua ação
 function bbNextItems(){const p=BB(),e=(p&&p.extra)||{},now=Date.now(),t0=dayStart(now),out=[];
-  for(const m of e.meds||[]){if(!m.h)continue;const i=bbMedInfo(m);if(!i.last)continue;const due=ms(i.last.at)+m.h*3600000,nm=m.n+(m.dose?' · '+m.dose:'');
+  for(const m of e.meds||[]){if(m.day){out.push(bbVdNext(m));continue}if(!m.h)continue;const i=bbMedInfo(m);if(!i.last)continue;const due=ms(i.last.at)+m.h*3600000,nm=m.n+(m.dose?' · '+m.dose:'');
     if(!i.when)out.push({o:due,wk:'med',k:'med',tone:'sh',w1:'Agora',w2:'',t:nm,s:'Já pode dar · última às '+hm(ms(i.last.at)),btn:['Dar','bbmgive',{m:m.id}],y:1});
     else if(i.when-now<6*3600000)out.push({o:i.when,wk:'med',k:'med',tone:'sh',w1:hm(i.when),w2:'a partir',t:nm,s:'Última às '+hm(ms(i.last.at)),btn:['Ver','bbmedx',{}]})}
   for(const a of bbApptNext()){const t=ms(a.at);if(dayStart(t)-t0>7*DAY)break;const d=bbDocBy(a.extra.doc),T=BBAT[a.extra.ty]||BBAT.cons;
@@ -44,7 +44,7 @@ function bbNextItems(){const p=BB(),e=(p&&p.extra)||{},now=Date.now(),t0=dayStar
   if(so)out.push({o:so.lim,k:'pump',tone:'bb',w1:so.lim<now?'Passou':relDay(so.lim),w2:so.lim<now?'4 dias':hm(so.lim),late:so.lim<now,t:'Leite no frigorífico · '+so.left+' ml',s:'De '+bbDay(ms(so.x.at))+' às '+hm(ms(so.x.at))+' · '+bbLim(so),btn:['Ver','bbpumpx',{}]});
   else if(R.tot)out.push({o:9e15,k:'pump',tone:'bb',w1:R.tot+' ml',w2:'reserva',t:'Reserva de leite',s:[R.by.frig?'frigorífico '+R.by.frig+' ml':'',R.by.cong?'congelador '+R.by.cong+' ml':''].filter(Boolean).join(' · ')+(R.oldest?' · mais antigo de '+bbDay(R.oldest):''),btn:['Ver','bbpumpx',{}]});
   return out.sort((a,c)=>a.o-c.o)}
-function bbNextHTML(night){let L=bbNextItems();if(night)L=L.filter(x=>x.k==='med');if(!L.length)return '';
+function bbNextHTML(night){let L=bbNextItems();if(night)L=L.filter(x=>x.k==='med'&&!x.ok);if(!L.length)return '';
   const all=!!S.bbNxAll,show=all?L:L.slice(0,4);
   const btn=x=>{const [l,act,d]=x.btn;if(act==='tel')return `<a class="sbtn bbnxb" href="${esc(bbTelH(d.tel))}">${bbG('fone',14)}${l}</a>`;if(!act)return `<em class="bbnxe">${l}</em>`;
     return `<button class="sbtn bbnxb${x.y?' y':''}" data-act="${act}"${Object.entries(d).map(([k,v])=>` data-${k}="${esc(v)}"`).join('')}>${l}</button>`};
@@ -71,7 +71,7 @@ function bbSaudeProx(){const nx=bbApptNext()[0],b=bbBirth();
   <div class="bbpxa">${P.k==='c'?`<button class="btn y" data-act="bbcal" data-k="${esc(P.x.k)}">Marcar</button>`:`<button class="btn y" data-act="bbchkd" data-k="${esc(P.x.k)}" data-t="${esc(P.x.t)}">Ver</button>`}${doc?`<a class="btn bbpxc" href="${esc(bbTelH(doc.tel))}">${bbG('fone',17)}Ligar</a>`:''}</div></div>`}
 function bbSaudeTiles(){const b=bbBolVals(),nf=BOLS.filter(s=>s.show(b).some(r=>r[1]!=null&&r[1]!=='')).length,ds=bbDocs(),p=BB(),sex=p.extra&&p.extra.sex,lw=bbGrows().find(x=>x.extra.w>0),bd=bbBirth();
   let gsub='Sem medições';if(lw){const pc=sex&&bd!=null?bbPct('wfa',sex,Math.round((dayStart(ms(lw.at))-bd)/DAY),+lw.extra.w):null;gsub=GROW.w.f(+lw.extra.w)+' kg'+(pc!=null?' · '+bbPctTxt(pc):'')}
-  let msub='Doses e intervalos';for(const m of (p.extra&&p.extra.meds)||[]){const i=bbMedInfo(m);if(i.last&&m.h){msub=i.when?m.n+' a partir das '+hm(i.when):m.n+': já pode dar';break}}
+  let msub='Doses e intervalos';for(const m of (p.extra&&p.extra.meds)||[]){if(m.day){const g=bbVdToday(m);msub=esc(m.n)+(g?': hoje às '+hm(ms(g.at)):': por dar hoje');break}const i=bbMedInfo(m);if(i.last&&m.h){msub=i.when?m.n+' a partir das '+hm(i.when):m.n+': já pode dar';break}}
   const T=(act,k,ic,tn,l,s)=>`<button class="bbtil" data-act="${act}"${k?` data-k="${k}"`:''}>${bbTl(ic,tn)}<b>${l}</b><small>${esc(s)}</small></button>`;
   return `<div class="bbtils">${T('bbtab','boletim','bol','sh','Boletim digital',nf?nf+' de '+BOLS.length+' partes':'Por preencher')}${T('bbtab','medicos','esteto','ev','Médicos',ds.length?ds.length+(ds.length===1?' ficha':' fichas'):'Juntar fichas')}${T('bbtab','cresc','cresc','ta','Crescimento',gsub)}${T('bbmedx','','med','re','Medicamentos',msub)}</div>`}
 
