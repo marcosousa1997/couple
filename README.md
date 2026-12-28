@@ -33,6 +33,7 @@ No SQL Editor, cola `supabase/cron.sql` e carrega em **Run**.
 
 ## Atualizações
 - **Atualização 2** (Siri, resumo da manhã, listas modelo, Continente): corre `supabase/002_novidades.sql` no SQL Editor e volta a colar `supabase/functions/couple/index.ts` na função `couple` (Code → Deploy).
+- **Atualização 5.22.0** (o intervalo entre mamadas aparece escrito, «a cada 3h», e muda-se no cartão da próxima mamada, na mamada a decorrer e no lembrete): só a app; não há SQL.
 - **Atualização 5.21.0** (medicamentos de toma diária, como a vitamina D: últimos 7 dias, aviso de hora a hora até estar registada, linha em «A seguir» e confirmação se já tiver sido dada nesse dia): só a app; não há SQL.
 - **Atualização 5.20.0** (gráfico «Leite no copo» na Semana: um ponto por mamada, média de cada dia, por metade do dia e comparação com a semana anterior): só a app; não há SQL.
 - **Atualização 5.19.0** (o Dia passa a ter o desenho da Semana: total do dia em colunas e minutos por lado; a Semana ganha a média por mamada: minutos, ml no copo e intervalo): só a app; não há SQL.

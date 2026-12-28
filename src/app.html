@@ -718,6 +718,8 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 .bbstp button{width:44px;height:44px;border-radius:12px;border:0;background:var(--plane);color:var(--ink);font-size:22px;cursor:pointer}
 .bbcup{background:var(--card);border-radius:16px;padding:4px 6px 4px 14px;margin-top:10px}
 .bblv .bbla{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px}.bblv .bbla .btn{min-height:52px}
+.bbivb{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;padding:0 12px 0 14px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer;text-align:left}.bbivb span{flex:1;min-width:0;color:var(--mute);font-variant-numeric:tabular-nums}.bbivb b{font-weight:600;white-space:nowrap}.bbivb svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.bbib.bbivc{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 10px;font-size:14px;font-weight:600;white-space:nowrap}.bbib.bbivc svg{width:18px;height:18px}
 .bblvx{display:block;margin:8px auto 0;font-size:13.5px}
 /* últimas 12 horas */
 .bbstr{display:block;width:100%;background:var(--card);border:0;border-radius:20px;padding:14px 14px 12px;box-shadow:var(--shadow);margin-top:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
@@ -815,7 +817,7 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.21.0';
+const VERSION='5.22.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2031,7 +2033,7 @@ function openItem(id){
     const s=sheet(shHead('Lembrete')+`<p class="big2">${esc(it.title)}</p><p class="note" style="margin:0"><b class="rtm${pend?' due':''}">${relT(t)}</b> · ${relDay(t)} às ${hm(t)} ${whoH(it)} ${it.rep?'· '+esc(repTxt(it.rep,it.at)):''}</p><p class="note" style="margin:4px 0 0">${esc(avTxt(it))}${pend&&it.next_alert_at&&ms(it.next_alert_at)>Date.now()?` · volta a avisar ${relDay(ms(it.next_alert_at)).toLowerCase()} às ${hm(ms(it.next_alert_at))}`:''}</p>${it.notes?`<p>${esc(it.notes)}</p>`:''}
     <div class="stack"><button class="btn y" data-act="done" data-id="${esc(id)}">Feito</button></div>
     <label class="f">${pend?'Adiar':'Adiar para'}</label><div class="chips">${snoozeOpts().map(([l,t])=>`<button class="chip" data-act="snzt" data-id="${esc(id)}" data-t="${t}">${l}</button>`).join('')}<button class="chip" data-act="snzo" data-id="${esc(id)}">${IC.clock.replace('<svg','<svg class="ic"')}Outra hora</button></div><div class="snzo" hidden><input type="datetime-local" id="snzdt" value="${ymd(t+DAY)}T${hm2(t)}"><button class="btn y" data-act="snzgo" data-id="${esc(id)}">Adiar</button></div>
-    <div class="actions"><button class="btn" data-act="edit" data-id="${esc(id)}" style="flex:1">Editar</button></div>`);
+    <div class="actions">${it.extra&&it.extra.bbfeed&&BB()?`<button class="btn" data-act="bbfi" style="flex:1 1 100%">${IC.clock.replace('<svg','<svg class="ic"')}Mudar o intervalo · ${bbIvT()}</button>`:''}<button class="btn" data-act="edit" data-id="${esc(id)}" style="flex:1">${it.extra&&it.extra.bbfeed?'Editar só este aviso':'Editar'}</button></div>`);
     return s;
   }
   editor(it.kind,it);

@@ -718,6 +718,8 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 .bbstp button{width:44px;height:44px;border-radius:12px;border:0;background:var(--plane);color:var(--ink);font-size:22px;cursor:pointer}
 .bbcup{background:var(--card);border-radius:16px;padding:4px 6px 4px 14px;margin-top:10px}
 .bblv .bbla{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px}.bblv .bbla .btn{min-height:52px}
+.bbivb{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;padding:0 12px 0 14px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer;text-align:left}.bbivb span{flex:1;min-width:0;color:var(--mute);font-variant-numeric:tabular-nums}.bbivb b{font-weight:600;white-space:nowrap}.bbivb svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.bbib.bbivc{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 10px;font-size:14px;font-weight:600;white-space:nowrap}.bbib.bbivc svg{width:18px;height:18px}
 .bblvx{display:block;margin:8px auto 0;font-size:13.5px}
 /* últimas 12 horas */
 .bbstr{display:block;width:100%;background:var(--card);border:0;border-radius:20px;padding:14px 14px 12px;box-shadow:var(--shadow);margin-top:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
@@ -1179,7 +1181,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.21.0';
+const VERSION='5.22.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2395,7 +2397,7 @@ function openItem(id){
     const s=sheet(shHead('Lembrete')+`<p class="big2">${esc(it.title)}</p><p class="note" style="margin:0"><b class="rtm${pend?' due':''}">${relT(t)}</b> · ${relDay(t)} às ${hm(t)} ${whoH(it)} ${it.rep?'· '+esc(repTxt(it.rep,it.at)):''}</p><p class="note" style="margin:4px 0 0">${esc(avTxt(it))}${pend&&it.next_alert_at&&ms(it.next_alert_at)>Date.now()?` · volta a avisar ${relDay(ms(it.next_alert_at)).toLowerCase()} às ${hm(ms(it.next_alert_at))}`:''}</p>${it.notes?`<p>${esc(it.notes)}</p>`:''}
     <div class="stack"><button class="btn y" data-act="done" data-id="${esc(id)}">Feito</button></div>
     <label class="f">${pend?'Adiar':'Adiar para'}</label><div class="chips">${snoozeOpts().map(([l,t])=>`<button class="chip" data-act="snzt" data-id="${esc(id)}" data-t="${t}">${l}</button>`).join('')}<button class="chip" data-act="snzo" data-id="${esc(id)}">${IC.clock.replace('<svg','<svg class="ic"')}Outra hora</button></div><div class="snzo" hidden><input type="datetime-local" id="snzdt" value="${ymd(t+DAY)}T${hm2(t)}"><button class="btn y" data-act="snzgo" data-id="${esc(id)}">Adiar</button></div>
-    <div class="actions"><button class="btn" data-act="edit" data-id="${esc(id)}" style="flex:1">Editar</button></div>`);
+    <div class="actions">${it.extra&&it.extra.bbfeed&&BB()?`<button class="btn" data-act="bbfi" style="flex:1 1 100%">${IC.clock.replace('<svg','<svg class="ic"')}Mudar o intervalo · ${bbIvT()}</button>`:''}<button class="btn" data-act="edit" data-id="${esc(id)}" style="flex:1">${it.extra&&it.extra.bbfeed?'Editar só este aviso':'Editar'}</button></div>`);
     return s;
   }
   editor(it.kind,it);
@@ -3124,11 +3126,14 @@ function bbRing(){const pl=bbFeedPlan();if(!pl)return '';const now=Date.now(),a=
     <div class="bbrt"><b data-cd="${pl.next}">${late?'+'+bbHM(-left):bbHM(left)}</b><small>${late?'passou da hora':'até à mamada'}</small><span>≈ ${hm(pl.next)}</span></div></div>
     <div class="bbcdi"><b>Próxima mamada</b><small>Última às ${hm(a)}${pl.lf.extra.how==='bib'?' · biberão':''}</small><small>A cada ${bbHM(pl.iv)}${pl.auto?' (média dela)':''}</small>
     <div class="bbcda"><button class="sbtn" data-act="bbfi" aria-label="Mudar o intervalo">${bbI('clock')}${pl.auto?'Média':bbHM(pl.iv)}</button><button class="sbtn${e.fnot?' on':''}" data-act="bbfnot" aria-pressed="${!!e.fnot}">${bbI('bell')}${e.fnot?'Avisa':'Avisar'}</button></div></div></div>`}
+// «a cada 3h», escrito nos sítios onde se muda o intervalo: cartão da próxima mamada, mamada a decorrer e lembrete
+const bbIvF=v=>{const t=Math.round(v/MIN),h=Math.floor(t/60),m=t%60;return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+' min'};
+function bbIvT(){const pl=bbFeedPlan(),e=(BB()&&BB().extra)||{},iv=pl?pl.iv:e.fi?e.fi*MIN:bbFeedAvg();if(!iv)return 'escolher intervalo';return 'a cada '+bbIvF(iv)+(e.fi?'':' (média)')}
 function bbFiSheet(){const e=(BB().extra)||{},avg=bbFeedAvg(),cur=e.fi||0;
   sheet(shHead('Intervalo entre mamadas')+`<p class="note" style="margin-top:8px">Conta do início de uma mamada ao início da seguinte. Usa o que o pediatra ou a enfermeira vos disseram.</p>
-  <div class="bbml" style="margin-top:12px">${[120,150,180,210,240].map(v=>`<button class="${cur===v?'on':''}" data-act="bbfiset" data-v="${v}">${bbHM(v*MIN)}</button>`).join('')}<button class="${!cur?'on':''}" data-act="bbfiset" data-v="0">Média${avg?' '+bbHM(avg):''}</button></div>
+  <div class="bbml" style="margin-top:12px">${[120,150,180,210,240].map(v=>`<button class="${cur===v?'on':''}" data-act="bbfiset" data-v="${v}">${bbIvF(v*MIN)}</button>`).join('')}<button class="${!cur?'on':''}" data-act="bbfiset" data-v="0">Média${avg?' '+bbIvF(avg):''}</button></div>
   <div class="row2" style="margin-top:10px"><div><label class="f" for="bbfih">Outro (h)</label><input id="bbfih" type="number" inputmode="numeric" min="0" max="8" placeholder="3"></div><div><label class="f" for="bbfim">min</label><input id="bbfim" type="number" inputmode="numeric" min="0" max="59" step="5" placeholder="0"></div></div>
-  <p class="note" style="margin-top:10px">${avg?'A média dela nas últimas 24 horas é '+bbHM(avg)+'.':'A média aparece quando houver pelo menos 4 mamadas nas últimas 24 horas.'}</p>
+  <p class="note" style="margin-top:10px">${avg?'A média dela nas últimas 24 horas é '+bbIvF(avg)+'.':'A média aparece quando houver pelo menos 4 mamadas nas últimas 24 horas.'}</p>
   <div class="actions"><button class="btn y" data-act="bbfiset">Guardar</button></div>`)}
 // o lembrete da mamada acompanha a última mamada registada (os dois telemóveis recebem o aviso)
 function bbFeedNotifySync(){const p=BB();if(!p)return;const e=p.extra||{},pl=bbFeedPlan(),r=all('reminder').find(x=>x.extra&&x.extra.bbfeed);
@@ -3307,7 +3312,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   switch(a){
     case 'bbfi':return bbFiSheet();
     case 'bbfiset':{let v=d.v!=null?+d.v:null;if(v==null){const h=parseInt($('#bbfih').value)||0,m=parseInt($('#bbfim').value)||0;v=h*60+m;if(v<30||v>480)return toast('Escolhe um intervalo entre 30 min e 8 h')}
-      const p=snap(BB());p.extra={...p.extra,fi:v||0};put(p,true);closeSheet(true);bbFeedNotifySync();render();return toast(v?'A cada '+bbHM(v*MIN):'A usar a média dela')}
+      const p=snap(BB());p.extra={...p.extra,fi:v||0};put(p,true);closeSheet(true);bbFeedNotifySync();render();const pl=bbFeedPlan(),x=bbIvT();if(!v&&!(pl&&pl.iv))return toast('A média aparece com 4 mamadas em 24 horas');return toast(x[0].toUpperCase()+x.slice(1)+(pl&&pl.next>Date.now()?' · próxima ≈ '+hm(pl.next):''))}
     case 'bbfnot':{const p=snap(BB()),on=!(p.extra&&p.extra.fnot);p.extra={...p.extra,fnot:on};put(p,true);bbFeedNotifySync();render();return toast(on?'Os dois recebem um aviso na hora da mamada':'Aviso da mamada desligado')}
     case 'bbpumpx':return bbPumpSheet();
     case 'bbpsd':lset('bbpsd',d.k);return press();
@@ -3471,6 +3476,7 @@ function bbLive(rf){const d=bbSegDur(rf),cur=bbFeedSide(rf),pz=bbPaused(rf),cup=
   <b class="bblvt" data-fd="T">${bbClk(d.E+d.D)}</b><div class="bblvs">${sb('E')}${sb('D')}</div>
   <div class="bbstp bbcup"><span>Copo coletor</span><div><button data-act="bbcup" data-v="-5" aria-label="Menos 5 ml">−</button><b>${cup} ml</b><button data-act="bbcup" data-v="5" aria-label="Mais 5 ml">+</button></div></div>
   <div class="bbla"><button class="btn" data-act="bbpause">${pz?'Continuar':'Pausa'}</button><button class="btn y" data-act="bbfend2">Terminar</button></div>
+  ${(()=>{const pl=bbFeedPlan();return `<button class="bbivb" data-act="bbfi">${bbI('clock')}<span>${pl&&pl.next?'Próxima ≈ '+hm(pl.next):'Próxima mamada'}</span><b>${bbIvT()}</b>${bbI('chevr')}</button>`})()}
   <button class="link bblvx" data-act="bbedit" data-id="${esc(rf.id)}">Corrigir hora ou tempos</button></div>`}
 function bbPause(){const r=bbRunning('feed');if(!r)return;const n=snap(r),pz=[...((n.extra&&n.extra.pz)||[])],now=toIso(Date.now());
   if(pz.length&&!pz[pz.length-1].b)pz[pz.length-1]={...pz[pz.length-1],b:now};else pz.push({a:now,b:null});n.extra={...n.extra,pz};put(n)}
@@ -3489,7 +3495,7 @@ function bbStatus(){const pl=bbFeedPlan(),now=Date.now(),e=(BB().extra)||{},nx=b
     h+=`<div class="bbscr"><div class="bbrg2${late?' bblate':''}"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="${R}" class="bg"/>${pl.iv?`<circle cx="52" cy="52" r="${R}" class="fg" data-cd0="${a}" data-cd1="${pl.next}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 52 52)"/>`:''}</svg>
       <div>${pl.iv?`<b data-cd="${pl.next}">${late?'+'+bbHM(-left):bbHM(left)}</b><small>${late?'atrasada':'em falta'}</small>`:`<b data-agohm="${a}">${bbHM(now-a)}</b><small>desde a última</small>`}</div></div>
       <div class="bbsct"><small>Próxima mamada</small>${pl.next?`<b class="bbbg">≈ ${hm(pl.next)}</b>`:'<b>Sem intervalo</b>'}<small>Última às ${hm(a)} · ${pl.lf.extra.how==='bib'?'biberão '+(pl.lf.extra.ml||'')+' ml':bbTxt(pl.lf).replace('Mama · ','')}</small>
-      <div class="bbscb">${nx?`<span class="bbchip">Começar pela ${SIDE[nx].toLowerCase()}</span>`:''}<button class="bbib" data-act="bbfi" aria-label="Intervalo entre mamadas: ${pl.auto?'média':bbHM(pl.iv||0)}">${bbI('clock')}</button><button class="bbib${e.fnot?' on':''}" data-act="bbfnot" aria-pressed="${!!e.fnot}" aria-label="Avisar os dois na hora da mamada">${bbI('bell')}</button></div></div></div>`}
+      <div class="bbscb">${nx?`<span class="bbchip">Começar pela ${SIDE[nx].toLowerCase()}</span>`:''}<button class="bbib bbivc" data-act="bbfi" aria-label="Mudar o intervalo entre mamadas, ${bbIvT()}">${bbI('clock')}${pl.auto&&pl.iv?'média '+bbIvF(pl.iv):pl.iv?bbIvT():'intervalo'}</button><button class="bbib${e.fnot?' on':''}" data-act="bbfnot" aria-pressed="${!!e.fnot}" aria-label="Avisar os dois na hora da mamada">${bbI('bell')}</button></div></div></div>`}
   // sono
   if(rs)h+=`<div class="bbscl"><div><span>A dormir há <b data-agohm="${ms(rs.at)}">${bbHM(now-ms(rs.at))}</b></span><small>desde as ${hm(ms(rs.at))}</small></div><div class="bbnb"><i style="width:100%"></i></div></div>`;
   else if(ls&&ls.end_at&&now-ms(ls.end_at)<8*3600000){const aw=now-ms(ls.end_at),w=bbWakeMed();

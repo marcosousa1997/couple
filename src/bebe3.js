@@ -20,11 +20,14 @@ function bbRing(){const pl=bbFeedPlan();if(!pl)return '';const now=Date.now(),a=
     <div class="bbrt"><b data-cd="${pl.next}">${late?'+'+bbHM(-left):bbHM(left)}</b><small>${late?'passou da hora':'até à mamada'}</small><span>≈ ${hm(pl.next)}</span></div></div>
     <div class="bbcdi"><b>Próxima mamada</b><small>Última às ${hm(a)}${pl.lf.extra.how==='bib'?' · biberão':''}</small><small>A cada ${bbHM(pl.iv)}${pl.auto?' (média dela)':''}</small>
     <div class="bbcda"><button class="sbtn" data-act="bbfi" aria-label="Mudar o intervalo">${bbI('clock')}${pl.auto?'Média':bbHM(pl.iv)}</button><button class="sbtn${e.fnot?' on':''}" data-act="bbfnot" aria-pressed="${!!e.fnot}">${bbI('bell')}${e.fnot?'Avisa':'Avisar'}</button></div></div></div>`}
+// «a cada 3h», escrito nos sítios onde se muda o intervalo: cartão da próxima mamada, mamada a decorrer e lembrete
+const bbIvF=v=>{const t=Math.round(v/MIN),h=Math.floor(t/60),m=t%60;return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+' min'};
+function bbIvT(){const pl=bbFeedPlan(),e=(BB()&&BB().extra)||{},iv=pl?pl.iv:e.fi?e.fi*MIN:bbFeedAvg();if(!iv)return 'escolher intervalo';return 'a cada '+bbIvF(iv)+(e.fi?'':' (média)')}
 function bbFiSheet(){const e=(BB().extra)||{},avg=bbFeedAvg(),cur=e.fi||0;
   sheet(shHead('Intervalo entre mamadas')+`<p class="note" style="margin-top:8px">Conta do início de uma mamada ao início da seguinte. Usa o que o pediatra ou a enfermeira vos disseram.</p>
-  <div class="bbml" style="margin-top:12px">${[120,150,180,210,240].map(v=>`<button class="${cur===v?'on':''}" data-act="bbfiset" data-v="${v}">${bbHM(v*MIN)}</button>`).join('')}<button class="${!cur?'on':''}" data-act="bbfiset" data-v="0">Média${avg?' '+bbHM(avg):''}</button></div>
+  <div class="bbml" style="margin-top:12px">${[120,150,180,210,240].map(v=>`<button class="${cur===v?'on':''}" data-act="bbfiset" data-v="${v}">${bbIvF(v*MIN)}</button>`).join('')}<button class="${!cur?'on':''}" data-act="bbfiset" data-v="0">Média${avg?' '+bbIvF(avg):''}</button></div>
   <div class="row2" style="margin-top:10px"><div><label class="f" for="bbfih">Outro (h)</label><input id="bbfih" type="number" inputmode="numeric" min="0" max="8" placeholder="3"></div><div><label class="f" for="bbfim">min</label><input id="bbfim" type="number" inputmode="numeric" min="0" max="59" step="5" placeholder="0"></div></div>
-  <p class="note" style="margin-top:10px">${avg?'A média dela nas últimas 24 horas é '+bbHM(avg)+'.':'A média aparece quando houver pelo menos 4 mamadas nas últimas 24 horas.'}</p>
+  <p class="note" style="margin-top:10px">${avg?'A média dela nas últimas 24 horas é '+bbIvF(avg)+'.':'A média aparece quando houver pelo menos 4 mamadas nas últimas 24 horas.'}</p>
   <div class="actions"><button class="btn y" data-act="bbfiset">Guardar</button></div>`)}
 // o lembrete da mamada acompanha a última mamada registada (os dois telemóveis recebem o aviso)
 function bbFeedNotifySync(){const p=BB();if(!p)return;const e=p.extra||{},pl=bbFeedPlan(),r=all('reminder').find(x=>x.extra&&x.extra.bbfeed);
@@ -203,7 +206,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   switch(a){
     case 'bbfi':return bbFiSheet();
     case 'bbfiset':{let v=d.v!=null?+d.v:null;if(v==null){const h=parseInt($('#bbfih').value)||0,m=parseInt($('#bbfim').value)||0;v=h*60+m;if(v<30||v>480)return toast('Escolhe um intervalo entre 30 min e 8 h')}
-      const p=snap(BB());p.extra={...p.extra,fi:v||0};put(p,true);closeSheet(true);bbFeedNotifySync();render();return toast(v?'A cada '+bbHM(v*MIN):'A usar a média dela')}
+      const p=snap(BB());p.extra={...p.extra,fi:v||0};put(p,true);closeSheet(true);bbFeedNotifySync();render();const pl=bbFeedPlan(),x=bbIvT();if(!v&&!(pl&&pl.iv))return toast('A média aparece com 4 mamadas em 24 horas');return toast(x[0].toUpperCase()+x.slice(1)+(pl&&pl.next>Date.now()?' · próxima ≈ '+hm(pl.next):''))}
     case 'bbfnot':{const p=snap(BB()),on=!(p.extra&&p.extra.fnot);p.extra={...p.extra,fnot:on};put(p,true);bbFeedNotifySync();render();return toast(on?'Os dois recebem um aviso na hora da mamada':'Aviso da mamada desligado')}
     case 'bbpumpx':return bbPumpSheet();
     case 'bbpsd':lset('bbpsd',d.k);return press();
