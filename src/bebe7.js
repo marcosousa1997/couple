@@ -1,5 +1,6 @@
 /* ===== 5.9.0: nova arrumação — Agora · Registos · Saúde · Mais ===== */
-Object.assign(BBG,{div:'<path d="M12 21v-5.5a4 4 0 0 0-1.2-2.8L4 5.5"/><path d="M13.8 12 20 5.5"/><path d="M4 10V5.5h4.5M20 10V5.5h-4.5"/>',
+Object.assign(BBG,{sonda:'<path d="M8 6h7v6.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z"/><path d="M11.5 6V2.5M9 2.5h5"/><path d="M8 9.5h2.8"/><path d="M11.5 14.5v1.2c0 3.6 7 1.4 7 5.8"/>',
+ div:'<path d="M12 21v-5.5a4 4 0 0 0-1.2-2.8L4 5.5"/><path d="M13.8 12 20 5.5"/><path d="M4 10V5.5h4.5M20 10V5.5h-4.5"/>',
  fone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
   certo:'<path d="M20 6 9 17l-5-5"/>',
   banho:'<path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.7 3 4 3.7 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M10 5 8 7M2 12h20M7 19v2M17 19v2"/>'});
@@ -18,7 +19,7 @@ function bbBathSave(){const v=$('#bbbh').value||hm(Date.now());let t=fromYmd(ymd
 function bbRegSheet(){const rf=bbRunning('feed'),rs=bbRunning('sleep'),ls=bbLast('sleep'),nx=bbNextSide(),now=Date.now(),lb=BL().find(x=>bbt(x)==='feed'&&(x.extra||{}).how==='bib'&&!bbIsLinked(x));
   const B=(act,ic,tone,l,s)=>`<button class="bbrsb t-${tone}" data-act="${act}"><span class="i">${bbG(ic,26)}</span><b>${l}</b><small>${esc(s)}</small></button>`;
   const T=(act,ic,tone,l)=>`<button class="bbrss" data-act="${act}">${bbTl(ic,tone,18)}<b>${l}</b></button>`;
-  sheet(shHead('Registar')+`<div class="bbrsg">${B('bbsh-mama','mama','bb',rf?'Mamada a decorrer':'Mama',rf?'Ver o cartão':nx?'Começar pela '+SIDE[nx].toLowerCase():'Começar')}${B('bbsh-bib','bib','ev','Biberão',lb&&lb.extra.ml?'Último: '+lb.extra.ml+' ml':'Fórmula ou leite materno')}${B('bbsh-dia','fralda','xi','Fralda','Xixi, cocó, os dois ou seca')}${B('bbsh-sono',rs?'sol':'sono','sl',rs?'Acordou':'Sono',rs?'A dormir desde as '+hm(ms(rs.at)):ls&&ls.end_at?bbSexA()+' há '+bbDur(now-ms(ls.end_at)):'Começar o sono')}</div>
+  sheet(shHead('Registar')+`<div class="bbrsg">${B('bbsh-mama','mama','bb',rf?'Mamada a decorrer':'Mama',rf?'Ver o cartão':nx?'Começar pela '+SIDE[nx].toLowerCase():'Começar')}${B('bbsh-bib','bib','ev','Biberão ou sonda',lb&&lb.extra.ml?'Último: '+lb.extra.ml+' ml':'Fórmula ou leite materno')}${B('bbsh-dia','fralda','xi','Fralda','Xixi, cocó, os dois ou seca')}${B('bbsh-sono',rs?'sol':'sono','sl',rs?'Acordou':'Sono',rs?'A dormir desde as '+hm(ms(rs.at)):ls&&ls.end_at?bbSexA()+' há '+bbDur(now-ms(ls.end_at)):'Começar o sono')}</div>
   <p class="bbrsh">Outros registos</p><div class="bbrs3">${T('bbbath','banho','ev','Banho')}${T('bbtemp','temp','sh','Temperatura')}${T('bbmedx','med','sh','Medicamento')}${T('bbpumpx','pump','bb','Extração')}${T('bbgrow','regua','ta','Medição')}${T('bbzapn','esteto','ev','Consulta ou exame')}${T('bbdnew','foto','re','Nota ou foto')}</div>`)}
 
 /* --- Agora: números de hoje e «A seguir» --- */

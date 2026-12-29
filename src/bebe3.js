@@ -18,7 +18,7 @@ function bbRing(){const pl=bbFeedPlan();if(!pl)return '';const now=Date.now(),a=
   const left=pl.next-now,late=left<0,frac=Math.max(0,Math.min(1,(now-a)/pl.iv)),e=(BB().extra)||{};
   return `<div class="bbcd${late?' late':''}"><div class="bbrg"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" class="bg"/><circle cx="66" cy="66" r="${R}" class="fg" data-cd0="${a}" data-cd1="${pl.next}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-frac)).toFixed(1)}" transform="rotate(-90 66 66)"/></svg>
     <div class="bbrt"><b data-cd="${pl.next}">${late?'+'+bbHM(-left):bbHM(left)}</b><small>${late?'passou da hora':'até à mamada'}</small><span>≈ ${hm(pl.next)}</span></div></div>
-    <div class="bbcdi"><b>Próxima mamada</b><small>Última às ${hm(a)}${pl.lf.extra.how==='bib'?' · biberão':''}</small><small>A cada ${bbHM(pl.iv)}${pl.auto?' (média dela)':''}</small>
+    <div class="bbcdi"><b>Próxima mamada</b><small>Última às ${hm(a)}${pl.lf.extra.how==='bib'?' · '+bbViaN(pl.lf).toLowerCase():''}</small><small>A cada ${bbHM(pl.iv)}${pl.auto?' (média dela)':''}</small>
     <div class="bbcda"><button class="sbtn" data-act="bbfi" aria-label="Mudar o intervalo">${bbI('clock')}${pl.auto?'Média':bbHM(pl.iv)}</button><button class="sbtn${e.fnot?' on':''}" data-act="bbfnot" aria-pressed="${!!e.fnot}">${bbI('bell')}${e.fnot?'Avisa':'Avisar'}</button></div></div></div>`}
 // «a cada 3h», escrito nos sítios onde se muda o intervalo: cartão da próxima mamada, mamada a decorrer e lembrete
 const bbIvF=v=>{const t=Math.round(v/MIN),h=Math.floor(t/60),m=t%60;return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+' min'};
@@ -106,7 +106,7 @@ function bbPumpSheet(){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',R=bb
   <label class="f">Onde fica</label><div class="seg bbseg">${Object.entries(BBST).map(([k,l])=>`<button data-act="bbpst" data-k="${k}" aria-pressed="${st===k}">${l}</button>`).join('')}</div>
   <label class="f">Quantidade (ml)</label><div class="bbml">${[30,60,90,120,150,180].map(v=>`<button class="${last&&last.extra.ml===v?'on':''}" data-act="bbpump" data-v="${v}">${v}</button>`).join('')}</div>
   <div class="addbar" style="margin:10px 0 0"><input id="bbpml" type="number" inputmode="numeric" min="1" max="600" placeholder="Outra quantidade"><button class="btn y" data-act="bbpump">Registar</button></div>
-  <p class="note" style="margin-top:10px">«Dar» regista o biberão e desconta-o daqui. Também podes registar um biberão e escolher «Do frio».</p>`)}
+  <p class="note" style="margin-top:10px">«Dar» regista o que ela bebeu, por biberão ou sonda, e desconta-o daqui.</p>`)}
 function bbPumpLog(v){const sd=lget('bbpsd')||'A',st=lget('bbpst')||'frig',it=bbLog({t:'pump',ml:v,sd,st},'Extração');closeSheet(true);bbUndoNew(it,'Extração de '+v+' ml'+(st==='logo'?'':' · '+BBST[st].toLowerCase()))}
 
 /* --- sons calmantes (gerados na hora, em ciclo, sem ficheiros) --- */
@@ -155,7 +155,7 @@ async function bbReport(days){closeSheet(true);toast('A gerar o PDF…');
   const slp=BL().filter(x=>bbt(x)==='sleep').reduce((s,x)=>s+Math.max(0,Math.min(x.end_at?ms(x.end_at):now,now)-Math.max(ms(x.at),t0)),0);
   const longest=T('sleep').filter(x=>x.end_at).reduce((m,x)=>Math.max(m,ms(x.end_at)-ms(x.at)),0);
   const sd=ma.reduce((o,x)=>{const d=bbSegDur(x);o.E+=d.E;o.D+=d.D;return o},{E:0,D:0});
-  const mlB=bi.reduce((s,x)=>s+(+x.extra.ml||0),0),mlF=bi.filter(x=>x.extra.lk!=='mat').reduce((s,x)=>s+(+x.extra.ml||0),0),mlP=pu.reduce((s,x)=>s+(+x.extra.ml||0),0);
+  const mlB=bi.reduce((s,x)=>s+(+x.extra.ml||0),0),mlS=bi.filter(bbSonda).reduce((s,x)=>s+(+x.extra.ml||0),0),mlF=bi.filter(x=>x.extra.lk!=='mat').reduce((s,x)=>s+(+x.extra.ml||0),0),mlP=pu.reduce((s,x)=>s+(+x.extra.ml||0),0);
   const dd=t=>{const p=lp(t);return pad(p.d)+'/'+pad(p.m)+'/'+p.y},dh=t=>dd(t)+' '+hm(t),f1=v=>String(Math.round(v*10)/10).replace('.',','),hs=d=>f1(d/3600000)+' h';
   const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,M=16,R=W-M;let y=0;
   const need=h=>{if(y+h>280){d.addPage();y=18}};
@@ -174,9 +174,9 @@ async function bbReport(days){closeSheet(true);toast('A gerar o PDF…');
   if(gs.length){H('Crescimento');for(const x of gs){const day=b!=null?Math.round((dayStart(ms(x.at))-b)/DAY):null,parts=Object.entries(GROW).filter(([k])=>x.extra[k]>0).map(([k,g])=>{const pc=sex&&day!=null?bbPct(g.ind,sex,day,+x.extra[k]):null;return g.n+' '+g.f(+x.extra[k])+' '+g.u+(pc!=null?' ('+bbPctTxt(pc)+')':'')});P(dd(ms(x.at))+' — '+parts.join(' · '))}
     if(sex)P('Percentis das curvas da OMS.',false)}
   // alimentação
-  H('Alimentação');KV([['Mamadas (total)',fe.length],['Por dia',f1(fe.length/nd)],['Biberão',mlB?mlB+' ml':'—'],['Biberão por dia',mlB?Math.round(mlB/nd)+' ml':'—']]);
+  H('Alimentação');KV([['Mamadas (total)',fe.length],['Por dia',f1(fe.length/nd)],['Biberão',mlB-mlS?mlB-mlS+' ml':'—'],...(mlS?[['Por sonda',mlS+' ml']]:[]),[mlS?'Os dois por dia':'Biberão por dia',mlB?Math.round(mlB/nd)+' ml':'—']]);
   if(ma.length)P(`Ao peito: ${ma.length} mamadas, em média ${bbDur(ma.reduce((s,x)=>s+ms(x.end_at)-ms(x.at),0)/ma.length)} (esquerda ${bbDur(sd.E)}, direita ${bbDur(sd.D)} no total).`);
-  if(bi.length)P(`Biberão: ${bi.length} (${mlF} ml de fórmula, ${mlB-mlF} ml de leite materno).`);
+  if(bi.length){const so=bi.filter(bbSonda).length;P(`${so===bi.length?'Por sonda':so?'Biberão e sonda':'Biberão'}: ${bi.length}${so&&so<bi.length?`, ${so} por sonda`:''} (${mlF} ml de fórmula, ${mlB-mlF} ml de leite materno).`)}
   if(pu.length)P(`Extrações: ${pu.length}, total ${mlP} ml.`);
   const per=(fn)=>{const o=[];for(let i=0;i<nd;i++){const a=dayStart(t0)+i*DAY;o.push({l:pad(lp(a).d)+'/'+pad(lp(a).m),v:fn(a,a+DAY)})}return o};
   bars('Mamadas por dia',per((a,z)=>fe.filter(x=>ms(x.at)>=a&&ms(x.at)<z).length),v=>String(v));
