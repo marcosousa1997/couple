@@ -630,6 +630,11 @@ a.btn.bbpxc:not(.y){color:var(--ink)}
 .bbzdb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:2px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .bbzsm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mute)}
 .bbznx{display:flex;align-items:center;gap:5px;margin-top:3px;color:var(--bb);font-size:12.5px;font-weight:600}
+.atx small.bbznx{color:var(--bb);font-size:12.5px;display:flex;align-items:center}.atx small.bbznx .ic{width:14px;height:14px;flex:none}.atx small.bbznx.sg{color:var(--tRe)}
+.bbzlks{display:flex;flex-direction:column;gap:2px;margin:10px 4px 14px}.bbzlks small,.bbzlkh small{color:var(--mute);font-size:13.5px}
+.bbzlkh{display:flex;align-items:center;gap:12px;margin:10px 0 14px}.bbpxh .bbpxt{flex:none}.bbzlkh span:last-child{display:flex;flex-direction:column;min-width:0}
+button.bbzlkr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer}button.bbzlkr .sbtn{display:inline-flex;align-items:center}
+.bbzlkg{margin-top:14px}
 .sb2.bbzcall{width:40px;height:40px;background:var(--bb);color:var(--card)}
 a.arow{text-decoration:none;color:var(--ink)}a.arow .atx small{color:var(--mute)}
 .bbzph{font-variant-numeric:tabular-nums;font-weight:600;color:var(--bb);font-size:14px;white-space:nowrap}
@@ -817,7 +822,7 @@ a.btn.y.bbzbtn{color:var(--onacc)}
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.23.0';
+const VERSION='5.24.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2107,7 +2112,7 @@ function editorBody(){
     h+=`<label class="tgl"><span>Todo o dia</span><input type="checkbox" data-f="allDay" data-rr="1"${E.allDay?' checked':''}><i></i></label>`;
     h+=E.allDay?`<div class="row2"><div><label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"></div><div><label class="f" for="e_end">Até (opcional)</label><input type="date" id="e_end" data-f="endDate" value="${E.endDate}" min="${E.date}"></div></div>`
       :`<label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"><div class="row2"><div><label class="f" for="e_time">Início</label><input type="time" id="e_time" data-f="time" value="${E.time}"></div><div><label class="f" for="e_endt">Fim (opcional)</label><input type="time" id="e_endt" data-f="end" value="${E.end}"></div></div>`;
-    h+=`<label class="f" for="e_loc">Local</label><div class="addbar" style="margin:0"><input id="e_loc" data-f="loc" value="${esc(E.loc)}" placeholder="Ex.: Casa da mãe, Clínica">${E.loc?`<a class="btn" href="https://maps.apple.com/?q=${encodeURIComponent(E.loc)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--acct);flex:none;font-weight:600" aria-label="Abrir no Mapas">${IC.map.replace('<svg','<svg class="ic"')}Mapas</a>`:''}</div>`;
+    h+=`<label class="f" for="e_loc">Local</label><div class="addbar" style="margin:0"><input id="e_loc" data-f="loc" value="${esc(E.loc)}" placeholder="Ex.: Casa da mãe, Clínica">${E.loc?`<a class="btn" href="https://maps.apple.com/?q=${encodeURIComponent(E.loc)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--acct);flex:none;font-weight:600" aria-label="Abrir no Mapas">${IC.map.replace('<svg','<svg class="ic"')}Mapas</a>`:''}</div><div id="bbevd">${bbEvDocH()}</div>`;
   }
   if(k==='reminder'){
     h+=`<div class="chips one" style="margin-top:14px">${quickRem().map(([l,t])=>`<button class="chip" data-act="qr" data-t="${t}" aria-pressed="${E.date===ymd(t)&&E.time===hm2(t)}">${l}</button>`).join('')}</div>`;
@@ -2199,6 +2204,7 @@ function saveEditor(){
   if(k==='event'&&it.rep&&it.end_at&&!it.all_day&&ms(it.end_at)-ms(it.at)>DAY)it.end_at=null;
   const pinged=E.ping&&!it.private&&it.assignee!==S.uid&&otherM();
   if(pinged)it.extra={...(it.extra||{}),ping:new Date().toISOString()};
+  if(k==='event')bbEvSync(it);
   put(it);
   if(pinged){toast(otherM().name+' vai receber uma notificação');closeSheet();return}
   if(E.isNew)toast(KIND[k].n+' guardado'+(k!=='task'&&!pushSub&&'PushManager' in window&&Notification.permission!=='granted'?'. Ativa as notificações em Ajustes.':''));

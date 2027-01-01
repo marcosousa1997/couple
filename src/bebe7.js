@@ -1,5 +1,5 @@
 /* ===== 5.9.0: nova arrumação — Agora · Registos · Saúde · Mais ===== */
-Object.assign(BBG,{sonda:'<path d="M8 6h7v6.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z"/><path d="M11.5 6V2.5M9 2.5h5"/><path d="M8 9.5h2.8"/><path d="M11.5 14.5v1.2c0 3.6 7 1.4 7 5.8"/>',
+Object.assign(BBG,{elo:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',sonda:'<path d="M8 6h7v6.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z"/><path d="M11.5 6V2.5M9 2.5h5"/><path d="M8 9.5h2.8"/><path d="M11.5 14.5v1.2c0 3.6 7 1.4 7 5.8"/>',
  div:'<path d="M12 21v-5.5a4 4 0 0 0-1.2-2.8L4 5.5"/><path d="M13.8 12 20 5.5"/><path d="M4 10V5.5h4.5M20 10V5.5h-4.5"/>',
  fone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
   certo:'<path d="M20 6 9 17l-5-5"/>',
@@ -60,10 +60,13 @@ function bbWidSync(){if(Date.now()-BBWS<30000)return;BBWS=Date.now();const p=BB(
 
 /* --- Registos › Dia: faixa das 24 horas do dia escolhido --- */
 /* --- Saúde: próxima, atalhos e calendário --- */
-function bbSaudeProx(){const nx=bbApptNext()[0],b=bbBirth();
+function bbSaudeProx(){let nx=bbApptNext()[0];const b=bbBirth(),ag=bbLkAg()[0];
+  if(ag&&(!nx||ms(ag.at)<ms(nx.at))){const t=ms(ag.at),dd=Math.round((dayStart(t)-dayStart(Date.now()))/DAY);
+    return `<div class="bbpx"><div class="bbpxh"><small>Próxima · só na agenda</small><span class="bbpxt">${dd===0?'Hoje':dd===1?'Amanhã':'Daqui a '+dd+' dias'}</span></div><b>${esc(ag.title)}</b><span class="w">${esc(cap(relDay(t,true))+(ag.all_day?'':' · '+hm(t)))}</span>${ag.location?`<small>${esc(ag.location)}</small>`:''}
+    <div class="bbpxa"><button class="btn y" data-act="bbzlka" data-id="${esc(ag.id)}">Associar médico</button><button class="btn" data-act="open" data-id="${esc(ag.id)}">Ver detalhes</button></div></div>`}
   if(nx){const t=ms(nx.at),d=bbDocBy(nx.extra.doc),dd=Math.round((dayStart(t)-dayStart(Date.now()))/DAY),pl=[nx.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');
     return `<div class="bbpx"><div class="bbpxh"><small>${nx.extra.ty==='vac'?'Próxima vacina':nx.extra.ty==='exame'?'Próximo exame':'Próxima consulta'}</small><span class="bbpxt">${dd===0?'Hoje':dd===1?'Amanhã':'Daqui a '+dd+' dias'}</span></div><b>${esc(nx.title)}</b><span class="w">${esc(cap(relDay(t,true))+(nx.all_day?'':' · '+hm(t)))}</span>${pl?`<small>${esc(pl)}</small>`:''}
-    <div class="bbpxa">${d&&d.tel?`<a class="btn y bbpxc" href="${esc(bbTelH(d.tel))}">${bbG('fone',17)}Ligar</a>`:''}<button class="btn" data-act="bbzape" data-id="${esc(nx.id)}">Ver detalhes</button></div></div>`}
+    <div class="bbpxa">${d&&d.tel?`<a class="btn y bbpxc" href="${esc(bbTelH(d.tel))}">${bbG('fone',17)}Ligar</a>`:!d&&bbDocs().length?`<button class="btn y" data-act="bbzlka" data-id="${esc(nx.id)}">Associar médico</button>`:''}<button class="btn" data-act="bbzape" data-id="${esc(nx.id)}">Ver detalhes</button></div></div>`}
   if(b==null)return '';
   const P=[...BBC.map(x=>[x,'c']),...BBR.map(x=>[x,'c']),...bbVacs().map(x=>[x,'v'])].map(([x,k])=>({x,k,st:bbState(x,b)})).filter(o=>!o.st.c&&!o.st.ap&&o.st.dd!=null&&o.st.dd>=-14).sort((a,c)=>a.st.due-c.st.due)[0];
   if(!P)return '';
@@ -82,12 +85,15 @@ function bbCalItems(){const b=bbBirth(),out=[],keys=new Set();
     out.push({k:x.k,ty,fora:!!fora,t:x.t,s:x.s,date:done?ms(st.c.at):st.ap?ms(st.ap.at):st.due,done,ap:st.ap||null,late:!done&&!st.ap&&st.dd!=null&&st.dd<0,st})}
   for(const a of bbAppts()){const k=a.extra.k;if(k&&keys.has(k)&&(!a.extra.done||bbChk(k)))continue;const t=ms(a.at);
     out.push({k:null,ty:{cons:'cons',vac:'vac',exame:'exa',out:'out'}[a.extra.ty]||'cons',t:a.title,date:t,done:!!a.extra.done,appt:a,mine:1,late:!a.extra.done&&dayStart(t)<dayStart(Date.now())})}
+  for(const x of bbLkAg())out.push({k:null,ty:{cons:'cons',vac:'vac',exame:'exa'}[bbLkTy(x.title)],t:bbLkStrip(x.title),date:ms(x.at),done:false,evt:x,late:false});
   return out}
 function bbCalRow(it){const t=it.date,p=lp(t),T=BBKT[it.ty]||BBKT.cons,cls=it.done?'ok':it.late?'late':'',now=Date.now();let sub,right='',act;
-  const tags=(it.fora?'<span class="bbcxg f">fora do PNV</span>':'')+(it.mine?'<span class="bbcxg">marcada por vocês</span>':'');
+  const tags=(it.fora?'<span class="bbcxg f">fora do PNV</span>':'')+(it.mine?'<span class="bbcxg">marcada por vocês</span>':'')+(it.evt?'<span class="bbcxg">só na agenda</span>':'');
+  const noDoc=a=>!a.extra.done&&!bbDocBy(a.extra.doc)&&bbDocs().length,ad=id=>`<button class="sbtn bbcxb" data-act="bbzlka" data-id="${esc(id)}">+ Médico</button>`;
   if(it.appt){const a=it.appt,d=bbDocBy(a.extra.doc);act=`data-act="bbzape" data-id="${esc(a.id)}"`;
-    sub=it.done?'Feita'+(d?' · '+d.n:''):it.late?'Já foi? Toca para registar':[a.all_day?'':hm(t),a.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');if(!it.done&&!it.late)right='<span class="bbcxg ok">Marcada</span>'}
-  else if(it.ap){act=`data-act="bbzape" data-id="${esc(it.ap.id)}"`;sub=[it.ap.all_day?'':hm(t),it.ap.location].filter(Boolean).join(' · ')||'Marcada';right='<span class="bbcxg ok">Marcada</span>'}
+    sub=it.done?'Feita'+(d?' · '+d.n:''):it.late?'Já foi? Toca para registar':[a.all_day?'':hm(t),a.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');if(noDoc(a))right=ad(a.id);else if(!it.done&&!it.late)right='<span class="bbcxg ok">Marcada</span>'}
+  else if(it.evt){act=`data-act="open" data-id="${esc(it.evt.id)}"`;sub=[it.evt.all_day?'':hm(t),it.evt.location].filter(Boolean).join(' · ');right=ad(it.evt.id)}
+  else if(it.ap){act=`data-act="bbzape" data-id="${esc(it.ap.id)}"`;sub=[it.ap.all_day?'':hm(t),it.ap.location,(bbDocBy(it.ap.extra.doc)||{}).n].filter(Boolean).join(' · ')||'Marcada';right=noDoc(it.ap)?ad(it.ap.id):'<span class="bbcxg ok">Marcada</span>'}
   else{act=`data-act="bbchkd" data-k="${esc(it.k)}" data-t="${esc(it.t)}"`;sub=it.done?it.st.txt+(it.st.c.notes?' · '+it.st.c.notes:''):[it.s,it.late?it.st.txt:''].filter(Boolean).join(' · ')||it.st.txt;
     if(!it.done&&(it.ty==='cons'||it.ty==='ras')&&t>now-90*DAY)right=`<button class="sbtn bbcxb" data-act="bbcal" data-k="${esc(it.k)}">Marcar</button>`}
   return `<div class="bbcxr ${cls}"><span class="bbcxd"><b>${p.d}</b><small>${MC[p.m-1]}${p.y!==lp(now).y?' '+String(p.y).slice(2):''}</small></span><button class="bd" ${act}><span class="ty" style="color:${T[2]}">${bbG(T[1],13)}<small>${T[0]}</small>${tags}</span><b>${esc(it.t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>${right}</div>`}

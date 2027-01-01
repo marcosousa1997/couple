@@ -630,6 +630,11 @@ a.btn.bbpxc:not(.y){color:var(--ink)}
 .bbzdb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:2px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .bbzsm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mute)}
 .bbznx{display:flex;align-items:center;gap:5px;margin-top:3px;color:var(--bb);font-size:12.5px;font-weight:600}
+.atx small.bbznx{color:var(--bb);font-size:12.5px;display:flex;align-items:center}.atx small.bbznx .ic{width:14px;height:14px;flex:none}.atx small.bbznx.sg{color:var(--tRe)}
+.bbzlks{display:flex;flex-direction:column;gap:2px;margin:10px 4px 14px}.bbzlks small,.bbzlkh small{color:var(--mute);font-size:13.5px}
+.bbzlkh{display:flex;align-items:center;gap:12px;margin:10px 0 14px}.bbpxh .bbpxt{flex:none}.bbzlkh span:last-child{display:flex;flex-direction:column;min-width:0}
+button.bbzlkr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer}button.bbzlkr .sbtn{display:inline-flex;align-items:center}
+.bbzlkg{margin-top:14px}
 .sb2.bbzcall{width:40px;height:40px;background:var(--bb);color:var(--card)}
 a.arow{text-decoration:none;color:var(--ink)}a.arow .atx small{color:var(--mute)}
 .bbzph{font-variant-numeric:tabular-nums;font-weight:600;color:var(--bb);font-size:14px;white-space:nowrap}
@@ -1181,7 +1186,7 @@ const PARSE = { SECS, SKW, secOf, parseShop, parseText, norm: _norm };
 const SB_URL='https://zvslipelruclvtfjwjqa.supabase.co';
 const SB_KEY='sb_publishable_Xfj3jONotavK8c7_Rr9Gdw_8FHRuSqi';
 const FN=SB_URL+'/functions/v1/couple';
-const VERSION='5.23.0';
+const VERSION='5.24.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2471,7 +2476,7 @@ function editorBody(){
     h+=`<label class="tgl"><span>Todo o dia</span><input type="checkbox" data-f="allDay" data-rr="1"${E.allDay?' checked':''}><i></i></label>`;
     h+=E.allDay?`<div class="row2"><div><label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"></div><div><label class="f" for="e_end">Até (opcional)</label><input type="date" id="e_end" data-f="endDate" value="${E.endDate}" min="${E.date}"></div></div>`
       :`<label class="f" for="e_date">Dia</label><input type="date" id="e_date" data-f="date" value="${E.date}"><div class="row2"><div><label class="f" for="e_time">Início</label><input type="time" id="e_time" data-f="time" value="${E.time}"></div><div><label class="f" for="e_endt">Fim (opcional)</label><input type="time" id="e_endt" data-f="end" value="${E.end}"></div></div>`;
-    h+=`<label class="f" for="e_loc">Local</label><div class="addbar" style="margin:0"><input id="e_loc" data-f="loc" value="${esc(E.loc)}" placeholder="Ex.: Casa da mãe, Clínica">${E.loc?`<a class="btn" href="https://maps.apple.com/?q=${encodeURIComponent(E.loc)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--acct);flex:none;font-weight:600" aria-label="Abrir no Mapas">${IC.map.replace('<svg','<svg class="ic"')}Mapas</a>`:''}</div>`;
+    h+=`<label class="f" for="e_loc">Local</label><div class="addbar" style="margin:0"><input id="e_loc" data-f="loc" value="${esc(E.loc)}" placeholder="Ex.: Casa da mãe, Clínica">${E.loc?`<a class="btn" href="https://maps.apple.com/?q=${encodeURIComponent(E.loc)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--acct);flex:none;font-weight:600" aria-label="Abrir no Mapas">${IC.map.replace('<svg','<svg class="ic"')}Mapas</a>`:''}</div><div id="bbevd">${bbEvDocH()}</div>`;
   }
   if(k==='reminder'){
     h+=`<div class="chips one" style="margin-top:14px">${quickRem().map(([l,t])=>`<button class="chip" data-act="qr" data-t="${t}" aria-pressed="${E.date===ymd(t)&&E.time===hm2(t)}">${l}</button>`).join('')}</div>`;
@@ -2563,6 +2568,7 @@ function saveEditor(){
   if(k==='event'&&it.rep&&it.end_at&&!it.all_day&&ms(it.end_at)-ms(it.at)>DAY)it.end_at=null;
   const pinged=E.ping&&!it.private&&it.assignee!==S.uid&&otherM();
   if(pinged)it.extra={...(it.extra||{}),ping:new Date().toISOString()};
+  if(k==='event')bbEvSync(it);
   put(it);
   if(pinged){toast(otherM().name+' vai receber uma notificação');closeSheet();return}
   if(E.isNew)toast(KIND[k].n+' guardado'+(k!=='task'&&!pushSub&&'PushManager' in window&&Notification.permission!=='granted'?'. Ativa as notificações em Ajustes.':''));
@@ -3882,8 +3888,8 @@ const bbPlanAll=()=>[...BBC,...BBR,...bbVacs(),...bbVacsX()];
 function bbApRow(x){const e=x.extra,t=ms(x.at),p=lp(t),d=bbDocBy(e.doc),past=dayStart(t)<dayStart(Date.now()),g=e.done&&bbGrows().find(y=>y.extra.of===x.id);
   const meas=g?Object.entries(GROW).filter(([k])=>g.extra[k]>0).map(([k,gg])=>gg.f(+g.extra[k])+' '+gg.u).join(' · '):'';
   const sub=[x.all_day?'':hm(t),x.location||(d&&d.loc)||'',d&&!x.title.includes(d.n)?d.n:''].filter(Boolean).join(' · ');
-  const st=e.done?['ok','Feita'+(meas?' · '+meas:'')+((e.ph||[]).length?' · '+(e.ph.length===1?'1 anexo':e.ph.length+' anexos'):'')]:past?['late','Já foi? Toca para registar']:[dayStart(t)-dayStart(Date.now())<=2*DAY?'soon':'',(BBAT[e.ty]||BBAT.cons)[0]+(x.extra.ev?' · na agenda':'')];
-  return `<div class="bbzap ${st[0]}"><span class="bbzdt"><b>${p.d}</b><small>${MC[p.m-1]}${p.y!==lp(Date.now()).y?' '+String(p.y).slice(2):''}</small></span><button class="bd" data-act="bbzape" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}<small class="st">${esc(st[1])}</small></button>${d&&d.tel&&!e.done?`<a class="sb2" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('fone',16)}</a>`:''}</div>`}
+  const st=e.done?['ok','Feita'+(meas?' · '+meas:'')+((e.ph||[]).length?' · '+(e.ph.length===1?'1 anexo':e.ph.length+' anexos'):'')]:past?['late','Já foi? Toca para registar']:[dayStart(t)-dayStart(Date.now())<=2*DAY?'soon':'',(BBAT[e.ty]||BBAT.cons)[0]+(e.ev&&S.items.has(e.ev)?' · na agenda':'')];
+  return `<div class="bbzap ${st[0]}"><span class="bbzdt"><b>${p.d}</b><small>${MC[p.m-1]}${p.y!==lp(Date.now()).y?' '+String(p.y).slice(2):''}</small></span><button class="bd" data-act="bbzape" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${sub?`<small>${esc(sub)}</small>`:''}<small class="st">${esc(st[1])}</small></button>${d&&d.tel&&!e.done?`<a class="sb2" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('fone',16)}</a>`:!d&&!e.done&&bbDocs().length?`<button class="sbtn bbcxb" data-act="bbzlka" data-id="${esc(x.id)}">+ Médico</button>`:''}</div>`}
 
 function vBbConsultas(){const A=bbAppts(),t0=dayStart(Date.now()),asc=(a,b)=>ms(a.at)-ms(b.at),desc=(a,b)=>ms(b.at)-ms(a.at);
   const fut=A.filter(x=>!x.extra.done&&ms(x.at)>=t0).sort(asc),pend=A.filter(x=>!x.extra.done&&ms(x.at)<t0).sort(desc),done=A.filter(x=>x.extra.done).sort(desc);
@@ -3918,6 +3924,7 @@ document.addEventListener('change',async e=>{const id=e.target.id;
       if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>10*1048576){if(err)err.textContent='«'+f.name+'» tem mais de 10 MB.';continue}BBAF.files.push({b:f,pdf:1,name:f.name})}
       else try{const bl=await bbShrink(f,1800);BBAF.files.push({b:bl,u:URL.createObjectURL(bl)})}catch(x){if(err)err.textContent=x.message}}
     return bbAfDraw()}
+  if(id==='bbzad'){const d=bbDocBy(e.target.value),l=$('#bbzal');if(d&&d.loc&&l&&!l.value.trim())l.value=d.loc;return}
   if(id==='bbzdocf'&&BBDP){const f=e.target.files[0];e.target.value='';if(!f)return;try{const bl=await bbShrink(f,700);BBDP.file={b:bl,u:URL.createObjectURL(bl)};BBDP.del=false;bbDocPhDraw()}catch(x){const r=$('#bbzderr');if(r)r.textContent=x.message}}});
 
 function bbPlanOpts(sel){const grp=(l,a)=>{const it=a.filter(x=>x.k===sel||!bbChk(x.k));return it.length?`<optgroup label="${l}">${it.map(x=>`<option value="${esc(x.k)}"${x.k===sel?' selected':''}>${esc(x.t)}</option>`).join('')}</optgroup>`:''};
@@ -3951,7 +3958,7 @@ async function bbApSave(id){const x=id&&S.items.get(id),err=$('#bbzaerr'),num=s=
   const n=x?snap(x):{id:nid,kind:'baby',alerts:[]};n.title=title;n.at=toIso(at);n.all_day=!H;n.location=loc;n.notes=nt;
   n.extra={...(x?x.extra:{}),t:'appt',ty,doc,k,done:done?(x&&x.extra.done)||toIso(Date.now()):null,ph};
   const ev=n.extra.ev&&S.items.get(n.extra.ev),wantEv=!done&&$('#bbzaev').checked;
-  if(wantEv){const en=ev?snap(ev):{id:rid(),kind:'event',alerts:[1440,60]};en.title=(title+' · '+BB().title).slice(0,200);en.at=n.at;en.all_day=n.all_day;en.location=loc||(dd&&dd.loc)||'';
+  if(wantEv){const en=ev?snap(ev):{id:rid(),kind:'event',alerts:[1440,60]};en.title=(title+(n.extra.evn||norm(title).includes(norm(BB().title))?'':' · '+BB().title)).slice(0,200);en.at=n.at;en.all_day=n.all_day;en.location=loc||(dd&&dd.loc)||'';
     en.notes=[dd?dd.n+(dd.tel?' · '+dd.tel:''):'',nt].filter(Boolean).join('\n');put(en,true);n.extra.ev=en.id;n.alerts=[]}
   else{if(ev&&!done){bbDropItem(ev.id);n.extra.ev=null}n.alerts=done||at<Date.now()?[]:[1440,60]}
   put(n,true);
@@ -3968,21 +3975,22 @@ const BBESP=['Pediatria','Medicina Geral e Familiar','Enfermagem de saúde infan
 let BBDP=null; // ficha em edição: {id, ph, file:{b,u}, del}
 function vBbMedicos(){const ds=bbDocs(),nx=bbApptNext();bbUrls(ds.map(d=>d.ph).filter(Boolean));
   let h=`<div class="bbda"><button class="btn y" data-act="bbzdoc">${bbI('plus')} Médico ou enfermeiro</button></div>`;
-  if(ds.length)h+=`<div class="acd">${ds.map(d=>{const a=nx.find(y=>y.extra.doc===d.id);return `<div class="arow bbzdr"><button class="bbzdb" data-act="bbzdocv" data-id="${esc(d.id)}">${bbAv(d)}<span class="atx"><b>${esc(d.n)}</b><small class="bbzsm">${esc([d.esp,d.loc].filter(Boolean).join(' · ')||'Toca para completar')}</small>${a?`<small class="bbznx">${bbG('cal',13)}${esc(bbApWhen(a))}</small>`:''}</span></button>${d.tel?`<a class="sb2 bbzcall" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('fone',17)}</a>`:''}</div>`}).join('')}</div>`;
+  if(ds.length)h+=`<div class="acd">${ds.map(d=>{const a=nx.find(y=>y.extra.doc===d.id),g=a?null:bbLkFor(d.id).find(y=>ms(y.at)>=dayStart(Date.now()));return `<div class="arow bbzdr"><button class="bbzdb" data-act="bbzdocv" data-id="${esc(d.id)}">${bbAv(d)}<span class="atx"><b>${esc(d.n)}</b><small class="bbzsm">${esc([d.esp,d.loc].filter(Boolean).join(' · ')||'Toca para completar')}</small>${a?`<small class="bbznx">${bbG('cal',13)}${esc(bbApWhen(a))}</small>`:g?`<small class="bbznx sg">${bbG('elo',13)}${esc(bbApWhen(g))} · por associar</small>`:''}</span></button>${d.tel?`<a class="sb2 bbzcall" href="${esc(bbTelH(d.tel))}" aria-label="Ligar a ${esc(d.n)}">${bbG('fone',17)}</a>`:''}</div>`}).join('')}</div>`;
   else h+=`<p class="note" style="margin:12px 6px">Junta a pediatra, a médica e a enfermeira de família e outros que acompanhem a ${esc(BB().title)}: foto, especialidade, onde dão consulta e telefone para ligar com um toque.</p>`;
   h+=`<div class="agl">Números úteis</div><div class="acd">${[['SNS 24','Aconselhamento de saúde, 24 horas','808242424','808 24 24 24','fone','ev'],['Centro Antivenenos','Intoxicações · grátis, 24 horas','800250250','800 250 250','aviso','ta'],['Emergência','INEM, bombeiros, polícia','112','112','sos','co']].map(([n,s,t,tl,ic,tn])=>`<a class="arow" href="tel:${t}">${bbTl(ic,tn)}<span class="atx"><b>${n}</b><small>${s}</small></span><span class="bbzph">${tl}</span></a>`).join('')}</div>`;
   return h+'<div class="bbpad"></div>'}
-function bbDocView(id){const d=bbDocBy(id);if(!d)return;const A=bbAppts().filter(x=>x.extra.doc===id),t0=dayStart(Date.now());
+function bbDocView(id){const d=bbDocBy(id);if(!d)return;bbUrls([d.ph].filter(Boolean));const sg=bbLkFor(id).slice(0,2),A=bbAppts().filter(x=>x.extra.doc===id),t0=dayStart(Date.now());
   const fut=A.filter(x=>!x.extra.done&&ms(x.at)>=t0).sort((a,b)=>ms(a.at)-ms(b.at)),past=A.filter(x=>!fut.includes(x)).sort((a,b)=>ms(b.at)-ms(a.at));
   sheet(shHead('Ficha')+`<div class="bbzdh">${bbAv(d,1)}<b>${esc(d.n)}</b>${d.esp?`<small>${esc(d.esp)}</small>`:''}${d.loc?`<small>${esc(d.loc)}</small>`:''}</div>
   ${d.tel||d.tel2?`<div class="bbzbtns">${d.tel?`<a class="btn y bbzbtn" href="${esc(bbTelH(d.tel))}">${bbG('fone',18)}Ligar · ${esc(d.tel)}</a>`:''}${d.tel2?`<a class="btn bbzbtn" href="${esc(bbTelH(d.tel2))}">${bbG('fone',18)}${esc(d.tel2)}</a>`:''}</div>`:''}
-  <div class="bbzbtns"><button class="sbtn" data-act="bbzapn" data-doc="${esc(id)}">${bbI('plus')}Marcar consulta</button><button class="sbtn" data-act="bbzdoc" data-id="${esc(id)}">${bbI('edit')}Editar</button></div>
+  <div class="bbzbtns"><button class="sbtn" data-act="bbzapn" data-doc="${esc(id)}">${bbI('plus')}Marcar consulta</button><button class="sbtn" data-act="bbzlkv" data-doc="${esc(id)}">${bbG('elo',16)}Associar já marcada</button><button class="sbtn" data-act="bbzdoc" data-id="${esc(id)}">${bbI('edit')}Editar</button></div>
   ${d.nt?`<p class="bbinfo" style="white-space:pre-line">${esc(d.nt)}</p>`:''}
+  ${sg.length?`<div class="bbzlkg"><div class="agl">${sg.length>1?'Serão estas consultas?':'Será esta consulta?'}</div><div class="list bbzl">${sg.map(x=>bbLkRow(x,id,bbLkSrc(x))).join('')}</div></div>`:''}
   ${fut.length?`<h2>Marcadas</h2><div class="list bbzl">${fut.map(bbApRow).join('')}</div>`:''}${past.length?`<h2>Anteriores</h2><div class="list bbzl">${past.slice(0,12).map(bbApRow).join('')}</div>`:''}
-  ${A.length?'':`<p class="note" style="margin-top:14px">Ainda sem consultas com ${esc(d.n)}.</p>`}`)}
+  ${A.length||sg.length?'':`<p class="note" style="margin-top:14px">Ainda sem consultas com ${esc(d.n)}.</p>`}`)}
 function bbDocPhDraw(){const w=$('#bbzdphw');if(!w||!BBDP)return;const has=!!(BBDP.file||(!BBDP.del&&BBDP.ph)),u=BBDP.file?BBDP.file.u:has&&S.bbU[BBDP.ph]?S.bbU[BBDP.ph].u:null;
   w.innerHTML=`<span class="bbzav big">${u?`<img src="${esc(u)}" alt="">`:bbG(has?'foto':'esteto',28)}</span><div class="bbzphb"><button class="sbtn" data-act="bbzdocph">${bbG('foto',16)}${has?'Mudar a foto':'Pôr foto'}</button>${has?`<button class="sbtn" data-act="bbzdocphx">Tirar</button>`:''}</div>`}
-function bbDocSheet(id){const d=bbDocBy(id)||{};BBDP={id:d.id||null,ph:d.ph||null,file:null,del:false};if(d.ph)bbUrls([d.ph]);
+function bbDocSheet(id,pre){const d=bbDocBy(id)||pre||{};BBDP={id:d.id||null,ph:d.ph||null,file:null,del:false};if(d.ph)bbUrls([d.ph]);
   sheet(shHead(d.id?'Editar ficha':'Novo médico ou enfermeiro')+`<div class="bbzphw" id="bbzdphw"></div><input type="file" id="bbzdocf" accept="image/*" hidden>
   <label class="f" for="bbzdn">Nome</label><input id="bbzdn" value="${esc(d.n||'')}" maxlength="80" placeholder="Ex.: Dra. Ana Costa" autocomplete="off">
   <label class="f" for="bbzde">Especialidade</label><input id="bbzde" list="bbzdel" value="${esc(d.esp||'')}" maxlength="60" placeholder="Ex.: Pediatria"><datalist id="bbzdel">${BBESP.map(x=>`<option value="${x}">`).join('')}</datalist>
@@ -4000,7 +4008,9 @@ async function bbDocSave(){const n=$('#bbzdn').value.trim(),err=$('#bbzderr'),te
     catch(e){btn.disabled=false;btn.textContent='Guardar';return err.textContent='Não consegui enviar a foto ('+(e.message||e)+').'}}
   if(old&&old!==ph&&sb&&session)sb.storage.from('bebe').remove([old]).then(()=>{},()=>{});
   const d={id,n,esp:$('#bbzde').value.trim(),tel,tel2,loc:$('#bbzdl').value.trim(),nt:$('#bbzdno').value.trim(),ph};
-  const cur=bbDocs(),i=cur.findIndex(x=>x.id===id),nd=[...cur];if(i<0)nd.push(d);else nd[i]=d;bbPSet({docs:nd});closeSheet();render();toast(i<0?'Ficha criada':'Ficha guardada')}
+  const cur=bbDocs(),i=cur.findIndex(x=>x.id===id),nd=[...cur];if(i<0)nd.push(d);else nd[i]=d;const lk=BBDP.lk;bbPSet({docs:nd});closeSheet();
+  if(lk&&S.items.has(lk)){const t=bbLkStrip(S.items.get(lk).title),u=bbLkSet(lk,id);render();return toast(t+': com '+n,u)}
+  render();if(i<0&&bbLkFor(id).length)return toast('Ficha criada. Há uma consulta que pode ser com '+n,()=>bbDocView(id),'Ver');toast(i<0?'Ficha criada':'Ficha guardada')}
 function bbDocDel(id){const cur=bbDocs(),d=bbDocBy(id);if(!d)return;closeSheet(true);bbPSet({docs:cur.filter(x=>x.id!==id)});render();
   toast(d.n+' apagado da lista',()=>{bbPSet({docs:cur});render()})}
 
@@ -4165,7 +4175,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role=button][data-act^="bbz"]')){e.preventDefault();e.target.click()}});
 
 /* ===== 5.9.0: nova arrumação — Agora · Registos · Saúde · Mais ===== */
-Object.assign(BBG,{sonda:'<path d="M8 6h7v6.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z"/><path d="M11.5 6V2.5M9 2.5h5"/><path d="M8 9.5h2.8"/><path d="M11.5 14.5v1.2c0 3.6 7 1.4 7 5.8"/>',
+Object.assign(BBG,{elo:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',sonda:'<path d="M8 6h7v6.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z"/><path d="M11.5 6V2.5M9 2.5h5"/><path d="M8 9.5h2.8"/><path d="M11.5 14.5v1.2c0 3.6 7 1.4 7 5.8"/>',
  div:'<path d="M12 21v-5.5a4 4 0 0 0-1.2-2.8L4 5.5"/><path d="M13.8 12 20 5.5"/><path d="M4 10V5.5h4.5M20 10V5.5h-4.5"/>',
  fone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
   certo:'<path d="M20 6 9 17l-5-5"/>',
@@ -4226,10 +4236,13 @@ function bbWidSync(){if(Date.now()-BBWS<30000)return;BBWS=Date.now();const p=BB(
 
 /* --- Registos › Dia: faixa das 24 horas do dia escolhido --- */
 /* --- Saúde: próxima, atalhos e calendário --- */
-function bbSaudeProx(){const nx=bbApptNext()[0],b=bbBirth();
+function bbSaudeProx(){let nx=bbApptNext()[0];const b=bbBirth(),ag=bbLkAg()[0];
+  if(ag&&(!nx||ms(ag.at)<ms(nx.at))){const t=ms(ag.at),dd=Math.round((dayStart(t)-dayStart(Date.now()))/DAY);
+    return `<div class="bbpx"><div class="bbpxh"><small>Próxima · só na agenda</small><span class="bbpxt">${dd===0?'Hoje':dd===1?'Amanhã':'Daqui a '+dd+' dias'}</span></div><b>${esc(ag.title)}</b><span class="w">${esc(cap(relDay(t,true))+(ag.all_day?'':' · '+hm(t)))}</span>${ag.location?`<small>${esc(ag.location)}</small>`:''}
+    <div class="bbpxa"><button class="btn y" data-act="bbzlka" data-id="${esc(ag.id)}">Associar médico</button><button class="btn" data-act="open" data-id="${esc(ag.id)}">Ver detalhes</button></div></div>`}
   if(nx){const t=ms(nx.at),d=bbDocBy(nx.extra.doc),dd=Math.round((dayStart(t)-dayStart(Date.now()))/DAY),pl=[nx.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');
     return `<div class="bbpx"><div class="bbpxh"><small>${nx.extra.ty==='vac'?'Próxima vacina':nx.extra.ty==='exame'?'Próximo exame':'Próxima consulta'}</small><span class="bbpxt">${dd===0?'Hoje':dd===1?'Amanhã':'Daqui a '+dd+' dias'}</span></div><b>${esc(nx.title)}</b><span class="w">${esc(cap(relDay(t,true))+(nx.all_day?'':' · '+hm(t)))}</span>${pl?`<small>${esc(pl)}</small>`:''}
-    <div class="bbpxa">${d&&d.tel?`<a class="btn y bbpxc" href="${esc(bbTelH(d.tel))}">${bbG('fone',17)}Ligar</a>`:''}<button class="btn" data-act="bbzape" data-id="${esc(nx.id)}">Ver detalhes</button></div></div>`}
+    <div class="bbpxa">${d&&d.tel?`<a class="btn y bbpxc" href="${esc(bbTelH(d.tel))}">${bbG('fone',17)}Ligar</a>`:!d&&bbDocs().length?`<button class="btn y" data-act="bbzlka" data-id="${esc(nx.id)}">Associar médico</button>`:''}<button class="btn" data-act="bbzape" data-id="${esc(nx.id)}">Ver detalhes</button></div></div>`}
   if(b==null)return '';
   const P=[...BBC.map(x=>[x,'c']),...BBR.map(x=>[x,'c']),...bbVacs().map(x=>[x,'v'])].map(([x,k])=>({x,k,st:bbState(x,b)})).filter(o=>!o.st.c&&!o.st.ap&&o.st.dd!=null&&o.st.dd>=-14).sort((a,c)=>a.st.due-c.st.due)[0];
   if(!P)return '';
@@ -4248,12 +4261,15 @@ function bbCalItems(){const b=bbBirth(),out=[],keys=new Set();
     out.push({k:x.k,ty,fora:!!fora,t:x.t,s:x.s,date:done?ms(st.c.at):st.ap?ms(st.ap.at):st.due,done,ap:st.ap||null,late:!done&&!st.ap&&st.dd!=null&&st.dd<0,st})}
   for(const a of bbAppts()){const k=a.extra.k;if(k&&keys.has(k)&&(!a.extra.done||bbChk(k)))continue;const t=ms(a.at);
     out.push({k:null,ty:{cons:'cons',vac:'vac',exame:'exa',out:'out'}[a.extra.ty]||'cons',t:a.title,date:t,done:!!a.extra.done,appt:a,mine:1,late:!a.extra.done&&dayStart(t)<dayStart(Date.now())})}
+  for(const x of bbLkAg())out.push({k:null,ty:{cons:'cons',vac:'vac',exame:'exa'}[bbLkTy(x.title)],t:bbLkStrip(x.title),date:ms(x.at),done:false,evt:x,late:false});
   return out}
 function bbCalRow(it){const t=it.date,p=lp(t),T=BBKT[it.ty]||BBKT.cons,cls=it.done?'ok':it.late?'late':'',now=Date.now();let sub,right='',act;
-  const tags=(it.fora?'<span class="bbcxg f">fora do PNV</span>':'')+(it.mine?'<span class="bbcxg">marcada por vocês</span>':'');
+  const tags=(it.fora?'<span class="bbcxg f">fora do PNV</span>':'')+(it.mine?'<span class="bbcxg">marcada por vocês</span>':'')+(it.evt?'<span class="bbcxg">só na agenda</span>':'');
+  const noDoc=a=>!a.extra.done&&!bbDocBy(a.extra.doc)&&bbDocs().length,ad=id=>`<button class="sbtn bbcxb" data-act="bbzlka" data-id="${esc(id)}">+ Médico</button>`;
   if(it.appt){const a=it.appt,d=bbDocBy(a.extra.doc);act=`data-act="bbzape" data-id="${esc(a.id)}"`;
-    sub=it.done?'Feita'+(d?' · '+d.n:''):it.late?'Já foi? Toca para registar':[a.all_day?'':hm(t),a.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');if(!it.done&&!it.late)right='<span class="bbcxg ok">Marcada</span>'}
-  else if(it.ap){act=`data-act="bbzape" data-id="${esc(it.ap.id)}"`;sub=[it.ap.all_day?'':hm(t),it.ap.location].filter(Boolean).join(' · ')||'Marcada';right='<span class="bbcxg ok">Marcada</span>'}
+    sub=it.done?'Feita'+(d?' · '+d.n:''):it.late?'Já foi? Toca para registar':[a.all_day?'':hm(t),a.location||(d&&d.loc),d&&d.n].filter(Boolean).join(' · ');if(noDoc(a))right=ad(a.id);else if(!it.done&&!it.late)right='<span class="bbcxg ok">Marcada</span>'}
+  else if(it.evt){act=`data-act="open" data-id="${esc(it.evt.id)}"`;sub=[it.evt.all_day?'':hm(t),it.evt.location].filter(Boolean).join(' · ');right=ad(it.evt.id)}
+  else if(it.ap){act=`data-act="bbzape" data-id="${esc(it.ap.id)}"`;sub=[it.ap.all_day?'':hm(t),it.ap.location,(bbDocBy(it.ap.extra.doc)||{}).n].filter(Boolean).join(' · ')||'Marcada';right=noDoc(it.ap)?ad(it.ap.id):'<span class="bbcxg ok">Marcada</span>'}
   else{act=`data-act="bbchkd" data-k="${esc(it.k)}" data-t="${esc(it.t)}"`;sub=it.done?it.st.txt+(it.st.c.notes?' · '+it.st.c.notes:''):[it.s,it.late?it.st.txt:''].filter(Boolean).join(' · ')||it.st.txt;
     if(!it.done&&(it.ty==='cons'||it.ty==='ras')&&t>now-90*DAY)right=`<button class="sbtn bbcxb" data-act="bbcal" data-k="${esc(it.k)}">Marcar</button>`}
   return `<div class="bbcxr ${cls}"><span class="bbcxd"><b>${p.d}</b><small>${MC[p.m-1]}${p.y!==lp(now).y?' '+String(p.y).slice(2):''}</small></span><button class="bd" ${act}><span class="ty" style="color:${T[2]}">${bbG(T[1],13)}<small>${T[0]}</small>${tags}</span><b>${esc(it.t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>${right}</div>`}
@@ -4506,6 +4522,89 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="bbvdf
   if(b.dataset.act==='bbvdf'){const d=b.dataset.k==='d';b.parentElement.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#bbmfd').hidden=!d;$('#bbmfp').hidden=d;return}
   const m=bbVdMed(b.dataset.m),i=+b.dataset.v;if(!m)return;if(!i)return bbGive(m.id);
   const g=bbVdOn(m,bbVdD(i));if(g.length)return bbEdit(g[0].id);bbVdLog(m,bbVdAt(m,bbVdD(i)+DAY/2))});
+
+/* ===== Associar consultas e médicos (5.24.0) =====
+   Nos dois sentidos: da consulta para o médico (bbLkDocs) e da ficha do médico para a consulta (bbLkCons).
+   Uma consulta pode estar na Saúde (kind 'baby', extra.t='appt', extra.doc) ou só na agenda da casa (kind 'event').
+   Associar um evento da agenda cria a consulta na Saúde, presa a esse evento (extra.ev); extra.evn=1 = o evento fica com o título que tinha. */
+const BBLK_RX=/ (consulta|pediat|medic[oa]s? |dra? |enf |enferm|vacina|exame|ecograf|analises|rastrei|pesagem|pezinho|osteopat|fisioter|usf |ucsp |hospital|clinica|policlin)/;
+const BBLK_NO=/^(dra?|enf|das?|dos?|para|com|medic[oa]s?|medicina|consultas?|hospital|clinica|policlinica|centro|saude|usf|ucsp|especialista|geral)$/;
+const bbLkTk=s=>norm(s).trim().split(' ').filter(w=>w.length>2&&!BBLK_NO.test(w));
+const bbLkEq=(a,b)=>a===b||(a.length>5&&b.length>5&&a.slice(0,6)===b.slice(0,6));
+const bbLkStrip=t=>{const s=' · '+BB().title;return String(t||'').endsWith(s)?t.slice(0,-s.length):String(t||'')};
+// quanto é que a consulta x parece ser com o médico d: nome, especialidade e local
+function bbLkScore(x,d){const t=bbLkTk([x.title,x.notes,x.location].join(' ')),l=bbLkTk([x.location,x.title].join(' ')),n=(a,b)=>new Set(a.filter(w=>b.some(y=>bbLkEq(w,y)))).size;
+  return 4*Math.min(2,n(bbLkTk(d.n),t))+3*Math.min(2,n(bbLkTk(d.esp),t))+2*Math.min(2,n(bbLkTk(d.loc),l))}
+function bbLkSug(x){const L=bbDocs().map(d=>[d.id,bbLkScore(x,d)]),m=Math.max(0,...L.map(z=>z[1]));return m<3?[]:L.filter(z=>z[1]>=m-1).map(z=>z[0])}
+const bbLkApOf=id=>bbAppts().find(a=>a.extra.ev===id)||null;
+// eventos da agenda que parecem consultas dela: sem o nome de um de vocês no título
+const bbLkMine=x=>S.members.some(m=>{const w=norm(String(m.name||'').split(' ')[0]);return w.trim().length>1&&norm(x.title).includes(w)});
+const bbLkHealth=x=>BBLK_RX.test(norm(x.title+' '+(x.location||'')))||bbDocs().some(d=>bbLkScore(x,d)>=4);
+function bbLkEvs(){const A=bbAppts(),on=new Set(A.map(a=>a.extra.ev).filter(Boolean)),at=new Set(A.map(a=>ms(a.at))),t0=dayStart(Date.now()),b=bbBirth(),from=Math.max(t0-30*DAY,b==null?t0:b);
+  return all('event').filter(x=>x.at&&!x.rep&&!x.private&&!x.done_at&&!on.has(x.id)&&!at.has(ms(x.at))&&ms(x.at)>=from).sort((x,y)=>ms(x.at)-ms(y.at))}
+// as que aparecem na Saúde sem estarem lá: só de hoje para a frente
+const bbLkAg=()=>{const t0=dayStart(Date.now());return bbDocs().length?bbLkEvs().filter(x=>ms(x.at)>=t0&&bbLkHealth(x)&&!bbLkMine(x)):[]};
+const bbLkTy=t=>{const n=norm(t);return / vacina/.test(n)?'vac':/ (exame|ecograf|analises|rastrei|teste )/.test(n)?'exame':'cons'};
+// a linha do médico nas notas do evento da agenda
+const bbLkLine=d=>d?d.n+(d.tel?' · '+d.tel:''):'';
+function bbLkNotes(nt,od,nd){let L=String(nt||'').split('\n');if(od&&L[0].startsWith(od.n))L.shift();const r=L.join('\n').trim();return [nd&&!norm(r).includes(norm(nd.n))?bbLkLine(nd):'',r].filter(Boolean).join('\n')}
+function bbLkNew(ev,doc){const ti=bbLkStrip(ev.title);return {id:rid(),kind:'baby',alerts:[],title:ti,at:ev.at,all_day:!!ev.all_day,location:ev.location||'',notes:ev.notes||'',
+  extra:{t:'appt',ty:bbLkTy(ti),doc:doc||null,k:null,done:null,ph:[],ev:ev.id,...(ti===ev.title?{evn:1}:{})}}}
+// associa (ou tira, com doc=null); devolve a função de desfazer
+function bbLkSet(id,doc){const x=S.items.get(id);if(!x)return null;const nd=bbDocBy(doc),old=[],add=[],keep=i=>{const o=S.items.get(i);if(o)old.push(snap(o))};
+  if(x.kind==='event'){const n=bbLkNew(x,doc);keep(id);const e=snap(x);e.notes=bbLkNotes(e.notes,null,nd);add.push(n.id);put(e,true);put(n,true)}
+  else{const od=bbDocBy(x.extra.doc),n=snap(x);keep(id);n.extra={...n.extra,doc:doc||null};if(!n.location&&nd&&nd.loc)n.location=nd.loc;put(n,true);
+    const ev=x.extra.ev&&S.items.get(x.extra.ev);if(ev&&!x.extra.done){keep(ev.id);const e=snap(ev);e.notes=bbLkNotes(e.notes,od,nd);if(!e.location&&nd&&nd.loc)e.location=nd.loc;put(e,true)}}
+  return ()=>{add.forEach(bbDropItem);old.forEach(o=>put(o,true));render()}}
+
+/* --- da consulta para o médico --- */
+const bbLkWhen=x=>{const t=ms(x.at);return relDay(t)+(x.all_day?'':' às '+hm(t))};
+function bbLkDocs(id){const x=S.items.get(id);if(!x)return;const cur=x.kind==='baby'?x.extra.doc:null,sg=bbLkSug(x).filter(d=>d!==cur),D=bbDocs();bbUrls(D.map(d=>d.ph).filter(Boolean));
+  const R=d=>`<button class="arow" data-act="bbzlkc" data-id="${esc(id)}" data-doc="${esc(d.id)}">${bbAv(d)}<span class="atx"><b>${esc(d.n)}</b><small class="bbzsm">${esc([d.esp,d.loc].filter(Boolean).join(' · '))}</small></span>${d.id===cur?`<span class="bbcxg ok">Associado</span>`:''}</button>`;
+  const A=D.filter(d=>sg.includes(d.id)),B=D.filter(d=>!sg.includes(d.id));
+  sheet(shHead('Com quem é?')+`<p class="bbzlks"><b>${esc(bbLkStrip(x.title))}</b><small>${esc([bbLkWhen(x),x.location].filter(Boolean).join(' · '))}</small></p>
+  ${A.length?`<div class="agl">${A.length>1?'Parece ser um destes':'Parece ser'}</div><div class="acd">${A.map(R).join('')}</div>`:''}${B.length?`${A.length?'<div class="agl">Outros</div>':''}<div class="acd">${B.map(R).join('')}</div>`:''}
+  <div class="acd" style="margin-top:12px"><button class="arow" data-act="bbzlkn" data-id="${esc(id)}">${bbTl('esteto','ev')}<span class="atx"><b>Novo médico ou enfermeiro</b><small class="bbzsm">Cria a ficha e associa logo</small></span><span class="av2">${bbI('chevr')}</span></button>${cur?`<button class="arow" data-act="bbzlkc" data-id="${esc(id)}" data-doc="">${bbTl('pausa','re')}<span class="atx"><b>Tirar a associação</b><small class="bbzsm">A consulta fica marcada, sem médico</small></span></button>`:''}</div>`)}
+
+/* --- do médico para a consulta --- */
+function bbLkRow(x,doc,sub){const p=lp(ms(x.at));
+  return `<button class="bbzap bbzlkr" data-act="bbzlkd" data-id="${esc(x.id)}" data-doc="${esc(doc)}"><span class="bbzdt"><b>${p.d}</b><small>${MC[p.m-1]}</small></span><span class="bd"><b>${esc(bbLkStrip(x.title))}</b><small>${esc([x.all_day?'':hm(ms(x.at)),x.location].filter(Boolean).join(' · ')||'Dia inteiro')}</small>${sub?`<small class="st">${esc(sub)}</small>`:''}</span><span class="sbtn bbcxb" aria-hidden="true">Associar</span></button>`}
+// por associar: consultas sem médico (ainda não feitas, ou feitas no último mês) e eventos da agenda que parecem consultas
+function bbLkOpen(){const t0=dayStart(Date.now()),A=bbAppts().filter(x=>!bbDocBy(x.extra.doc)&&(!x.extra.done||ms(x.at)>t0-30*DAY));
+  return [...A,...bbLkEvs().filter(x=>bbLkHealth(x)&&!bbLkMine(x))].sort((a,c)=>{const fa=ms(a.at)>=t0,fc=ms(c.at)>=t0;return fa!==fc?(fa?-1:1):fa?ms(a.at)-ms(c.at):ms(c.at)-ms(a.at)})}
+const bbLkFor=doc=>bbLkOpen().filter(x=>bbLkSug(x).includes(doc));
+const bbLkSrc=x=>x.kind==='event'?'Só na agenda da casa':ms(x.at)<dayStart(Date.now())?'Já passou · sem médico':'Sem médico';
+function bbLkCons(doc,more){const d=bbDocBy(doc);if(!d)return;const O=bbLkOpen(),sg=O.filter(x=>bbLkSug(x).includes(doc)),rest=O.filter(x=>!sg.includes(x)),t0=dayStart(Date.now()),seen=new Set(O.map(x=>x.id));
+  const ot=bbApptNext().filter(x=>bbDocBy(x.extra.doc)&&x.extra.doc!==doc),ev=bbLkEvs().filter(x=>!seen.has(x.id)&&ms(x.at)>=t0);
+  const G=(l,a,s)=>a.length?`<div class="agl">${l}</div><div class="list bbzl">${a.map(x=>bbLkRow(x,doc,s(x))).join('')}</div>`:'';
+  sheet(shHead('Associar consulta')+`<div class="bbzlkh">${bbAv(d)}<span><b>${esc(d.n)}</b><small>${O.length||ot.length||ev.length?'Toca na consulta que já está marcada.':'Não há consultas por associar.'}</small></span></div>
+  ${G(sg.length>1?'Parecem ser estas':'Parece ser esta',sg,bbLkSrc)}${G(sg.length?'Outras sem médico':'Sem médico',rest,bbLkSrc)}
+  ${more?G('Com outro médico',ot,x=>'Com '+bbDocBy(x.extra.doc).n)+G('Outros eventos da agenda',ev,()=>''):ot.length+ev.length?`<button class="link bbcxm" data-act="bbzlkm" data-doc="${esc(doc)}">Não está aqui? Ver ${ev.length?'toda a agenda':'as que têm outro médico'}</button>`:''}
+  <div class="actions"><button class="btn" data-act="bbzapn" data-doc="${esc(doc)}" style="flex:1">${bbI('plus')} Marcar uma nova</button></div>`)}
+
+/* --- agenda da casa: campo no evento e datas sempre iguais nos dois lados --- */
+function bbEvDocH(){if(!E||E.kind!=='event'||!BB())return '';const D=bbDocs(),a=E.isNew?null:bbLkApOf(E.it.id);if(!D.length)return '';
+  const x={title:E.title,location:E.loc,notes:E.notes};if(!a&&!E.doc&&(E.who==='priv'||E.rf||!bbLkHealth(x)||bbLkMine(x)))return '';
+  const cur=E.doc!==undefined?E.doc:a&&bbDocBy(a.extra.doc)?a.extra.doc:'',sg=bbLkSug(x),O=d=>`<option value="${esc(d.id)}"${d.id===cur?' selected':''}>${esc(d.n+(d.esp?' · '+d.esp:''))}</option>`,A=D.filter(d=>sg.includes(d.id)),B=D.filter(d=>!sg.includes(d.id));
+  return `<label class="f" for="e_doc">Médico ou enfermeiro</label><select id="e_doc" data-f="doc"><option value="">${a?'Sem médico':'Não associar'}</option>${A.length&&B.length?`<optgroup label="Parece ser">${A.map(O).join('')}</optgroup><optgroup label="Outros">${B.map(O).join('')}</optgroup>`:D.map(O).join('')}</select><p class="note" style="margin:6px 2px 0">${a?'Está também na Saúde da '+esc(BB().title)+'. Se mudares aqui, muda lá.':'Ao associar, fica também na Saúde da '+esc(BB().title)+'.'}</p>`}
+document.addEventListener('input',e=>{const t=e.target;if(!E||E.kind!=='event'||(t.id!=='e_title'&&t.id!=='e_loc'))return;const w=$('#bbevd');if(!w)return;
+  E[t.dataset.f]=t.value;const s=$('#e_doc');if(s)E.doc=s.value||undefined;const h=bbEvDocH();if(w.innerHTML!==h)w.innerHTML=h});
+// antes de guardar um evento: leva as mudanças para a consulta da Saúde (ou cria-a, se foi associado a um médico)
+function bbEvSync(it){if(!BB())return;const a=bbLkApOf(it.id),sel=$('#e_doc'),doc=sel?sel.value||null:undefined,old=S.items.get(it.id);
+  if(!a){if(doc&&!it.private&&!it.rep){const n=bbLkNew(it,doc);it.notes=bbLkNotes(it.notes,null,bbDocBy(doc));put(n,true)}return}
+  const n=snap(a),od=bbDocBy(a.extra.doc),nd=doc===undefined?od:bbDocBy(doc),x=a.extra;n.extra={...x,doc:doc===undefined?x.doc:doc};
+  if(!x.done){n.at=it.at;n.all_day=it.all_day;n.location=it.location;if(!old||old.title!==it.title){n.title=bbLkStrip(it.title);if(n.title===it.title)n.extra.evn=1;else delete n.extra.evn}
+    if(old&&(old.notes||'')!==it.notes)n.notes=bbLkNotes(it.notes,od,null);if(od!==nd)it.notes=bbLkNotes(it.notes,od,nd)}
+  put(n,true)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="bbzlk"]');if(!b)return;const {act,id,doc}=b.dataset;
+  if(act==='bbzlka')return bbLkDocs(id);
+  if(act==='bbzlkv')return bbLkCons(doc);
+  if(act==='bbzlkm')return bbLkCons(doc,true);
+  if(act==='bbzlkn'){const x=S.items.get(id);if(!x)return;bbDocSheet(null,{loc:x.location||''});BBDP.lk=id;return}
+  const x=S.items.get(id);if(!x)return;const t=bbLkStrip(x.title),d=bbDocBy(doc),u=bbLkSet(id,doc||null);if(!u)return;
+  if(act==='bbzlkc'){closeSheet();render();return toast(d?t+': com '+d.n:t+': sem médico',u)}
+  if(act==='bbzlkd'){render();bbDocView(doc);toast(t+': associada',()=>{u();if($('.sheet .bbzdh'))bbDocView(doc)})}});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
